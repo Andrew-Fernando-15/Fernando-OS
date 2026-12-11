@@ -17,17 +17,30 @@
 
     <!-- Fullscreen usage hint top-left -->
     <div class="boot-fullscreen-hint">
-      <b id="caution">Not optimized for mobile; best viewed on a PC or laptop.</b>
-      <br>the best experience,<br> press F11 to enter full screen.
+      <b class="caution" id="caution">Not optimized for mobile; best viewed on a PC or laptop.</b>
+      <br>For the best experience,<br>press F11 to enter full screen. <span class="boot-skip-hint">(Click to continue)</span>
     </div>
   </div>
 
   <script>
     window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(() => {
-        // After boot, go to the XP desktop (or lock screen)
-        window.location.href = "index.html"; // change path if needed
-      }, 7000); // 3 seconds
+      let navigated = false;
+      const goLockScreen = () => {
+        if (navigated) return;
+        navigated = true;
+        window.location.href = "index.html";
+      };
+      const timer = setTimeout(goLockScreen, 3000);
+      document.getElementById("boot-splash")?.addEventListener("click", () => {
+        clearTimeout(timer);
+        goLockScreen();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          clearTimeout(timer);
+          goLockScreen();
+        }
+      });
     });
   </script>
 </body>

@@ -22,51 +22,68 @@
 }
 
 .boot-logo {
-  width: 250px;
+  width: 295px;
+  max-width: calc(100vw - 48px);
   height: auto;
   object-fit: contain;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
-/* XP-style loading bar */
+/* XP-style segmented loading bar */
 .boot-loading-bar {
-  width: 140px;
-  height: 10px;
-  border-radius: 6px;
-  border: 1px solid #444444;
-  background: #111111;
+  width: 162px;
+  height: 14px;
+  padding: 2px;
+  border-radius: 4px;
+  border: 1px solid #6b7280;
+  background: #0a0a0a;
   overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .boot-loading-fill {
-  width: 40px;
+  width: 46px;
   height: 100%;
-  background: linear-gradient(to right, #4a86e8, #9fc5f8);
-  border-radius: 6px;
-  animation: boot-loading-move 1s linear infinite;
+  background: repeating-linear-gradient(
+    90deg,
+    #2f6fe4 0px,
+    #7cb4ff 9px,
+    #2f6fe4 12px,
+    transparent 12px,
+    transparent 15px
+  );
+  border-radius: 2px;
+  animation: boot-loading-move 1.15s linear infinite;
 }
 
 @keyframes boot-loading-move {
-  0% { transform: translateX(-40px); }
-  100% { transform: translateX(140px); }
+  0% { transform: translateX(-48px); }
+  100% { transform: translateX(164px); }
 }
 
 /* Fullscreen hint top-left on boot screen */
 .boot-fullscreen-hint {
   position: absolute;
-  top: 10px;
-  left: 12px;
-  padding: 4px 8px;
+  top: 12px;
+  left: 14px;
+  padding: 6px 10px;
   font-size: 12px;
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.35);
+  line-height: 1.45;
+  color: #e5e7eb;
+  background: rgba(20, 20, 20, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
   user-select: none;
 }
 
+.boot-skip-hint {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
 .caution {
-  color: #ff5555;
+  color: #ff6b6b;
   font-weight: bold;
-  font-size: 26px;
+  font-size: 13px;
 }

@@ -261,7 +261,9 @@
       launchViewerBtn.textContent = p.appId ? "Open App" : "Preview";
       launchViewerBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        if (p.appId && typeof launchApp === "function") {
+        if (p.gameId && window.afosGamesLauncher && typeof window.afosGamesLauncher.openGame === "function") {
+          window.afosGamesLauncher.openGame(p.gameId);
+        } else if (p.appId && typeof launchApp === "function") {
           launchApp(p.appId);
         } else {
           openProjectInViewer(p.id);
@@ -690,12 +692,61 @@
   function renderSystemInfo() {
     if (!sysinfoGrid) return;
     const runningCount = window.afosAppManager ? window.afosAppManager.getRunningApps().length : 0;
+    const widgetsApi = window.afosWidgets;
+    const activeWidgets = widgetsApi && typeof widgetsApi.getActiveWidgets === "function"
+      ? widgetsApi.getActiveWidgets()
+      : [];
+    const widgetLib = widgetsApi && typeof widgetsApi.getLibrary === "function"
+      ? widgetsApi.getLibrary()
+      : [];
+    const widgetNameMap = new Map(widgetLib.map(d => [d.id, d.name]));
+    const widgetSummary = activeWidgets.length
+      ? `${activeWidgets.length} (${activeWidgets.map(w => widgetNameMap.get(w.typeId) || w.typeId).join(", ")})`
+      : "0 active";
+
+    const bar = window.afosSystemBar;
+    const soundApi = window.afosSoundAndMotion;
+    const persApi = window.afosPersonalization;
+
+    const simWifi = bar && typeof bar.isWifiEnabled === "function" ? (bar.isWifiEnabled() ? "On" : "Off") : "On";
+    const simBt = bar && typeof bar.isBluetoothEnabled === "function" ? (bar.isBluetoothEnabled() ? "On" : "Off") : "On";
+    const simBright = bar && typeof bar.getBrightnessLevel === "function" ? `${bar.getBrightnessLevel()}%` : "100%";
+    const simVol = bar && typeof bar.getVolumeLevel === "function" ? `${bar.getVolumeLevel()}%` : "65%";
+    const uiSounds = soundApi && typeof soundApi.isSoundsEnabled === "function" ? (soundApi.isSoundsEnabled() ? "On" : "Muted") : "On";
+    const motionState = soundApi && typeof soundApi.getState === "function"
+      ? `Transitions ${soundApi.isTransitionsEnabled() ? "On" : "Off"} · Animations ${soundApi.isAnimationsEnabled() ? "On" : "Off"}`
+      : "Default";
+    const dockSize = persApi && typeof persApi.getDockSize === "function" ? persApi.getDockSize() : "standard";
+    const iconsState = persApi && typeof persApi.isDesktopIconsVisible === "function"
+      ? (persApi.isDesktopIconsVisible() ? "Visible" : "Hidden")
+      : "Visible";
+
+    const questApi = window.afosQuest;
+    const questProg = questApi && typeof questApi.getProgress === "function" ? questApi.getProgress() : null;
+    const achList = questApi && typeof questApi.getAchievements === "function" ? questApi.getAchievements() : [];
+    const questSummary = questProg
+      ? `${questProg.completedCount}/${questProg.totalCount} (${questProg.earnedPoints} pts · ${questProg.status})`
+      : "Unavailable";
+    const achSummary = `${achList.filter(a => a.unlocked).length}/${achList.length} unlocked`;
+    const snowApi = window.afosSeasonalSnow;
+    const snowSt = snowApi && typeof snowApi.getState === "function" ? snowApi.getState() : null;
+    const seasonSummary = snowApi && snowApi.isWinterDate()
+      ? `Winter Active (Nov 15 – Jan 26) · Snowfall ${snowSt?.snowfallEnabled ? "On" : "Off"} · Ground ${snowSt?.groundSnowEnabled ? "On" : "Off"} · Clean ${snowSt?.cleanEnabled ? "On" : "Off"}`
+      : "Winter Seasonal Inactive (Activates Nov 15 – Jan 26)";
+
     const rows = [
-      ["OS Environment", profile.version || "AF-OS 1.0"],
+      ["Desktop Environment", "Monterey (Windows 11-inspired) · AF-OS"],
+      ["Release Line", profile.version || "AF-OS Monterey"],
       ["Architecture", profile.stack || "HTML5, CSS3, Vanilla JS"],
       ["Portfolio Author", profile.name || "Andrew Amirtharaj Fernando"],
-      ["Theme", `${document.body.dataset.appearanceMode || "dark"} (${document.body.dataset.theme || "dark"})`],
+      ["Appearance & Dock", `${document.body.dataset.appearanceMode || "dark"} (${document.body.dataset.theme || "dark"}) · Dock: ${dockSize} · Icons: ${iconsState}`],
+      ["Active Widgets", widgetSummary],
+      ["Discovery Quest", questSummary],
+      ["Achievements", achSummary],
+      ["Seasonal Experience", seasonSummary],
       ["Open Applications", String(runningCount)],
+      ["Simulated Quick Controls", `Wi-Fi ${simWifi} · Bluetooth ${simBt} · Brightness ${simBright} · Volume ${simVol}`],
+      ["Sound & Motion", `UI Sounds ${uiSounds} · ${motionState}`],
       ["Platform", navigator.platform || "Web"],
       ["Screen Resolution", `${window.screen.width} × ${window.screen.height}`],
       ["Viewport Size", `${window.innerWidth} × ${window.innerHeight}`],
@@ -722,6 +773,14 @@
   renderSystemInfo();
   window.addEventListener("resize", renderSystemInfo);
   document.addEventListener("afos:app-state-change", renderSystemInfo);
+  document.addEventListener("afos:widgets-change", renderSystemInfo);
+  document.addEventListener("afos:appearance-change", renderSystemInfo);
+  document.addEventListener("afos:personalization-change", renderSystemInfo);
+  document.addEventListener("afos:sound-motion-change", renderSystemInfo);
+  document.addEventListener("afos:tray-change", renderSystemInfo);
+  document.addEventListener("afos:quest-change", renderSystemInfo);
+  document.addEventListener("afos:season-state-change", renderSystemInfo);
+  document.addEventListener("afos:snap-layout-applied", renderSystemInfo);
 
   // -----------------------------
   // 9. SETTINGS COMPLETION (#settings-window)
@@ -840,26 +899,148 @@
         const resetBtn = document.createElement("button");
         resetBtn.type = "button";
         resetBtn.className = "afos-inline-btn";
-        resetBtn.textContent = "Reset Desktop & Theme Prefs";
+        resetBtn.textContent = "Reset Monterey Preferences";
         resetBtn.addEventListener("click", () => {
           try {
-            localStorage.removeItem("mrFernandoOS.appearance");
-            localStorage.removeItem("mrFernandoOS.accent");
-            localStorage.removeItem("mrFernandoOS.reducedMotion");
-            localStorage.removeItem("mrFernandoOS.desktopIcons");
+            [
+              "mrFernandoOS.appearance",
+              "mrFernandoOS.accent",
+              "mrFernandoOS.reducedMotion",
+              "mrFernandoOS.desktopIcons",
+              "monterey.prefs.windowTint",
+              "monterey.prefs.autoScrollbars",
+              "monterey.prefs.dockSize",
+              "monterey.prefs.showDesktopIcons",
+              "monterey.prefs.sounds",
+              "monterey.prefs.transitions",
+              "monterey.prefs.animations",
+              "monterey.explorer.viewMode",
+              "monterey.widgets.state.v1"
+            ].forEach(k => localStorage.removeItem(k));
           } catch (_) { }
-          if (typeof applyAppearanceMode === "function") applyAppearanceMode("dark", true);
-          if (typeof applyAccentColor === "function") applyAccentColor("#0a84ff", true);
-          if (typeof applyReducedMotionPref === "function") applyReducedMotionPref(false, true);
-          if (typeof arrangeDesktopIcons === "function") arrangeDesktopIcons();
-          showToast({ title: "Settings Reset", message: "Default AF-OS preferences restored", log: true });
+          window.afosPersonalization?.resetDefaults();
+          window.afosSoundAndMotion?.resetToDefaults();
+          window.afosWidgets?.resetDefaults();
+          showToast({ title: "Settings Reset", message: "Default Monterey preferences restored", category: "system", log: true });
         });
         row.append(infoBtn, resetBtn);
+        c.append(p, row);
+      }));
+    } else if (activeSettingsPane === "sound") {
+      const soundApi = window.afosSoundAndMotion;
+      const soundsOn = soundApi ? soundApi.isSoundsEnabled() : true;
+      const transOn = soundApi ? soundApi.isTransitionsEnabled() : true;
+      const animOn = soundApi ? soundApi.isAnimationsEnabled() : true;
+      const reducedOn = document.body.classList.contains("reduce-motion");
+      const currentVol = bar ? bar.getVolumeLevel() : 65;
+
+      settingsDynamicPane.appendChild(makeSettingsCard("UI Sound Effects & Master Volume", (c) => {
+        const p = document.createElement("p");
+        p.className = "settings-pane-copy";
+        p.textContent = `Synthesized Web Audio UI chimes: ${soundsOn ? "Enabled" : "Muted"} · Volume: ${currentVol}%`;
+
+        const sliderRow = document.createElement("label");
+        sliderRow.className = "afos-qs-slider-row";
+        const sliderLbl = document.createElement("span");
+        sliderLbl.className = "afos-qs-slider-label";
+        const volEm = document.createElement("em");
+        volEm.textContent = `${currentVol}%`;
+        sliderLbl.append("Master Output Volume ", volEm);
+        const volRange = document.createElement("input");
+        volRange.type = "range";
+        volRange.min = "0";
+        volRange.max = "100";
+        volRange.value = String(currentVol);
+        volRange.setAttribute("aria-label", "Settings master volume");
+        volRange.addEventListener("input", () => {
+          const val = parseInt(volRange.value, 10);
+          volEm.textContent = `${val}%`;
+          if (bar && typeof bar.setVolumeLevel === "function") {
+            bar.setVolumeLevel(val);
+          }
+        });
+        sliderRow.append(sliderLbl, volRange);
+
+        const row = document.createElement("div");
+        row.className = "settings-action-row";
+        const soundBtn = document.createElement("button");
+        soundBtn.type = "button";
+        soundBtn.className = "afos-inline-btn is-primary";
+        soundBtn.textContent = soundsOn ? "Mute UI Sounds" : "Enable UI Sounds";
+        soundBtn.addEventListener("click", () => {
+          soundApi?.setSoundsEnabled(!soundsOn, true);
+          if (!soundsOn) soundApi?.play("toggle");
+          renderSettingsDynamicPane("sound");
+        });
+        row.appendChild(soundBtn);
+
+        [["Test Click", "click"], ["Test Open", "open"], ["Test Notify", "notify"]].forEach(([lbl, kind]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "afos-inline-btn";
+          b.textContent = lbl;
+          b.addEventListener("click", () => soundApi?.play(kind));
+          row.appendChild(b);
+        });
+        c.append(p, sliderRow, row);
+      }));
+
+      settingsDynamicPane.appendChild(makeSettingsCard("Transitions, Animations & Motion Sync", (c) => {
+        const p = document.createElement("p");
+        p.className = "settings-pane-copy";
+        p.textContent = "Control CSS window transitions and ambient micro-animations independently, or sync with Reduced Motion.";
+        const row = document.createElement("div");
+        row.className = "settings-action-row";
+
+        const transBtn = document.createElement("button");
+        transBtn.type = "button";
+        transBtn.className = transOn ? "afos-inline-btn is-primary" : "afos-inline-btn";
+        transBtn.textContent = transOn ? "Window Transitions: On" : "Window Transitions: Off";
+        transBtn.addEventListener("click", () => {
+          soundApi?.setTransitionsEnabled(!transOn, true);
+          soundApi?.play("toggle");
+          renderSettingsDynamicPane("sound");
+        });
+
+        const animBtn = document.createElement("button");
+        animBtn.type = "button";
+        animBtn.className = animOn ? "afos-inline-btn is-primary" : "afos-inline-btn";
+        animBtn.textContent = animOn ? "Animations: On" : "Animations: Off";
+        animBtn.addEventListener("click", () => {
+          soundApi?.setAnimationsEnabled(!animOn, true);
+          soundApi?.play("toggle");
+          renderSettingsDynamicPane("sound");
+        });
+
+        const redBtn = document.createElement("button");
+        redBtn.type = "button";
+        redBtn.className = "afos-inline-btn";
+        redBtn.textContent = reducedOn ? "Disable Reduced Motion" : "Enable Reduced Motion";
+        redBtn.addEventListener("click", () => {
+          if (typeof applyReducedMotionPref === "function") applyReducedMotionPref(!reducedOn, true);
+          renderSettingsDynamicPane("sound");
+        });
+
+        const rstBtn = document.createElement("button");
+        rstBtn.type = "button";
+        rstBtn.className = "afos-inline-btn";
+        rstBtn.textContent = "Reset Sound & Motion";
+        rstBtn.addEventListener("click", () => {
+          soundApi?.resetToDefaults();
+          if (typeof applyReducedMotionPref === "function") applyReducedMotionPref(false, true);
+          renderSettingsDynamicPane("sound");
+        });
+
+        row.append(transBtn, animBtn, redBtn, rstBtn);
         c.append(p, row);
       }));
     } else if (activeSettingsPane === "accessibility") {
       settingsDynamicPane.appendChild(makeSettingsCard("Motion & Keyboard Accessibility", (c) => {
         const isReduced = document.body.classList.contains("reduce-motion");
+        const soundApi = window.afosSoundAndMotion;
+        const p = document.createElement("p");
+        p.className = "settings-pane-copy";
+        p.textContent = `Reduced Motion: ${isReduced ? "On" : "Off"} · Transitions: ${soundApi?.isTransitionsEnabled() !== false ? "On" : "Off"} · Animations: ${soundApi?.isAnimationsEnabled() !== false ? "On" : "Off"}`;
         const row = document.createElement("div");
         row.className = "settings-action-row";
         const toggleBtn = document.createElement("button");
@@ -870,50 +1051,191 @@
           if (typeof applyReducedMotionPref === "function") applyReducedMotionPref(!isReduced, true);
           renderSettingsDynamicPane("accessibility");
         });
+        const soundBtn = document.createElement("button");
+        soundBtn.type = "button";
+        soundBtn.className = "afos-inline-btn";
+        soundBtn.textContent = "Open Sound & Motion";
+        soundBtn.addEventListener("click", () => openSettingsPane("sound"));
         const helpBtn = document.createElement("button");
         helpBtn.type = "button";
         helpBtn.className = "afos-inline-btn";
         helpBtn.textContent = "View Shortcuts in Help";
         helpBtn.addEventListener("click", () => launchApp("help"));
-        row.append(toggleBtn, helpBtn);
-        c.appendChild(row);
+        row.append(toggleBtn, soundBtn, helpBtn);
+        c.append(p, row);
       }));
     } else if (activeSettingsPane === "desktop") {
-      settingsDynamicPane.appendChild(makeSettingsCard("Fixed 5-Icon Dock & Desktop Icons", (c) => {
+      const persApi = window.afosPersonalization;
+      const curDockSize = persApi ? persApi.getDockSize() : "standard";
+      const iconsVis = persApi ? persApi.isDesktopIconsVisible() : true;
+      const tintOn = persApi ? persApi.isWindowTintEnabled() : false;
+      const autoSbOn = persApi ? persApi.isAutoScrollbarsEnabled() : true;
+
+      settingsDynamicPane.appendChild(makeSettingsCard("Monterey Dock Size & Surfaces", (c) => {
         const p = document.createElement("p");
         p.className = "settings-pane-copy";
-        p.textContent = "Permanent bottom dock: Click To Grow, About Me, Terminal, Files, Settings.";
+        p.textContent = `Current Dock Size: ${curDockSize} · Window Glass Tint: ${tintOn ? "On" : "Off"} · Auto-Hide Scrollbars: ${autoSbOn ? "On" : "Off"}`;
+
+        const sizeRow = document.createElement("div");
+        sizeRow.className = "settings-action-row";
+        [["Compact Dock", "compact"], ["Standard Dock", "standard"], ["Large Dock", "large"]].forEach(([lbl, sz]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = curDockSize === sz ? "afos-inline-btn is-primary" : "afos-inline-btn";
+          btn.textContent = lbl;
+          btn.addEventListener("click", () => {
+            persApi?.setDockSize(sz, true);
+            window.afosSoundAndMotion?.play("toggle");
+            renderSettingsDynamicPane("desktop");
+          });
+          sizeRow.appendChild(btn);
+        });
+
+        const fxRow = document.createElement("div");
+        fxRow.className = "settings-action-row";
+        const tintBtn = document.createElement("button");
+        tintBtn.type = "button";
+        tintBtn.className = "afos-inline-btn";
+        tintBtn.textContent = tintOn ? "Window Tint: On" : "Window Tint: Off";
+        tintBtn.addEventListener("click", () => {
+          persApi?.setWindowTintEnabled(!tintOn, true);
+          renderSettingsDynamicPane("desktop");
+        });
+        const sbBtn = document.createElement("button");
+        sbBtn.type = "button";
+        sbBtn.className = "afos-inline-btn";
+        sbBtn.textContent = autoSbOn ? "Auto-Hide Scrollbars: On" : "Auto-Hide Scrollbars: Off";
+        sbBtn.addEventListener("click", () => {
+          persApi?.setAutoScrollbarsEnabled(!autoSbOn, true);
+          renderSettingsDynamicPane("desktop");
+        });
+        fxRow.append(tintBtn, sbBtn);
+        c.append(p, sizeRow, fxRow);
+      }));
+
+      settingsDynamicPane.appendChild(makeSettingsCard("Desktop Icons & Widgets", (c) => {
+        const widgetCount = window.afosWidgets ? window.afosWidgets.getActiveCount() : 0;
+        const p = document.createElement("p");
+        p.className = "settings-pane-copy";
+        p.textContent = `Desktop Icons: ${iconsVis ? "Visible" : "Hidden"} · Active Desktop Widgets: ${widgetCount}`;
         const row = document.createElement("div");
         row.className = "settings-action-row";
+
+        const visBtn = document.createElement("button");
+        visBtn.type = "button";
+        visBtn.className = "afos-inline-btn is-primary";
+        visBtn.textContent = iconsVis ? "Hide Desktop Icons" : "Show Desktop Icons";
+        visBtn.addEventListener("click", () => {
+          persApi?.setDesktopIconsVisible(!iconsVis, true);
+          window.afosSoundAndMotion?.play("toggle");
+          renderSettingsDynamicPane("desktop");
+        });
+
         const arrangeBtn = document.createElement("button");
         arrangeBtn.type = "button";
-        arrangeBtn.className = "afos-inline-btn is-primary";
+        arrangeBtn.className = "afos-inline-btn";
         arrangeBtn.textContent = "Arrange Desktop Icons";
         arrangeBtn.addEventListener("click", () => typeof arrangeDesktopIcons === "function" && arrangeDesktopIcons());
+
+        const widgetsBtn = document.createElement("button");
+        widgetsBtn.type = "button";
+        widgetsBtn.className = "afos-inline-btn";
+        widgetsBtn.textContent = "Manage Widgets";
+        widgetsBtn.addEventListener("click", () => launchApp("widgets"));
+
+        const tileBtn = document.createElement("button");
+        tileBtn.type = "button";
+        tileBtn.className = "afos-inline-btn";
+        tileBtn.textContent = "Tile Open Windows";
+        tileBtn.addEventListener("click", () => window.afosAppManager?.tileOpenWindows?.());
+
         const wpBtn = document.createElement("button");
         wpBtn.type = "button";
         wpBtn.className = "afos-inline-btn";
-        wpBtn.textContent = "Customize Wallpaper";
-        wpBtn.addEventListener("click", () => {
-          settingsNavItems.forEach(i => i.classList.toggle("active", i.dataset.pane === "appearance"));
-          renderSettingsDynamicPane("appearance");
+        wpBtn.textContent = "Wallpapers & Theme";
+        wpBtn.addEventListener("click", () => openSettingsPane("appearance"));
+
+        row.append(visBtn, arrangeBtn, widgetsBtn, tileBtn, wpBtn);
+        c.append(p, row);
+      }));
+
+      settingsDynamicPane.appendChild(makeSettingsCard("Discovery Beacon", (c) => {
+        const beaconApi = window.afosBeacon;
+        const currEdge = beaconApi ? beaconApi.getEdge() : "right";
+        const p = document.createElement("p");
+        p.className = "settings-pane-copy";
+        p.textContent = `Floating Discovery Quest tab anchored on the ${currEdge === "left" ? "Left" : "Right"} screen edge. Click or drag the tab toward the center to slide it open.`;
+        const row = document.createElement("div");
+        row.className = "settings-action-row";
+
+        const leftBtn = document.createElement("button");
+        leftBtn.type = "button";
+        leftBtn.className = "afos-inline-btn" + (currEdge === "left" ? " is-primary" : "");
+        leftBtn.textContent = "Left Edge";
+        leftBtn.addEventListener("click", () => {
+          beaconApi?.setEdge("left", true);
+          renderSettingsDynamicPane("desktop");
         });
-        row.append(arrangeBtn, wpBtn);
+
+        const rightBtn = document.createElement("button");
+        rightBtn.type = "button";
+        rightBtn.className = "afos-inline-btn" + (currEdge === "right" ? " is-primary" : "");
+        rightBtn.textContent = "Right Edge";
+        rightBtn.addEventListener("click", () => {
+          beaconApi?.setEdge("right", true);
+          renderSettingsDynamicPane("desktop");
+        });
+
+        const openBeaconBtn = document.createElement("button");
+        openBeaconBtn.type = "button";
+        openBeaconBtn.className = "afos-inline-btn";
+        openBeaconBtn.textContent = "Open Discovery Beacon";
+        openBeaconBtn.addEventListener("click", () => beaconApi?.open?.());
+
+        row.append(leftBtn, rightBtn, openBeaconBtn);
         c.append(p, row);
       }));
     } else if (activeSettingsPane === "displays") {
-      settingsDynamicPane.appendChild(makeSettingsCard("Display Metrics", (c) => {
+      settingsDynamicPane.appendChild(makeSettingsCard("Display Metrics & Simulated Brightness", (c) => {
+        const bright = bar && typeof bar.getBrightnessLevel === "function" ? bar.getBrightnessLevel() : 100;
         const p = document.createElement("p");
         p.className = "settings-pane-copy";
-        p.textContent = `Screen: ${window.screen.width}×${window.screen.height} · Viewport: ${window.innerWidth}×${window.innerHeight} · DPR: ${window.devicePixelRatio || 1}x`;
-        c.appendChild(p);
+        p.textContent = `Screen: ${window.screen.width}×${window.screen.height} · Viewport: ${window.innerWidth}×${window.innerHeight} · DPR: ${window.devicePixelRatio || 1}x · Brightness: ${bright}%`;
+        const sliderRow = document.createElement("label");
+        sliderRow.className = "afos-qs-slider-row";
+        const lbl = document.createElement("span");
+        lbl.className = "afos-qs-slider-label";
+        const em = document.createElement("em");
+        em.textContent = `${bright}%`;
+        lbl.append("Simulated Brightness ", em);
+        const inp = document.createElement("input");
+        inp.type = "range";
+        inp.min = "35";
+        inp.max = "100";
+        inp.value = String(bright);
+        inp.setAttribute("aria-label", "Display brightness level");
+        inp.addEventListener("input", () => {
+          const val = parseInt(inp.value, 10);
+          em.textContent = `${val}%`;
+          bar?.setBrightnessLevel?.(val);
+        });
+        sliderRow.append(lbl, inp);
+        c.append(p, sliderRow);
       }));
     } else if (activeSettingsPane === "menubar") {
-      settingsDynamicPane.appendChild(makeSettingsCard("Top System Bar & Notification Center", (c) => {
+      settingsDynamicPane.appendChild(makeSettingsCard("Top System Bar, Quick Settings & Notifications", (c) => {
+        const unread = window.afosNotifications ? window.afosNotifications.getUnreadCount() : 0;
+        const remCount = window.afosNotifications ? window.afosNotifications.getByCategory("reminder").length : 0;
+        const bright = bar && typeof bar.getBrightnessLevel === "function" ? bar.getBrightnessLevel() : 100;
         const p = document.createElement("p");
         p.className = "settings-pane-copy";
-        p.textContent = `Volume: ${bar ? bar.getVolumeLevel() : 65}% · Unread notifications: ${window.afosNotifications ? window.afosNotifications.getUnreadCount() : 0}`;
-        c.appendChild(p);
+        p.textContent = `Volume: ${bar ? bar.getVolumeLevel() : 65}% · Brightness: ${bright}% · Unread notifications: ${unread} · Reminders: ${remCount}`;
+        const qsBtn = document.createElement("button");
+        qsBtn.type = "button";
+        qsBtn.className = "afos-inline-btn is-primary";
+        qsBtn.textContent = "Open Quick Settings Panel";
+        qsBtn.addEventListener("click", () => bar?.openQuickSettings?.());
+        c.append(p, qsBtn);
       }));
     } else if (activeSettingsPane === "spotlight") {
       settingsDynamicPane.appendChild(makeSettingsCard("Search & Quick Switch", (c) => {
@@ -946,9 +1268,40 @@
     });
   });
 
+  function openSettingsPane(paneId) {
+    const target = paneId || "appearance";
+    settingsNavItems.forEach(i => i.classList.toggle("active", i.dataset.pane === target));
+    renderSettingsDynamicPane(target);
+    if (typeof launchApp === "function") launchApp("settings");
+  }
+
   document.addEventListener("afos:tray-change", () => {
-    if (activeSettingsPane === "wifi" || activeSettingsPane === "bluetooth" || activeSettingsPane === "network") {
+    if (activeSettingsPane === "wifi" || activeSettingsPane === "bluetooth" || activeSettingsPane === "network" || activeSettingsPane === "displays" || activeSettingsPane === "menubar" || activeSettingsPane === "sound") {
       renderSettingsDynamicPane(activeSettingsPane);
+    }
+  });
+
+  document.addEventListener("afos:sound-motion-change", () => {
+    if (activeSettingsPane === "sound" || activeSettingsPane === "accessibility") {
+      renderSettingsDynamicPane(activeSettingsPane);
+    }
+  });
+
+  document.addEventListener("afos:personalization-change", () => {
+    if (activeSettingsPane === "desktop") {
+      renderSettingsDynamicPane("desktop");
+    }
+  });
+
+  document.addEventListener("afos:widgets-change", () => {
+    if (activeSettingsPane === "desktop") {
+      renderSettingsDynamicPane("desktop");
+    }
+  });
+
+  document.addEventListener("afos:beacon-edge-change", () => {
+    if (activeSettingsPane === "desktop") {
+      renderSettingsDynamicPane("desktop");
     }
   });
 
@@ -956,6 +1309,7 @@
     openProjectInViewer,
     renderPortfolioProjects,
     renderSystemInfo,
-    renderSettingsDynamicPane
+    renderSettingsDynamicPane,
+    openSettingsPane
   });
 })();

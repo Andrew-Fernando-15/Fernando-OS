@@ -10,8 +10,8 @@ html {
 #lock-screen {
   height: 100vh;
   width: 100vw;
-  background-color: #0033aa;
-  background-image: url("../assets/wallpapers/Lock_Screen.png"); /* or lock.jpg if you prefer */
+  background-color: #5a7edc;
+  background-image: url("../assets/wallpapers/Lock_Screen.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
@@ -19,63 +19,125 @@ html {
   overflow: hidden;
 }
 
+.lock-top-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11%;
+  min-height: 54px;
+  background: linear-gradient(180deg, #082b7a 0%, #0d3a9c 100%);
+  border-bottom: 2px solid #8eb8ff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.lock-bottom-band {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 11%;
+  min-height: 56px;
+  background: linear-gradient(180deg, #0d3a9c 0%, #052269 100%);
+  border-top: 2px solid #f29d38;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  box-sizing: border-box;
+}
+
+.lock-hint {
+  position: absolute;
+  top: 63%;
+  left: 24%;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  user-select: none;
+}
+
+.lock-bottom-note {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  max-width: 340px;
+  text-align: right;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+  user-select: none;
+}
+
 /* XP-style user tile on the right side */
 .user-tile {
   position: absolute;
-  top: 45%;           /* tweak vertically */
-  right: 30%;         /* tweak horizontally */
+  top: 47%;
+  left: 53%;
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 26px 8px 8px;
-  border-radius: 10px;
-  border: 1px solid #5093fd;
-  background: linear-gradient(to right, #1d4fa3, #5ca0ff);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+  gap: 14px;
+  padding: 10px 28px 10px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(90deg, #1b4ca3 0%, #4b8fe8 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   color: #ffffff;
   cursor: pointer;
   text-decoration: none;
+  text-align: left;
   outline: none;
-  border: none;       /* remove default button border */
+  transition: filter 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 /* Hover glow like XP user tile */
-.user-tile:hover {
-  background: linear-gradient(to right, #2b63c4, #6fb4ff);
-  box-shadow: 0 0 12px hsla(215, 100%, 67%, 0.7);
+.user-tile:hover,
+.user-tile:focus-visible {
+  background: linear-gradient(90deg, #275ec0 0%, #68aaff 100%);
+  border-color: #ffd06b;
+  box-shadow: 0 0 14px rgba(107, 180, 255, 0.75), inset 0 0 0 1px rgba(255, 208, 107, 0.55);
 }
 
 /* Avatar image inside the tile */
 .user-avatar {
-  width: 64px;
-  height: 64px;
-  border-radius: 6px;
-  border: 2px solid #ffffff;
-  background-image: url("../assets/icons/avatar.png"); /* your admin logo */
+  width: 60px;
+  height: 60px;
+  border-radius: 5px;
+  border: 2px solid #ffd06b;
+  background-image: url("../assets/icons/avatar.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 /* User name text */
 .user-name {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
-/* Power area bottom-left */
+.user-sub {
+  font-size: 11.5px;
+  color: #d8e9ff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65);
+}
+
+/* Power area inside bottom band */
 .power-area {
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
 .power-button {
@@ -83,14 +145,41 @@ html {
   border: none;
   padding: 0;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.power-button:hover img,
+.power-button:focus-visible img {
+  filter: brightness(1.15);
 }
 
 .power-button img {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
 }
 
 .power-label {
   user-select: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 720px) {
+  .user-tile {
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+  }
+
+  .lock-hint {
+    left: 50%;
+    top: 67%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .lock-bottom-note {
+    display: none;
+  }
 }

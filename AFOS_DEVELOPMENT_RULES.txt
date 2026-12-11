@@ -1,0 +1,259 @@
+================================================================================
+AF-OS (FERNANDO-OS) — PERMANENT DEVELOPMENT RULES & THEME SEPARATION CONVENTION
+================================================================================
+
+Repository: https://github.com/Fateless-Shadow/Fernando-OS
+Scope: Permanent project-wide rulebook for all development in AF-OS.
+
+This file is NOT temporary guidance. These rules MUST be read and followed
+whenever creating, modifying, renaming, moving, deleting, or connecting any
+project files, styles, scripts, assets, or HTML entrypoints.
+
+Core Principle:
+  Luna and Monterey are two completely distinct desktop environments inside one
+  AF-OS project. They must maintain their own identities, interfaces, assets,
+  styling, storage state, and configuration experiences.
+  Shared infrastructure is acceptable. Shared visual identity is NOT.
+
+
+--------------------------------------------------------------------------------
+1. TWO DISTINCT ENVIRONMENTS
+--------------------------------------------------------------------------------
+
+A. LUNA — Windows XP Environment
+   Internal identity: luna
+   Meaning: Luna ALWAYS means the classic Windows XP environment.
+
+   Explicit component and module names:
+     - luna-desktop-shell
+     - luna-lock-screen
+     - luna-start-menu
+     - luna-taskbar
+     - luna-control-panel
+     - luna-file-explorer
+     - luna-window-manager-ui
+     - luna-desktop-icons
+     - luna-wallpaper
+     - luna-applications
+
+   Rule:
+     Luna must preserve its authentic Windows XP visual and functional identity.
+     Never style, rebrand, or route Luna through Monterey UI components.
+
+B. MONTEREY — Windows 11-Inspired Modern Environment
+   Internal identity: monterey
+   Meaning: Monterey ALWAYS means the modern Windows 11-inspired environment.
+
+   Explicit component and module names:
+     - monterey-desktop-shell
+     - monterey-lock-screen
+     - monterey-start-menu
+     - monterey-taskbar
+     - monterey-settings
+     - monterey-file-explorer
+     - monterey-window-manager-ui
+     - monterey-desktop-icons
+     - monterey-wallpaper
+     - monterey-applications
+
+   Rule:
+     Do NOT use Luna naming for Monterey files or Monterey naming for Luna files.
+     Monterey must NOT embed or emulate Luna as an internal appearance skin.
+
+
+--------------------------------------------------------------------------------
+2. STRICT FILE & IDENTIFIER NAMING RULES
+--------------------------------------------------------------------------------
+
+A. Prohibited Ambiguous Filenames
+   Avoid ambiguous, unprefixed theme-specific filenames and generic folders
+   inside theme directories, including:
+     - homescreen.html / homescreen.css / homescreen.js
+     - desktop.html / desktop.css / desktop.js
+     - lockscreen.html / lockscreen.css / lockscreen.js
+     - boot.html / boot.css / boot.js
+     - taskbar.css / taskbar.js
+     - settings.css / settings.js
+     - config.js
+     - unprefixed icons/ or wallpapers/ without an explicit theme path
+
+B. Required Theme Prefixes
+   All theme-owned files MUST carry an explicit environment prefix (`luna-` or
+   `monterey-`):
+     Luna examples:
+       - luna-desktop.html
+       - luna-desktop.css
+       - luna-desktop.js
+       - luna-lock-screen.html
+       - luna-lock-screen.css
+       - luna-lock-screen.js
+       - luna-control-panel.css
+     Monterey examples:
+       - monterey-desktop.html
+       - monterey-desktop.css
+       - monterey-desktop.js
+       - monterey-lock-screen.html
+       - monterey-lock-screen.css
+       - monterey-lock-screen.js
+       - monterey-settings.css
+
+C. Shared Infrastructure Prefix (`afos-`)
+   Genuinely shared, theme-agnostic infrastructure MUST use the `afos-` prefix:
+     - afos-window-manager.js
+     - afos-theme-controller.js
+     - afos-preference-service.js
+     - afos-application-registry.js
+     - afos-github-fs.js
+     - afos-seasonal-snow.js
+
+   Rule:
+     Do NOT rename genuinely shared infrastructure files as theme-specific files,
+     and do NOT place theme-specific UI logic inside `afos-` shared modules.
+
+
+--------------------------------------------------------------------------------
+3. DIRECTORY SEPARATION (TARGET ARCHITECTURE)
+--------------------------------------------------------------------------------
+
+Organize the repository around strict separation between `themes/luna/`,
+`themes/monterey/`, and `shared/`:
+
+  themes/
+      luna/
+          desktop/
+          lock-screen/
+          start-menu/
+          taskbar/
+          control-panel/
+          file-explorer/
+          applications/
+          assets/
+              icons/
+              wallpapers/
+              fonts/
+              images/
+          config/
+
+      monterey/
+          desktop/
+          lock-screen/
+          start-menu/
+          taskbar/
+          settings/
+          file-explorer/
+          applications/
+          assets/
+              icons/
+              wallpapers/
+              fonts/
+              images/
+          config/
+
+  shared/
+      core/
+      services/
+      utilities/
+
+Adaptation Rule:
+  Adapt this target structure thoughtfully to the existing codebase rather than
+  blindly duplicating files or creating empty placeholder directories. Root
+  boot/entry files (`index.html`, `boot-menu.html`, `README.md`, and this
+  `AFOS_DEVELOPMENT_RULES.txt`) remain at repository root.
+
+
+--------------------------------------------------------------------------------
+4. TERMINOLOGY & ANTI-CONFUSION RULES ("HOMESCREEN CONFUSION")
+--------------------------------------------------------------------------------
+
+Interpret user environment terms strictly as follows:
+  - "Luna homescreen"   -> Luna Windows XP desktop
+  - "Luna lockscreen"   -> Luna Windows XP lock screen
+  - "Win XP desktop"    -> Luna Windows XP desktop
+  - "Win XP homescreen" -> Luna Windows XP desktop
+  - "Win11 homescreen"  -> Monterey desktop
+  - "Monterey desktop"  -> Monterey desktop
+  - "Monterey settings" -> Monterey Settings
+
+Mandatory Rules:
+  1. NEVER interpret "Win homescreen" as a generic instruction to modify both
+     environments.
+  2. If an instruction does not clearly identify which environment (`luna`,
+     `monterey`, or `shared`) is targeted, STOP and ask ONE clarification
+     question before making any changes.
+
+
+--------------------------------------------------------------------------------
+5. CROSS-THEME ISOLATION & COLLISION PREVENTION
+--------------------------------------------------------------------------------
+
+The following are strictly PROHIBITED:
+  1. Luna importing Monterey-specific UI components.
+  2. Monterey importing Luna-specific UI components.
+  3. Shared theme-specific CSS (no cross-theme stylesheet imports).
+  4. Shared theme-specific wallpapers (each theme owns its own wallpapers).
+  5. Shared icon mappings (each theme owns its own icons and asset paths).
+  6. Generic CSS selectors that unintentionally affect both environments.
+  7. One theme's initialization code activating the other theme's components.
+  8. One theme's settings changing the other theme's presentation preferences.
+  9. Duplicate component DOM IDs across environments (e.g., `#start-menu`,
+     `#about-window`, `#cmd-window`, `#cmd-output`).
+ 10. Unintended global JavaScript variables or unnamespaced window globals.
+
+CSS Namespace Rule:
+  All theme CSS MUST use explicit theme namespaces, such as:
+    - `.luna-desktop-shell`, `.luna-start-menu`, `.luna-taskbar`, `.luna-window`
+    - `.monterey-desktop-shell`, `.monterey-start-menu`, `.monterey-settings`
+
+State & Storage Isolation Rule:
+  Shared infrastructure (`shared/` / `afos-*`) may remain shared ONLY when it
+  does not impose shared visual presentation or unwanted behavior.
+  Persistent preferences (wallpapers, icons, appearance mode, accent, pinned
+  apps, notes) MUST be namespaced per environment (e.g., `luna.*` vs
+  `monterey.*`), never shared across environments.
+
+
+--------------------------------------------------------------------------------
+6. FILE RENAMING & MIGRATION SAFETY PROTOCOL
+--------------------------------------------------------------------------------
+
+Before renaming or moving ANY file:
+  1. Inspect the current Git state (or verify/create a repository checkpoint if
+     working from a restored backup without `.git`).
+  2. Create a recoverable checkpoint before mass edits or structural moves.
+  3. Identify all static imports and `<link>` / `<script>` references.
+  4. Identify all dynamically loaded assets (JS strings, config arrays,
+     `data-src`, `style.backgroundImage`, CSS `url(...)`, iframe targets).
+  5. Identify all references inside HTML, CSS, JavaScript, and documentation.
+  6. Rename and move systematically in verified phases.
+  7. Update every single reference immediately alongside the rename/move.
+  8. Verify there are zero broken relative or absolute paths and zero runtime
+     console/404 errors.
+
+Additional Safety Rules:
+  - NEVER rename a file based only on its filename; inspect its actual contents,
+    purpose, and ownership first.
+  - Do NOT delete uncertain or archived files without explicit confirmation.
+  - Do NOT overwrite working functionality during structural refactoring.
+
+
+--------------------------------------------------------------------------------
+7. MANDATORY DEVELOPMENT WORKFLOW
+--------------------------------------------------------------------------------
+
+Before EVERY development task:
+  1. Read `AFOS_DEVELOPMENT_RULES.txt`.
+  2. Identify the target environment (`luna`, `monterey`, `shared`, or `root`).
+  3. Identify the relevant files, assets, and dependencies.
+  4. Determine whether shared infrastructure is involved (and ensure changes do
+     not break visual separation).
+  5. Create a recoverable checkpoint when the change is substantial.
+  6. Implement ONLY the requested changes.
+  7. Test the affected environment thoroughly.
+  8. Test the other environment for regressions.
+  9. Report modified files and exact test results.
+
+Scope Discipline:
+  - Do NOT make unrelated improvements or opportunistic cleanups during a
+    focused task.
+  - Do NOT combine multiple major redesigns into one implementation.
+================================================================================

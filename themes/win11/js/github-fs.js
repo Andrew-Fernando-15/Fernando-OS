@@ -18,21 +18,27 @@
     readmes: new Map() // key -> { content, path, name, htmlUrl, rawUrl, branch, fetchedAt }
   };
 
+  const inflight = {
+    repos: null,
+    reposForce: null,
+    trees: new Map(), // `${repoLower}:${force}` -> Promise
+    readmes: new Map() // `${cacheKey}:${force}` -> Promise
+  };
+
   function getHeaders(accept) {
     return {
       Accept: accept || "application/vnd.github+json"
     };
   }
 
-  function readSessionCache(key) {
+  function readSessionCache(key, { ignoreExpiry = false } = {}) {
     try {
       if (typeof sessionStorage === "undefined") return null;
       const raw = sessionStorage.getItem(CACHE_PREFIX + key);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.fetchedAt !== "number") return null;
-      if (Date.now() - parsed.fetchedAt > CACHE_TTL_MS) {
-        sessionStorage.removeItem(CACHE_PREFIX + key);
+      if (!ignoreExpiry && Date.now() - parsed.fetchedAt > CACHE_TTL_MS) {
         return null;
       }
       return parsed;
@@ -309,50 +315,104 @@
     return decodeURIComponent(escape(binary));
   }
 
-  async function fetchPublicRepos(forceRefresh = false) {
-    if (!forceRefresh && memoryCache.repos) {
-      return memoryCache.repos.data;
-    }
-    if (!forceRefresh) {
-      const cached = readSessionCache("repos");
-      if (cached && Array.isArray(cached.data)) {
-        memoryCache.repos = cached;
-        return cached.data;
+  function getCachedRepos({ allowStale = true } = {}) {
+    if (memoryCache.repos && Array.isArray(memoryCache.repos.data)) {
+      if (allowStale || Date.now() - (memoryCache.repos.fetchedAt || 0) <= CACHE_TTL_MS) {
+        return memoryCache.repos.data;
       }
     }
+    const cached = readSessionCache("repos", { ignoreExpiry: allowStale });
+    if (cached && Array.isArray(cached.data)) {
+      memoryCache.repos = cached;
+      return cached.data;
+    }
+    return null;
+  }
 
-    const url = `${API_BASE}/users/${encodeURIComponent(OWNER)}/repos?per_page=100&sort=updated`;
-    const { json } = await fetchJson(url, forceRefresh);
-    if (!Array.isArray(json)) {
-      throw { code: "malformed", message: "GitHub repositories payload was not a list." };
+  function getCachedTree(repoMetaOrName, { allowStale = true } = {}) {
+    const repoMeta = typeof repoMetaOrName === "string"
+      ? (memoryCache.repos?.data || []).find(r => r.name.toLowerCase() === repoMetaOrName.toLowerCase()) || {
+          name: repoMetaOrName,
+          defaultBranch: "main"
+        }
+      : repoMetaOrName;
+    if (!repoMeta || !repoMeta.name) return null;
+    const key = repoMeta.name.toLowerCase();
+
+    if (memoryCache.trees.has(key)) {
+      const memTree = memoryCache.trees.get(key);
+      if (allowStale || !memTree.fetchedAt || Date.now() - memTree.fetchedAt <= CACHE_TTL_MS) {
+        return memTree;
+      }
+    }
+    const cached = readSessionCache(`tree.${key}`, { ignoreExpiry: allowStale });
+    if (cached && Array.isArray(cached.entries)) {
+      const built = buildTreeFromEntries(repoMeta, cached.branch || repoMeta.defaultBranch || "main", cached.entries, cached.truncated);
+      built.fetchedAt = cached.fetchedAt || 0;
+      memoryCache.trees.set(key, built);
+      return built;
+    }
+    return null;
+  }
+
+  async function fetchPublicRepos(forceRefresh = false) {
+    if (!forceRefresh) {
+      const fresh = getCachedRepos({ allowStale: false });
+      if (fresh) return fresh;
+      if (inflight.repos) return inflight.repos;
+    } else if (inflight.reposForce) {
+      return inflight.reposForce;
     }
 
-    const normalized = json
-      .filter(r => r && !r.private && typeof r.name === "string")
-      .map(r => ({
-        kind: "repo",
-        name: r.name,
-        repo: r.name,
-        path: "",
-        defaultBranch: r.default_branch || "main",
-        description: r.description || "",
-        language: r.language || "",
-        stars: Number(r.stargazers_count || 0),
-        updatedAt: r.updated_at || "",
-        archived: Boolean(r.archived),
-        fork: Boolean(r.fork),
-        typeLabel: "GitHub Repository",
-        githubUrl: r.html_url || `${PROFILE_URL}/${encodeURIComponent(r.name)}`
-      }));
+    const requestPromise = (async () => {
+      const url = `${API_BASE}/users/${encodeURIComponent(OWNER)}/repos?per_page=100&sort=updated`;
+      const { json } = await fetchJson(url, forceRefresh);
+      if (!Array.isArray(json)) {
+        throw { code: "malformed", message: "GitHub repositories payload was not a list." };
+      }
 
-    const record = { data: normalized, fetchedAt: Date.now() };
-    memoryCache.repos = record;
-    writeSessionCache("repos", record);
-    return normalized;
+      const normalized = json
+        .filter(r => r && !r.private && typeof r.name === "string")
+        .map(r => ({
+          kind: "repo",
+          name: r.name,
+          repo: r.name,
+          path: "",
+          defaultBranch: r.default_branch || "main",
+          description: r.description || "",
+          language: r.language || "",
+          stars: Number(r.stargazers_count || 0),
+          updatedAt: r.updated_at || "",
+          archived: Boolean(r.archived),
+          fork: Boolean(r.fork),
+          typeLabel: "GitHub Repository",
+          githubUrl: r.html_url || `${PROFILE_URL}/${encodeURIComponent(r.name)}`
+        }));
+
+      const record = { data: normalized, fetchedAt: Date.now() };
+      memoryCache.repos = record;
+      writeSessionCache("repos", record);
+      return normalized;
+    })();
+
+    if (forceRefresh) {
+      inflight.reposForce = requestPromise;
+    } else {
+      inflight.repos = requestPromise;
+    }
+    try {
+      return await requestPromise;
+    } finally {
+      if (forceRefresh) {
+        if (inflight.reposForce === requestPromise) inflight.reposForce = null;
+      } else if (inflight.repos === requestPromise) {
+        inflight.repos = null;
+      }
+    }
   }
 
   async function fetchRepoTree(repoMetaOrName, forceRefresh = false) {
-    let repoMeta = typeof repoMetaOrName === "string"
+    const repoMeta = typeof repoMetaOrName === "string"
       ? (memoryCache.repos?.data || []).find(r => r.name.toLowerCase() === repoMetaOrName.toLowerCase()) || {
           name: repoMetaOrName,
           defaultBranch: "main"
@@ -363,48 +423,60 @@
     const branch = repoMeta.defaultBranch || "main";
     const key = repoName.toLowerCase();
 
-    if (!forceRefresh && memoryCache.trees.has(key)) {
-      return memoryCache.trees.get(key);
-    }
-
     if (!forceRefresh) {
-      const cached = readSessionCache(`tree.${key}`);
-      if (cached && Array.isArray(cached.entries)) {
-        const built = buildTreeFromEntries(repoMeta, cached.branch || branch, cached.entries, cached.truncated);
-        memoryCache.trees.set(key, built);
-        return built;
-      }
+      const freshTree = getCachedTree(repoMeta, { allowStale: false });
+      if (freshTree) return freshTree;
     }
 
-    const treeUrl = `${API_BASE}/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
-    try {
-      const { json } = await fetchJson(treeUrl, forceRefresh);
-      if (!json || !Array.isArray(json.tree)) {
-        throw { code: "malformed", message: `Malformed tree returned for ${repoName}.` };
-      }
-      const entries = json.tree.map(it => ({
-        path: it.path,
-        type: it.type,
-        size: it.size
-      }));
-      const built = buildTreeFromEntries(repoMeta, branch, entries, Boolean(json.truncated));
-      memoryCache.trees.set(key, built);
-      writeSessionCache(`tree.${key}`, {
-        branch,
-        entries,
-        truncated: Boolean(json.truncated),
-        fetchedAt: Date.now()
-      });
-      return built;
-    } catch (err) {
-      if (err && err.code === "empty_repo") {
-        const built = buildTreeFromEntries(repoMeta, branch, [], false);
-        built.empty = true;
+    const inflightKey = `${key}:${forceRefresh ? "1" : "0"}`;
+    if (inflight.trees.has(inflightKey)) {
+      return inflight.trees.get(inflightKey);
+    }
+
+    const requestPromise = (async () => {
+      const treeUrl = `${API_BASE}/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+      try {
+        const { json } = await fetchJson(treeUrl, forceRefresh);
+        if (!json || !Array.isArray(json.tree)) {
+          throw { code: "malformed", message: `Malformed tree returned for ${repoName}.` };
+        }
+        const entries = json.tree.map(it => ({
+          path: it.path,
+          type: it.type,
+          size: it.size
+        }));
+        const nowTs = Date.now();
+        const built = buildTreeFromEntries(repoMeta, branch, entries, Boolean(json.truncated));
+        built.fetchedAt = nowTs;
         memoryCache.trees.set(key, built);
-        writeSessionCache(`tree.${key}`, { branch, entries: [], truncated: false, fetchedAt: Date.now() });
+        writeSessionCache(`tree.${key}`, {
+          branch,
+          entries,
+          truncated: Boolean(json.truncated),
+          fetchedAt: nowTs
+        });
         return built;
+      } catch (err) {
+        if (err && err.code === "empty_repo") {
+          const nowTs = Date.now();
+          const built = buildTreeFromEntries(repoMeta, branch, [], false);
+          built.empty = true;
+          built.fetchedAt = nowTs;
+          memoryCache.trees.set(key, built);
+          writeSessionCache(`tree.${key}`, { branch, entries: [], truncated: false, fetchedAt: nowTs });
+          return built;
+        }
+        throw err;
       }
-      throw err;
+    })();
+
+    inflight.trees.set(inflightKey, requestPromise);
+    try {
+      return await requestPromise;
+    } finally {
+      if (inflight.trees.get(inflightKey) === requestPromise) {
+        inflight.trees.delete(inflightKey);
+      }
     }
   }
 
@@ -414,71 +486,90 @@
     const cacheKey = `${repoName.toLowerCase()}/${cleanBranch}/${cleanPath}`;
 
     if (!forceRefresh && memoryCache.readmes.has(cacheKey)) {
-      return memoryCache.readmes.get(cacheKey);
+      const memReadme = memoryCache.readmes.get(cacheKey);
+      if (!memReadme.fetchedAt || Date.now() - memReadme.fetchedAt <= CACHE_TTL_MS) {
+        return memReadme;
+      }
     }
     if (!forceRefresh) {
-      const cached = readSessionCache(`readme.${cacheKey}`);
+      const cached = readSessionCache(`readme.${cacheKey}`, { ignoreExpiry: false });
       if (cached && typeof cached.content === "string") {
         memoryCache.readmes.set(cacheKey, cached);
         return cached;
       }
     }
 
-    const encodedPath = encodeGitHubPath(cleanPath);
-    const apiUrl = `${API_BASE}/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/contents/${encodedPath}?ref=${encodeURIComponent(cleanBranch)}`;
-
-    let content = "";
-    let htmlUrl = buildGitHubWebUrl(repoName, cleanBranch, "file", cleanPath);
-    let rawUrl = `${RAW_BASE}/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/${encodeURIComponent(cleanBranch)}/${encodedPath}`;
-
-    try {
-      const { json } = await fetchJson(apiUrl, forceRefresh);
-      if (json && typeof json.content === "string" && json.encoding === "base64") {
-        content = decodeBase64Utf8(json.content);
-      } else if (json && json.download_url) {
-        const rawRes = await fetch(json.download_url, { cache: forceRefresh ? "no-store" : "default" });
-        if (!rawRes.ok) throw classifyError(rawRes, null, null);
-        content = await rawRes.text();
-      }
-      if (json && json.html_url) htmlUrl = json.html_url;
-      if (json && json.download_url) rawUrl = json.download_url;
-    } catch (apiErr) {
-      // Fallback once to raw.githubusercontent if rate limited or API blocked CORS
-      if (apiErr && (apiErr.code === "rate_limit" || apiErr.code === "network")) {
-        try {
-          const rawRes = await fetch(rawUrl, { cache: forceRefresh ? "no-store" : "default" });
-          if (rawRes.ok) {
-            content = await rawRes.text();
-          } else {
-            throw apiErr;
-          }
-        } catch (_) {
-          throw apiErr;
-        }
-      } else {
-        throw apiErr;
-      }
+    const inflightKey = `${cacheKey}:${forceRefresh ? "1" : "0"}`;
+    if (inflight.readmes.has(inflightKey)) {
+      return inflight.readmes.get(inflightKey);
     }
 
-    const pathParts = cleanPath.split("/").filter(Boolean);
-    const dirParts = pathParts.slice(0, -1);
-    const dirRel = dirParts.length ? `${dirParts.join("/")}/` : "";
-    const result = {
-      repo: repoName,
-      branch: cleanBranch,
-      path: cleanPath,
-      name: pathParts[pathParts.length - 1] || "README.md",
-      content,
-      htmlUrl,
-      rawUrl,
-      baseRawDir: `${RAW_BASE}/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/${encodeURIComponent(cleanBranch)}/${encodeGitHubPath(dirRel)}${dirRel ? "/" : ""}`,
-      baseBlobDir: `${PROFILE_URL}/${encodeURIComponent(repoName)}/blob/${encodeURIComponent(cleanBranch)}/${encodeGitHubPath(dirRel)}${dirRel ? "/" : ""}`,
-      fetchedAt: Date.now()
-    };
+    const requestPromise = (async () => {
+      const encodedPath = encodeGitHubPath(cleanPath);
+      const apiUrl = `${API_BASE}/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/contents/${encodedPath}?ref=${encodeURIComponent(cleanBranch)}`;
 
-    memoryCache.readmes.set(cacheKey, result);
-    writeSessionCache(`readme.${cacheKey}`, result);
-    return result;
+      let content = "";
+      let htmlUrl = buildGitHubWebUrl(repoName, cleanBranch, "file", cleanPath);
+      let rawUrl = `${RAW_BASE}/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/${encodeURIComponent(cleanBranch)}/${encodedPath}`;
+
+      try {
+        const { json } = await fetchJson(apiUrl, forceRefresh);
+        if (json && typeof json.content === "string" && json.encoding === "base64") {
+          content = decodeBase64Utf8(json.content);
+        } else if (json && json.download_url) {
+          const rawRes = await fetch(json.download_url, { cache: forceRefresh ? "no-store" : "default" });
+          if (!rawRes.ok) throw classifyError(rawRes, null, null);
+          content = await rawRes.text();
+        }
+        if (json && json.html_url) htmlUrl = json.html_url;
+        if (json && json.download_url) rawUrl = json.download_url;
+      } catch (apiErr) {
+        // Fallback once to raw.githubusercontent if rate limited or API blocked CORS
+        if (apiErr && (apiErr.code === "rate_limit" || apiErr.code === "network")) {
+          try {
+            const rawRes = await fetch(rawUrl, { cache: forceRefresh ? "no-store" : "default" });
+            if (rawRes.ok) {
+              content = await rawRes.text();
+            } else {
+              throw apiErr;
+            }
+          } catch (_) {
+            throw apiErr;
+          }
+        } else {
+          throw apiErr;
+        }
+      }
+
+      const pathParts = cleanPath.split("/").filter(Boolean);
+      const dirParts = pathParts.slice(0, -1);
+      const dirRel = dirParts.length ? `${dirParts.join("/")}/` : "";
+      const result = {
+        repo: repoName,
+        branch: cleanBranch,
+        path: cleanPath,
+        name: pathParts[pathParts.length - 1] || "README.md",
+        content,
+        htmlUrl,
+        rawUrl,
+        baseRawDir: `${RAW_BASE}/${encodeURIComponent(OWNER)}/${encodeURIComponent(repoName)}/${encodeURIComponent(cleanBranch)}/${encodeGitHubPath(dirRel)}${dirRel ? "/" : ""}`,
+        baseBlobDir: `${PROFILE_URL}/${encodeURIComponent(repoName)}/blob/${encodeURIComponent(cleanBranch)}/${encodeGitHubPath(dirRel)}${dirRel ? "/" : ""}`,
+        fetchedAt: Date.now()
+      };
+
+      memoryCache.readmes.set(cacheKey, result);
+      writeSessionCache(`readme.${cacheKey}`, result);
+      return result;
+    })();
+
+    inflight.readmes.set(inflightKey, requestPromise);
+    try {
+      return await requestPromise;
+    } finally {
+      if (inflight.readmes.get(inflightKey) === requestPromise) {
+        inflight.readmes.delete(inflightKey);
+      }
+    }
   }
 
   function listCachedEntries() {
@@ -520,6 +611,8 @@
     fetchPublicRepos,
     fetchRepoTree,
     fetchReadme,
+    getCachedRepos,
+    getCachedTree,
     listCachedEntries,
     invalidateCache
   });

@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/homescreen.css">
-    <link rel="stylesheet" href="../winxp/css/winxp-theme.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 </head>
 
@@ -40,6 +39,8 @@
             </button>
 
         </div>
+
+        <div id="monterey-widget-layer" class="monterey-widget-layer" aria-label="Desktop widgets"></div>
 
         <!-- AF-OS Seasonal Snow Cleanup Tools (visible only in winter when Clean = ON) -->
         <button id="afos-broom" class="afos-broom hidden" type="button" title="Drag broom to physically push snow toward the dustbin" aria-label="Snow broom — drag to push ground snow into the dustbin">
@@ -551,11 +552,11 @@
                     <span id="explorer-sort-label">Sort: Name ↑</span>
                 </button>
                 <div class="explorer-cmd-sep" aria-hidden="true"></div>
-                <button class="explorer-cmd-btn" id="explorer-view" type="button" title="Switch between Details and Icons view" aria-label="Switch view mode" aria-pressed="false">
+                <button class="explorer-cmd-btn is-active" id="explorer-view" type="button" title="Switch to Details View" aria-label="Switch to Details View" aria-pressed="true">
                     <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
                         <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
                     </svg>
-                    <span id="explorer-view-label">View: Details</span>
+                    <span id="explorer-view-label">View: Icons</span>
                 </button>
                 <div class="explorer-cmd-spacer"></div>
                 <span class="explorer-readonly-tag" title="GitHub-backed read-only drive">Read-only · GitHub</span>
@@ -569,7 +570,7 @@
 
                 <div class="explorer-main">
                     <!-- Sortable Explorer Column Headers (Details View) -->
-                    <div id="explorer-list-header" class="explorer-list-header" role="row">
+                    <div id="explorer-list-header" class="explorer-list-header hidden" role="row">
                         <button type="button" class="explorer-col-btn is-sorted" id="explorer-col-name" data-sort="name">
                             <span>Name</span>
                             <span class="sort-chevron" aria-hidden="true">▲</span>
@@ -595,8 +596,8 @@
                         <button id="explorer-retry-btn" type="button" class="afos-inline-btn is-primary">Retry</button>
                     </div>
 
-                    <!-- File / Folder Rows (Details default, Icons toggleable) -->
-                    <div class="explorer-grid is-list" id="file-system" role="listbox" aria-label="Files and folders"></div>
+                    <!-- File / Folder Rows (Icons default, Details toggleable) -->
+                    <div class="explorer-grid is-icons" id="file-system" role="listbox" aria-label="Files and folders"></div>
                     <div id="explorer-meta-bar" class="explorer-meta-bar"></div>
                 </div>
             </div>
@@ -702,6 +703,12 @@
                                 <line x1="8" y1="20" x2="16" y2="20" />
                                 <line x1="12" y1="16" x2="12" y2="20" />
                             </svg></span>Desktop &amp; Dock</div>
+                    <div class="settings-nav-item" data-pane="sound"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                            </svg></span>Sound &amp; Motion</div>
                     <div class="settings-nav-item" data-pane="displays"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
                                 height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                                 stroke-linejoin="round">
@@ -720,10 +727,10 @@
             <!-- Main content -->
             <div class="settings-main">
                 <div id="settings-appearance-pane">
-                <h2 class="settings-heading">Appearance</h2>
+                <h2 class="settings-heading">Personalization Studio</h2>
 
                 <div class="settings-card">
-                    <div class="settings-row-title">Choose the appearance for your OS.</div>
+                    <div class="settings-row-title">Monterey Appearance Theme</div>
                     <div class="appearance-options">
 
                         <button class="appearance-option" data-theme="auto">
@@ -739,11 +746,6 @@
                         <button class="appearance-option active" data-theme="dark">
                             <div class="appearance-preview dark"></div>
                             <span>Dark</span>
-                        </button>
-
-                        <button class="appearance-option" data-theme="winxp">
-                            <div class="appearance-preview winxp"></div>
-                            <span>Windows XP</span>
                         </button>
 
                     </div>
@@ -782,7 +784,7 @@
                 <div class="settings-card settings-toggle-row">
                     <span>Tint window background with wallpaper color</span>
                     <label class="switch">
-                        <input type="checkbox">
+                        <input id="pref-window-tint-toggle" type="checkbox">
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -790,7 +792,7 @@
                 <div class="settings-card settings-toggle-row">
                     <span>Show scroll bars automatically</span>
                     <label class="switch">
-                        <input type="checkbox" checked>
+                        <input id="pref-auto-scrollbars-toggle" type="checkbox" checked>
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -824,128 +826,52 @@
     </div>
 
 
-    <!-- GAMES WINDOW -->
+    <!-- GAMES WINDOW (Single Central Games Application) -->
     <div class="window hidden window-app" id="games-window">
         <div class="window-header">
             <div class="window-controls">
-                <button class="close-btn close"></button>
-                <button class="min-btn minimize"></button>
-                <button class="max-btn maximize"></button>
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
             </div>
-            <span>Games</span>
+            <span id="games-window-title">Games</span>
         </div>
-        <div class="window-body portfolio-body">
-            <div class="portfolio-grid">
-
-                <div class="project-card" id="launch-tetris">
-                    <div class="project-preview">
-                        <img src="assets/images/tetris.jfif" alt="Tetris" class="project-image">
+        <div class="window-body games-app-body">
+            <div id="games-library-view" class="games-view games-library-view">
+                <div class="games-library-toolbar">
+                    <div class="games-toolbar-top">
+                        <div class="games-search-box">
+                            <input id="games-search-input" type="search" placeholder="Search 20 games..."
+                                aria-label="Search Games Library">
+                        </div>
+                        <span id="games-count-pill" class="readme-readonly-pill">20 games</span>
                     </div>
-                    <div class="project-brief">
-                        <h3 class="project-title">Tetris</h3>
-                        <p class="project-description">Classic block stacking puzzle game. Stack and clear lines to
-                            score!</p>
-                    </div>
+                    <div id="games-category-tabs" class="games-category-tabs" role="tablist"
+                        aria-label="Game categories"></div>
                 </div>
-
-                <div class="project-card" id="launch-snake">
-                    <div class="project-preview">
-                        <img src="assets/images/snake.jfif" alt="Snake" class="project-image">
-                    </div>
-                    <div class="project-brief">
-                        <h3 class="project-title">Snake</h3>
-                        <p class="project-description">Guide the snake, eat the food, don't hit the walls!</p>
-                    </div>
+                <section id="games-recent-bar" class="games-recent-bar hidden">
+                    <span class="games-recent-label">Recently Played</span>
+                    <div id="games-recent-chips" class="games-recent-chips"></div>
+                </section>
+                <div id="games-grid" class="portfolio-grid games-grid"></div>
+                <div id="games-empty-state" class="games-empty-state hidden">No games match the current filter.</div>
+            </div>
+            <div id="games-stage-view" class="games-view games-stage-view hidden">
+                <div class="viewer-toolbar games-stage-toolbar">
+                    <button id="games-back-btn" type="button" class="afos-inline-btn">← Back to Games</button>
+                    <span id="games-active-title" class="games-active-title">Game</span>
+                    <button id="games-stage-fav-btn" type="button" class="afos-inline-btn"
+                        aria-pressed="false">☆ Favorite</button>
+                    <button id="games-reload-btn" type="button" class="afos-inline-btn">Restart</button>
+                    <a id="games-external-link" class="afos-inline-btn is-primary" href="#" target="_blank"
+                        rel="noopener noreferrer">Open External</a>
                 </div>
-
-                <div class="project-card" id="launch-connect4">
-                    <div class="project-preview">
-                        <img src="assets/images/connect4.jfif" alt="Connect 4" class="project-image">
-                    </div>
-                    <div class="project-brief">
-                        <h3 class="project-title">Connect 4</h3>
-                        <p class="project-description">Drop your discs, connect four in a row to win!</p>
-                    </div>
+                <div id="games-iframe-host" class="viewer-stage afos-iframe-host">
+                    <iframe id="games-stage-iframe" class="game-iframe afos-managed-iframe" src="about:blank"
+                        sandbox="allow-scripts allow-same-origin allow-forms" title="AF-OS Game Stage"></iframe>
                 </div>
-
-                <div class="project-card" id="launch-wordattack">
-                    <div class="project-preview">
-                        <img src="assets/images/type.jfif" alt="Word Attack" class="project-image">
-                    </div>
-                    <div class="project-brief">
-                        <h3 class="project-title">Word Attack</h3>
-                        <p class="project-description">Form words from letters to score points!</p>
-                    </div>
-                </div>
-
+                <div id="games-builtin-stage" class="games-builtin-stage hidden" tabindex="0"></div>
             </div>
-        </div>
-    </div>
-
-    <!-- TETRIS WINDOW -->
-    <div class="window hidden window-app" id="tetris-window">
-        <div class="window-header">
-            <div class="window-controls">
-                <button class="close-btn close"></button>
-                <button class="min-btn minimize"></button>
-                <button class="max-btn maximize"></button>
-            </div>
-            <span>Tetris</span>
-        </div>
-        <div class="window-body game-body afos-iframe-host">
-            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/tetris-game/index.html" src="about:blank"
-                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
-                title="Tetris"></iframe>
-        </div>
-    </div>
-
-    <!-- SNAKE WINDOW -->
-    <div class="window hidden window-app" id="snake-window">
-        <div class="window-header">
-            <div class="window-controls">
-                <button class="close-btn close"></button>
-                <button class="min-btn minimize"></button>
-                <button class="max-btn maximize"></button>
-            </div>
-            <span>Snake</span>
-        </div>
-        <div class="window-body game-body afos-iframe-host">
-            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/snake-game/index.html" src="about:blank"
-                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
-                title="Snake"></iframe>
-        </div>
-    </div>
-
-    <!-- CONNECT4 WINDOW -->
-    <div class="window hidden window-app" id="connect4-window">
-        <div class="window-header">
-            <div class="window-controls">
-                <button class="close-btn close"></button>
-                <button class="min-btn minimize"></button>
-                <button class="max-btn maximize"></button>
-            </div>
-            <span>Connect 4</span>
-        </div>
-        <div class="window-body game-body afos-iframe-host">
-            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/connect4-game/index.html" src="about:blank"
-                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
-                title="Connect 4"></iframe>
-        </div>
-    </div>
-
-    <div class="window hidden window-app" id="wordattack-window">
-        <div class="window-header">
-            <div class="window-controls">
-                <button class="close-btn close"></button>
-                <button class="min-btn minimize"></button>
-                <button class="max-btn maximize"></button>
-            </div>
-            <span>Word Attack</span>
-        </div>
-        <div class="window-body game-body afos-iframe-host">
-            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/wordattack-game/index.html" src="about:blank"
-                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
-                title="Word Attack"></iframe>
         </div>
     </div>
 
@@ -1228,6 +1154,7 @@
                 <div id="afos-season-popup" class="afos-bar-popup afos-status-popup afos-season-popup hidden"
                     role="dialog" aria-label="Season Control" aria-hidden="true">
                     <div class="afos-popup-title">SEASON CONTROL</div>
+                    <div id="afos-season-meta" class="afos-season-meta">Winter Season (Nov 15 – Jan 26)</div>
                     <div class="afos-season-row">
                         <span id="afos-season-snowfall-label" class="afos-season-label">Snowfall</span>
                         <button id="afos-season-snowfall-toggle" class="afos-switch is-on" type="button" role="switch"
@@ -1257,6 +1184,10 @@
                             </span>
                             <span class="afos-switch-state">OFF</span>
                         </button>
+                    </div>
+                    <div class="afos-season-actions">
+                        <span id="afos-season-cover" class="afos-season-cover">Drift Cover: 0%</span>
+                        <button id="afos-season-clear-btn" type="button" class="afos-inline-btn">Clear Snow</button>
                     </div>
                 </div>
             </div>
@@ -1351,6 +1282,68 @@
             </div>
 
             <div class="afos-status-item">
+                <button id="afos-quick-settings-btn" class="afos-system-bar__status afos-qs-trigger" type="button"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-quick-settings-popup"
+                    aria-label="Quick Settings" title="Quick Settings">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7" />
+                        <circle cx="9" cy="7" r="2" fill="currentColor" stroke="none" />
+                        <line x1="4" y1="17" x2="20" y2="17" />
+                        <circle cx="15" cy="17" r="2" fill="currentColor" stroke="none" />
+                    </svg>
+                    <span>Quick</span>
+                </button>
+                <div id="afos-quick-settings-popup" class="afos-bar-popup afos-qs-popup hidden" role="dialog"
+                    aria-label="Monterey Quick Settings" aria-hidden="true">
+                    <div class="afos-qs-header">
+                        <span class="afos-popup-title">Quick Settings</span>
+                        <span class="afos-qs-sim-badge">Simulated</span>
+                    </div>
+                    <div class="afos-qs-grid">
+                        <button id="qs-wifi-btn" type="button" class="afos-qs-tile is-on" aria-pressed="true">
+                            <span class="afos-qs-tile-label">Wi-Fi</span>
+                            <span id="qs-wifi-sub" class="afos-qs-tile-sub">Connected</span>
+                        </button>
+                        <button id="qs-bt-btn" type="button" class="afos-qs-tile is-on" aria-pressed="true">
+                            <span class="afos-qs-tile-label">Bluetooth</span>
+                            <span id="qs-bt-sub" class="afos-qs-tile-sub">On</span>
+                        </button>
+                        <button id="qs-dark-btn" type="button" class="afos-qs-tile is-on" aria-pressed="true">
+                            <span class="afos-qs-tile-label">Dark Mode</span>
+                            <span id="qs-dark-sub" class="afos-qs-tile-sub">Dark</span>
+                        </button>
+                        <button id="qs-sound-btn" type="button" class="afos-qs-tile is-on" aria-pressed="true">
+                            <span class="afos-qs-tile-label">UI Sounds</span>
+                            <span id="qs-sound-sub" class="afos-qs-tile-sub">On</span>
+                        </button>
+                        <button id="qs-anim-btn" type="button" class="afos-qs-tile is-on" aria-pressed="true">
+                            <span class="afos-qs-tile-label">Animations</span>
+                            <span id="qs-anim-sub" class="afos-qs-tile-sub">On</span>
+                        </button>
+                        <button id="qs-widgets-btn" type="button" class="afos-qs-tile">
+                            <span class="afos-qs-tile-label">Widgets</span>
+                            <span class="afos-qs-tile-sub">Manage</span>
+                        </button>
+                    </div>
+                    <div class="afos-qs-sliders">
+                        <label class="afos-qs-slider-row">
+                            <span class="afos-qs-slider-label">Brightness <em id="qs-brightness-val">100%</em></span>
+                            <input id="qs-brightness-slider" class="afos-volume-slider" type="range" min="35" max="100" value="100" aria-label="Simulated screen brightness">
+                        </label>
+                        <label class="afos-qs-slider-row">
+                            <span class="afos-qs-slider-label">Volume <em id="qs-volume-val">65%</em></span>
+                            <input id="qs-volume-slider" class="afos-volume-slider" type="range" min="0" max="100" value="65" aria-label="Simulated session volume">
+                        </label>
+                    </div>
+                    <div class="afos-qs-footer">
+                        <span class="afos-popup-sub">Battery: 85% (Simulated)</span>
+                        <button id="qs-studio-btn" type="button" class="afos-inline-btn">Personalize</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="afos-status-item">
                 <button id="afos-notif-btn" class="afos-system-bar__status afos-notif-btn" type="button"
                     aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-notif-popup"
                     aria-label="Notifications (0)" title="Notifications">
@@ -1364,11 +1357,25 @@
                 <div id="afos-notif-popup" class="afos-bar-popup afos-notif-popup hidden" role="dialog"
                     aria-label="Notification Center" aria-hidden="true">
                     <div class="afos-notif-header">
-                        <span class="afos-popup-title">Notifications</span>
-                        <button id="afos-notif-clear-btn" class="afos-notif-clear-btn" type="button" disabled>Clear all</button>
+                        <span class="afos-popup-title">Notification Center</span>
+                        <div class="afos-notif-header-actions">
+                            <button id="afos-notif-qs-btn" class="afos-notif-clear-btn" type="button">Quick Settings</button>
+                            <button id="afos-notif-clear-btn" class="afos-notif-clear-btn" type="button" disabled>Clear all</button>
+                        </div>
                     </div>
+                    <div id="afos-notif-tabs" class="afos-notif-tabs" role="tablist" aria-label="Notification categories">
+                        <button type="button" class="afos-notif-tab active" data-notif-cat="all" role="tab" aria-selected="true">All</button>
+                        <button type="button" class="afos-notif-tab" data-notif-cat="system" role="tab" aria-selected="false">System</button>
+                        <button type="button" class="afos-notif-tab" data-notif-cat="application" role="tab" aria-selected="false">Apps</button>
+                        <button type="button" class="afos-notif-tab" data-notif-cat="reminder" role="tab" aria-selected="false">Reminders</button>
+                        <button type="button" class="afos-notif-tab" data-notif-cat="quest" role="tab" aria-selected="false">Quest</button>
+                    </div>
+                    <form id="afos-reminder-form" class="afos-reminder-form hidden">
+                        <input id="afos-reminder-input" type="text" placeholder="Add a reminder..." aria-label="Add reminder">
+                        <button type="submit" class="afos-inline-btn is-primary">Add</button>
+                    </form>
                     <div id="afos-notif-list" class="afos-notif-list"></div>
-                    <div id="afos-notif-empty" class="afos-notif-empty">No new notifications</div>
+                    <div id="afos-notif-empty" class="afos-notif-empty">No notifications in this category</div>
                 </div>
             </div>
 
@@ -1529,12 +1536,108 @@
         </div>
 
     </div>
+    <!-- WIDGET MANAGEMENT WINDOW -->
+    <div class="window hidden window-app" id="widgets-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>Widget Management</span>
+        </div>
+        <div class="window-body widgets-manager-body">
+            <div class="widgets-manager-toolbar">
+                <span id="widgets-active-count" class="readme-readonly-pill">0 active</span>
+                <div class="widgets-toolbar-actions">
+                    <button id="widgets-auto-arrange-btn" type="button" class="afos-inline-btn">Auto-Arrange</button>
+                    <button id="widgets-reset-btn" type="button" class="afos-inline-btn">Reset Defaults</button>
+                </div>
+            </div>
+            <section class="widgets-section">
+                <h3 class="widgets-section-title">Active Desktop Widgets</h3>
+                <div id="widgets-active-list" class="widgets-active-list"></div>
+            </section>
+            <section class="widgets-section">
+                <h3 class="widgets-section-title">Widget Library</h3>
+                <div id="widgets-library-grid" class="widgets-library-grid"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- AF-OS DISCOVERY QUEST & ACHIEVEMENTS WINDOW -->
+    <div class="window hidden window-app" id="quest-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>AF-OS Discovery Quest</span>
+        </div>
+        <div class="window-body monterey-quest-window-body" id="monterey-quest-window-body"></div>
+    </div>
+
+    <!-- MONTEREY DISCOVERY BEACON (FLOATING EDGE DRAWER) -->
+    <aside id="monterey-beacon" class="monterey-beacon is-edge-right is-collapsed"
+        aria-label="AF-OS Discovery Beacon">
+        <button id="monterey-beacon-tab" class="monterey-beacon-tab" type="button" aria-expanded="false"
+            aria-controls="monterey-beacon-drawer"
+            aria-label="Open AF-OS Discovery Beacon (Click or drag toward center)">
+            <span class="monterey-beacon-tab-track" aria-hidden="true">
+                <span id="monterey-beacon-tab-fill" class="monterey-beacon-tab-fill"></span>
+            </span>
+            <span class="monterey-beacon-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" fill="currentColor" fill-opacity="0.28" />
+                </svg>
+            </span>
+            <span id="monterey-beacon-tab-label" class="monterey-beacon-tab-label">Quest</span>
+            <span id="monterey-beacon-tab-count" class="monterey-beacon-tab-count">0/10</span>
+        </button>
+
+        <section id="monterey-beacon-drawer" class="monterey-beacon-drawer" role="region"
+            aria-label="AF-OS Discovery Quest Panel" aria-hidden="true">
+            <div id="monterey-beacon-drag-grip" class="monterey-beacon-header">
+                <div class="monterey-beacon-header-top">
+                    <div class="monterey-beacon-title-group">
+                        <span class="monterey-beacon-badge">Discovery Beacon</span>
+                        <h3 class="monterey-beacon-title">AF-OS Discovery Quest</h3>
+                    </div>
+                    <div class="monterey-beacon-pts-wrap">
+                        <span id="monterey-beacon-pts" class="monterey-quest-pts-pill">0 / 260 pts</span>
+                        <span id="monterey-beacon-pts-delta" class="monterey-beacon-pts-delta hidden"
+                            aria-live="polite"></span>
+                    </div>
+                </div>
+                <div class="monterey-beacon-header-controls">
+                    <div class="monterey-beacon-edge-switch" role="group" aria-label="Beacon screen edge position">
+                        <button id="monterey-beacon-edge-left" class="monterey-beacon-edge-btn" type="button"
+                            aria-pressed="false">Left</button>
+                        <button id="monterey-beacon-edge-right" class="monterey-beacon-edge-btn is-active" type="button"
+                            aria-pressed="true">Right</button>
+                    </div>
+                    <button id="monterey-beacon-close-btn" class="afos-inline-btn monterey-beacon-close-btn"
+                        type="button" aria-label="Collapse Discovery Beacon">Collapse ›</button>
+                </div>
+            </div>
+            <div id="monterey-beacon-body" class="monterey-beacon-body"></div>
+        </section>
+    </aside>
+
     <div id="desktop-menu" class="context-menu" role="menu" aria-label="Desktop options" aria-hidden="true">
         <button type="button" id="ctx-refresh-desktop" role="menuitem">Refresh Desktop</button>
         <button type="button" id="ctx-arrange-icons" role="menuitem">Arrange Desktop Icons</button>
+        <button type="button" id="ctx-toggle-icons-btn" role="menuitem">Toggle Desktop Icons</button>
         <button type="button" id="ctx-select-icons" role="menuitem">Select All Icons</button>
         <div class="context-menu-divider" role="separator"></div>
-        <button type="button" id="desktop-settings-btn" role="menuitem">Personalize Wallpaper</button>
+        <button type="button" id="ctx-widgets-btn" role="menuitem">Manage Widgets</button>
+        <button type="button" id="ctx-snap-layouts-btn" role="menuitem">Snap Layouts</button>
+        <button type="button" id="desktop-settings-btn" role="menuitem">Personalization Studio</button>
+        <button type="button" id="ctx-quick-settings-btn" role="menuitem">Quick Settings</button>
+        <div class="context-menu-divider" role="separator"></div>
         <button type="button" id="ctx-terminal-btn" role="menuitem">Open Terminal</button>
         <button type="button" id="ctx-sysinfo-btn" role="menuitem">System Information</button>
         <button type="button" id="ctx-about-btn" role="menuitem">About AF-OS</button>
@@ -1605,6 +1708,8 @@
     </div>
 
     <div id="snap-preview" class="snap-preview hidden" aria-hidden="true"></div>
+    <div id="monterey-snap-popover" class="monterey-snap-popover hidden" role="dialog"
+        aria-label="Snap Layouts" aria-hidden="true"></div>
 
     <nav id="afos-app-dock" class="afos-app-dock" aria-label="Application dock" aria-hidden="false">
         <div id="afos-app-dock-items" class="afos-app-dock__items" role="list"></div>
@@ -1634,15 +1739,23 @@
             title="AF-OS Lockscreen"></iframe>
     </div>
 
+    <div id="monterey-brightness-overlay" class="monterey-brightness-overlay" aria-hidden="true"></div>
+
     <script src="js/config.js"></script>
+    <script src="js/monterey-sound.js"></script>
     <script src="js/seasonal-snow.js"></script>
     <script src="js/github-fs.js"></script>
     <script src="js/readme-viewer.js"></script>
     <script src="js/image-viewer.js"></script>
     <script src="js/homescreen.js"></script>
+    <script src="js/monterey-snap.js"></script>
+    <script src="js/monterey-games.js"></script>
     <script src="js/files-explorer.js"></script>
     <script src="js/portfolio-apps.js"></script>
     <script src="js/system-bar.js"></script>
+    <script src="js/monterey-widgets.js"></script>
+    <script src="js/monterey-quest.js"></script>
+    <script src="js/monterey-beacon.js"></script>
 
 </body>
 

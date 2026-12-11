@@ -8,162 +8,501 @@
 </head>
 <body>
   <div id="desktop">
-    <!-- Desktop icons -->
-    <div class="icon-column">
-      <button class="desktop-icon" id="icon-flower">
+    <!-- Desktop icons (auto-wrapping XP columns) -->
+    <div class="icon-column" id="luna-icon-column">
+      <button class="desktop-icon" id="icon-computer" type="button" title="My Computer (Windows Explorer)">
+        <img src="assets/icons/xp/my-computer.png" alt="My Computer" />
+        <span>My Computer</span>
+      </button>
+
+      <button class="desktop-icon" id="icon-documents" type="button" title="My Documents">
+        <img src="assets/icons/xp/folder-document.png" alt="My Documents" />
+        <span>My Documents</span>
+      </button>
+
+      <button class="desktop-icon" id="icon-control-panel" type="button" title="Control Panel">
+        <img src="assets/icons/xp/control-panel.png" alt="Control Panel" />
+        <span>Control Panel</span>
+      </button>
+
+      <button class="desktop-icon" id="icon-recycle" type="button" title="Recycle Bin">
+        <img src="assets/icons/xp/recycle-bin.png" alt="Recycle Bin" />
+        <span>Recycle Bin</span>
+      </button>
+
+      <button class="desktop-icon" id="icon-flower" type="button">
         <img src="assets/icons/flower.png" alt="Click To Grow Flower" />
         <span>Click To Grow</span>
       </button>
 
-      <button class="desktop-icon" id="icon-portfolio">
+      <button class="desktop-icon" id="icon-portfolio" type="button">
         <img src="assets/icons/website.png" alt="My Portfolio" />
         <span>Portfolio1</span>
       </button>
 
-      <button class="desktop-icon" id="icon-cv">
-        <img src="assets/icons/pdf.png" alt="AndrewFernandoCV.pdf" />
-        <span>Andrew CV</span>
-      </button>
-
-      <button class="desktop-icon" id="icon-git">
-        <img src="assets/icons/git.png" alt="Git" />
+      <button class="desktop-icon" id="icon-git" type="button">
+        <img src="assets/icons/git.png" alt="GitHub" />
         <span>Github</span>
       </button>
 
-      <button class="desktop-icon" id="icon-about">
+      <button class="desktop-icon" id="icon-linkedin" type="button">
+        <img src="assets/icons/linkedin.png" alt="LinkedIn" />
+        <span>LinkedIn</span>
+      </button>
+
+      <button class="desktop-icon" id="icon-about" type="button">
         <img src="assets/icons/Aboutme.png" alt="About Me" />
         <span>About Me</span>
       </button>
 
-      <button class="desktop-icon" id="icon-blog">
+      <button class="desktop-icon" id="icon-blog" type="button">
         <img src="assets/icons/blog.png" alt="Blog" />
         <span>Blog</span>
       </button>
     </div>
 
-    <!-- CV window -->
-    <div id="cv-window" class="window hidden cv-window">
-      <div class="window-titlebar">
-        <span class="window-title">Andrew_Fernando_CV.pdf</span>
+    <!-- MY COMPUTER / WINDOWS EXPLORER -->
+    <div id="computer-window" class="window hidden luna-explorer-window" data-resizable="true">
+      <div class="window-titlebar" id="computer-titlebar">
+        <span class="window-title" id="computer-title">My Computer</span>
         <div class="window-controls">
-          <button class="window-btn" id="cv-minimize">_</button>
-          <button class="window-btn" id="cv-maximize">▢</button>
-          <button class="window-close" id="cv-close">X</button>
+          <button class="window-btn" id="computer-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="computer-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="computer-close" type="button" title="Close">X</button>
         </div>
       </div>
-
-      <div class="cv-toolbar">
-        <button id="cv-zoom-out">-</button>
-        <span class="cv-zoom-label">Zoom</span>
-        <button id="cv-zoom-in">+</button>
-
-        <a
-          id="cv-download"
-          href="assets/docs/Andrew Fernando CV.pdf"
-          download="Andrew Fernando CV.pdf"
-        >Download</a>
+      <div class="xp-menu-strip" aria-hidden="true">
+        <span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span>
       </div>
+      <div class="luna-explorer-toolbar">
+        <button id="luna-exp-back" class="luna-xp-tool-btn" type="button" disabled>← Back</button>
+        <button id="luna-exp-forward" class="luna-xp-tool-btn" type="button" disabled>→</button>
+        <button id="luna-exp-up" class="luna-xp-tool-btn" type="button" disabled>Up</button>
+        <span class="luna-exp-sep"></span>
+        <button id="luna-exp-view-btn" class="luna-xp-tool-btn" type="button" title="Switch between Icon View and Details View">View: Icons</button>
+        <button id="luna-exp-sort-btn" class="luna-xp-tool-btn" type="button" title="Change sort order">Sort: Name ↑</button>
+        <button id="luna-exp-refresh-btn" class="luna-xp-tool-btn" type="button">Refresh</button>
+        <button id="luna-exp-delete-btn" class="luna-xp-tool-btn" type="button" disabled title="Move selected item to Recycle Bin">Delete</button>
+        <button id="luna-exp-props-btn" class="luna-xp-tool-btn hidden" type="button" title="View Drive Properties">Properties</button>
+        <div class="luna-exp-search-wrap">
+          <input id="luna-exp-search-input" class="luna-exp-search-input" type="search" placeholder="Filter folder or GitHub..." aria-label="Search current Explorer view" />
+          <button id="luna-exp-search-clear" class="luna-xp-tool-btn hidden" type="button" title="Clear filter">×</button>
+        </div>
+      </div>
+      <div class="luna-explorer-addressbar">
+        <label class="luna-addr-label" for="luna-exp-address">Address</label>
+        <input id="luna-exp-address" class="luna-addr-input" type="text" value="My Computer" aria-label="Explorer Address Bar" />
+        <button id="luna-exp-go" class="luna-xp-tool-btn" type="button">Go</button>
+      </div>
+      <div class="luna-exp-breadcrumbs" id="luna-exp-breadcrumbs" aria-label="Folder breadcrumbs"></div>
+      <div class="window-body luna-explorer-body">
+        <aside class="luna-task-pane" id="luna-explorer-sidebar"></aside>
+        <main class="luna-explorer-main" id="luna-explorer-view"></main>
+      </div>
+      <div class="luna-statusbar" id="luna-explorer-status">My Computer</div>
+    </div>
 
-      <div class="window-body cv-body">
-        <iframe
-          id="cv-frame"
-          src="assets/docs/Andrew Fernando CV.pdf#toolbar=0&navpanes=0&statusbar=0"
-          class="cv-frame"
-          title="Andrew Fernando CV"
-        ></iframe>
+    <!-- CONTROL PANEL WINDOW -->
+    <div id="control-panel-window" class="window hidden luna-cp-window" data-resizable="true">
+      <div class="window-titlebar" id="cp-titlebar">
+        <span class="window-title">Control Panel</span>
+        <div class="window-controls">
+          <button class="window-btn" id="cp-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="cp-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="cp-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="xp-menu-strip" aria-hidden="true">
+        <span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span>
+      </div>
+      <div class="window-body luna-explorer-body">
+        <aside class="luna-task-pane">
+          <div class="luna-tp-card is-primary">
+            <div class="luna-tp-title">Control Panel</div>
+            <div class="luna-tp-body">
+              <button type="button" class="luna-tp-link" id="cp-open-display">Display Properties</button>
+              <button type="button" class="luna-tp-link" id="cp-open-sysprops">View system information</button>
+              <button type="button" class="luna-tp-link" id="cp-toggle-sounds">Toggle XP Sounds</button>
+            </div>
+          </div>
+          <div class="luna-tp-card">
+            <div class="luna-tp-title">See Also</div>
+            <div class="luna-tp-body">
+              <button type="button" class="luna-tp-link" id="cp-open-computer">My Computer</button>
+              <button type="button" class="luna-tp-link" id="cp-open-cmd">Command Prompt</button>
+            </div>
+          </div>
+        </aside>
+        <main class="luna-cp-main" id="luna-cp-grid"></main>
+      </div>
+      <div class="luna-statusbar">Pick a category or tool to configure AndrewXP</div>
+    </div>
+
+    <!-- DISPLAY PROPERTIES DIALOG -->
+    <div id="display-props-window" class="window hidden luna-dialog-window">
+      <div class="window-titlebar" id="display-props-titlebar">
+        <span class="window-title">Display Properties</span>
+        <div class="window-controls">
+          <button class="window-btn" id="display-props-minimize" type="button" title="Minimize">_</button>
+          <button class="window-close" id="display-props-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="window-body luna-dialog-body">
+        <div class="luna-tab-strip" role="tablist">
+          <button type="button" class="luna-dialog-tab active" data-dp-tab="desktop">Desktop</button>
+          <button type="button" class="luna-dialog-tab" data-dp-tab="appearance">Luna Theme</button>
+        </div>
+        <div class="luna-tab-panel" id="luna-dp-panel"></div>
+        <div class="luna-dialog-actions">
+          <button type="button" class="luna-xp-btn is-default" id="dp-ok-btn">OK</button>
+          <button type="button" class="luna-xp-btn" id="dp-cancel-btn">Cancel</button>
+          <button type="button" class="luna-xp-btn" id="dp-apply-btn">Apply</button>
+        </div>
       </div>
     </div>
 
-    <!-- GitHub link popup -->
-    <div id="git-confirm-window" class="window hidden link-confirm-small">
-      <div class="window-titlebar" id="git-confirm-titlebar">
-        <span class="window-title">Open link</span>
+    <!-- SYSTEM PROPERTIES DIALOG -->
+    <div id="sysprops-window" class="window hidden luna-dialog-window">
+      <div class="window-titlebar" id="sysprops-titlebar">
+        <span class="window-title">System Properties</span>
         <div class="window-controls">
-          <button class="window-close" id="git-confirm-close">X</button>
+          <button class="window-btn" id="sysprops-minimize" type="button" title="Minimize">_</button>
+          <button class="window-close" id="sysprops-close" type="button" title="Close">X</button>
         </div>
       </div>
-      <div class="window-body">
-        <p class="link-confirm-main">Open link to GitHub</p>
-        <img src="assets/icons/git.png" alt="GitHub" class="link-confirm-icon-center" />
-        <p class="link-confirm-sub">
-          Open Andrew's Github profile in a new tab?
-        </p>
-        <div class="link-confirm-buttons">
-          <button id="git-confirm-cancel">Cancel</button>
-          <button id="git-confirm-yes">Yes</button>
+      <div class="window-body luna-dialog-body">
+        <div class="luna-tab-strip">
+          <button type="button" class="luna-dialog-tab active">General</button>
+        </div>
+        <div class="luna-tab-panel luna-sysprops-panel">
+          <div class="luna-sysprops-cols">
+            <div class="luna-sysprops-badge">
+              <img src="assets/icons/fdo_andrew.png" alt="AndrewXP Logo" />
+              <strong>AndrewXP</strong>
+              <span>Luna Classic UI</span>
+            </div>
+            <div class="luna-sysprops-info">
+              <p><strong>System:</strong><br>AndrewXP Web Edition<br>Version 2002 · Service Pack 3 (Simulated)</p>
+              <p><strong>Registered to:</strong><br>Andrew Fernando<br>Mumbai, Maharashtra, India</p>
+              <p><strong>Architecture:</strong><br>HTML5 · CSS3 · Vanilla JavaScript<br>Isolated Luna Shell (themes/winxp)</p>
+            </div>
+          </div>
+        </div>
+        <div class="luna-dialog-actions">
+          <button type="button" class="luna-xp-btn is-default" id="sysprops-ok-btn">OK</button>
         </div>
       </div>
     </div>
 
-    <!-- Portfolio link popup -->
-    <div id="portfolio-confirm-window" class="window hidden link-confirm-small">
-      <div class="window-titlebar" id="portfolio-confirm-titlebar">
-        <span class="window-title">Open link</span>
+    <!-- RECYCLE BIN WINDOW -->
+    <div id="recycle-window" class="window hidden luna-explorer-window" data-resizable="true">
+      <div class="window-titlebar" id="recycle-titlebar">
+        <span class="window-title">Recycle Bin</span>
         <div class="window-controls">
-          <button class="window-close" id="portfolio-confirm-close">X</button>
+          <button class="window-btn" id="recycle-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="recycle-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="recycle-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="luna-explorer-toolbar">
+        <button id="luna-recycle-empty-btn" class="luna-xp-tool-btn" type="button">Empty Recycle Bin</button>
+        <button id="luna-recycle-restore-btn" class="luna-xp-tool-btn" type="button" disabled>Restore Item</button>
+        <button id="luna-recycle-perm-btn" class="luna-xp-tool-btn" type="button" disabled>Delete Permanently</button>
+        <span class="luna-exp-sep"></span>
+        <button id="luna-recycle-comp-btn" class="luna-xp-tool-btn" type="button">My Computer</button>
+      </div>
+      <div class="window-body luna-explorer-body">
+        <aside class="luna-task-pane">
+          <div class="luna-tp-card is-primary">
+            <div class="luna-tp-title">Recycle Bin Tasks</div>
+            <div class="luna-tp-body">
+              <button type="button" class="luna-tp-link" id="luna-recycle-empty-link">Empty the Recycle Bin</button>
+              <button type="button" class="luna-tp-link" id="luna-recycle-restore-selected-link">Restore selected item</button>
+              <button type="button" class="luna-tp-link" id="luna-recycle-open-comp">Open My Computer</button>
+            </div>
+          </div>
+          <div class="luna-tp-card">
+            <div class="luna-tp-title">Details</div>
+            <div class="luna-tp-body" id="luna-recycle-details">
+              <strong>Recycle Bin</strong>
+              <span>0 deleted items</span>
+            </div>
+          </div>
+        </aside>
+        <main class="luna-explorer-main" id="luna-recycle-main">
+          <p class="luna-empty-folder-note">The Recycle Bin is empty. Zero deleted items.</p>
+        </main>
+      </div>
+      <div class="luna-statusbar" id="luna-recycle-status">0 objects · 0 B</div>
+    </div>
+
+    <!-- XP PERMANENT DELETE / ACTION CONFIRMATION DIALOG -->
+    <div id="luna-confirm-dialog" class="window hidden link-confirm-small luna-confirm-dialog">
+      <div class="window-titlebar" id="luna-confirm-titlebar">
+        <span class="window-title" id="luna-confirm-title">Confirm File Delete</span>
+        <div class="window-controls">
+          <button class="window-close" id="luna-confirm-close" type="button" title="Close">X</button>
         </div>
       </div>
       <div class="window-body">
-        <p class="link-confirm-main">Open link to Portfolio1</p>
-        <img src="assets/icons/website.png" alt="Portfolio" class="link-confirm-icon-center" />
-        <p class="link-confirm-sub">
-          Are you sure you want to open portfolio1 site?
-        </p>
+        <div class="link-confirm-row">
+          <img src="assets/icons/xp/recycle-bin.png" alt="" class="link-confirm-icon-center" />
+          <div>
+            <p class="link-confirm-main" id="luna-confirm-heading">Delete permanently?</p>
+            <p class="link-confirm-sub" id="luna-confirm-body"></p>
+          </div>
+        </div>
         <div class="link-confirm-buttons">
-          <button id="portfolio-confirm-cancel">Cancel</button>
-          <button id="portfolio-confirm-yes">Yes</button>
+          <button id="luna-confirm-yes" class="luna-xp-btn is-default" type="button">Yes</button>
+          <button id="luna-confirm-no" class="luna-xp-btn" type="button">No</button>
         </div>
       </div>
+    </div>
+
+    <!-- LOCAL DISK (D:) DRIVE PROPERTIES DIALOG -->
+    <div id="drive-props-window" class="window hidden luna-dialog-window luna-drive-props-window">
+      <div class="window-titlebar" id="drive-props-titlebar">
+        <span class="window-title" id="drive-props-title">Local Disk (D:) Properties</span>
+        <div class="window-controls">
+          <button class="window-btn" id="drive-props-minimize" type="button" title="Minimize">_</button>
+          <button class="window-close" id="drive-props-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="window-body luna-dialog-body">
+        <div class="luna-tab-strip" role="tablist">
+          <button type="button" class="luna-dialog-tab active" data-drv-tab="general">General</button>
+          <button type="button" class="luna-dialog-tab" data-drv-tab="repository">GitHub Source</button>
+        </div>
+        <div class="luna-tab-panel" id="luna-drv-props-panel"></div>
+        <div class="luna-dialog-actions">
+          <a id="drive-props-github-link" class="luna-xp-btn luna-xp-link-btn hidden" href="https://github.com/Fateless-Shadow/Fernando-OS" target="_blank" rel="noopener noreferrer">Open on GitHub</a>
+          <button type="button" class="luna-xp-btn is-default" id="drive-props-ok-btn">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GITHUB README / DOCUMENT VIEWER WINDOW -->
+    <div id="luna-doc-window" class="window hidden luna-doc-window" data-resizable="true">
+      <div class="window-titlebar" id="luna-doc-titlebar">
+        <span class="window-title" id="luna-doc-title">Document Viewer</span>
+        <div class="window-controls">
+          <button class="window-btn" id="luna-doc-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="luna-doc-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="luna-doc-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="luna-explorer-toolbar">
+        <button id="luna-doc-refresh" class="luna-xp-tool-btn" type="button">Refresh</button>
+        <a id="luna-doc-github-link" class="luna-xp-tool-btn luna-xp-link-btn" href="https://github.com/Fateless-Shadow/Fernando-OS" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        <span id="luna-doc-badge" class="luna-doc-badge">Read-Only</span>
+      </div>
+      <div class="window-body luna-doc-body">
+        <div id="luna-doc-loading" class="luna-doc-state hidden">Loading document from GitHub...</div>
+        <div id="luna-doc-error" class="luna-doc-error hidden">
+          <strong id="luna-doc-error-title">Unable to display file</strong>
+          <p id="luna-doc-error-msg"></p>
+          <button id="luna-doc-retry" class="luna-xp-btn" type="button">Retry</button>
+        </div>
+        <div id="luna-doc-content" class="luna-doc-content"></div>
+      </div>
+      <div class="luna-statusbar" id="luna-doc-status">Read-only GitHub document</div>
+    </div>
+
+    <!-- XP UNSUPPORTED FILE / EXPLORER ERROR DIALOG -->
+    <div id="luna-exp-error-dialog" class="window hidden link-confirm-small luna-exp-error-dialog">
+      <div class="window-titlebar" id="luna-exp-error-titlebar">
+        <span class="window-title" id="luna-exp-error-win-title">Windows Explorer</span>
+        <div class="window-controls">
+          <button class="window-close" id="luna-exp-error-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="link-confirm-row">
+          <span class="luna-err-shield" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="32" height="32">
+              <circle cx="16" cy="16" r="14" fill="#d93025" stroke="#7f1d1d" stroke-width="1.8" />
+              <path d="M11 11l10 10M21 11L11 21" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div>
+            <p class="link-confirm-main" id="luna-exp-error-heading">Cannot open file</p>
+            <p class="link-confirm-sub" id="luna-exp-error-body"></p>
+          </div>
+        </div>
+        <div class="link-confirm-buttons">
+          <a id="luna-exp-error-gh" class="luna-xp-btn luna-xp-link-btn hidden" href="#" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <button id="luna-exp-error-ok" class="luna-xp-btn is-default" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GITHUB APPLICATION WINDOW -->
+    <div id="github-window" class="window hidden luna-app-browser-window luna-github-window" data-resizable="true">
+      <div class="window-titlebar" id="github-titlebar">
+        <span class="window-title" id="github-win-title">GitHub — @Fateless-Shadow</span>
+        <div class="window-controls">
+          <button class="window-btn" id="github-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="github-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="github-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="luna-explorer-toolbar">
+        <button id="gh-app-back" class="luna-xp-tool-btn" type="button" disabled>← Back</button>
+        <button id="gh-app-up" class="luna-xp-tool-btn" type="button" disabled>Up</button>
+        <button id="gh-app-home" class="luna-xp-tool-btn" type="button" title="View all accessible repositories for @Fateless-Shadow">Repositories</button>
+        <button id="gh-app-refresh" class="luna-xp-tool-btn" type="button">Refresh</button>
+        <span class="luna-exp-sep"></span>
+        <button id="gh-app-try-embed" class="luna-xp-tool-btn" type="button" title="Attempt loading live github.com in frame">Try Web Embed</button>
+        <button id="gh-app-api-btn" class="luna-xp-tool-btn" type="button" title="Use GitHub REST API Account Browser">API View</button>
+        <a id="gh-app-external" class="luna-xp-tool-btn luna-xp-link-btn" href="https://github.com/Fateless-Shadow" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a>
+        <div class="luna-exp-search-wrap">
+          <input id="gh-app-search" class="luna-exp-search-input" type="search" placeholder="Filter repos or files..." aria-label="Filter GitHub view" />
+        </div>
+      </div>
+      <div class="luna-explorer-addressbar">
+        <span class="luna-addr-label">Location</span>
+        <input id="gh-app-address" class="luna-addr-input" type="text" readonly value="https://github.com/Fateless-Shadow" aria-label="GitHub Location" />
+      </div>
+      <div class="window-body luna-gh-body">
+        <div id="gh-embed-banner" class="luna-exp-banner hidden">
+          <span id="gh-embed-banner-msg">GitHub restricts third-party iframe embedding (`X-Frame-Options`). Showing live read-only GitHub API interface for @Fateless-Shadow.</span>
+          <a id="gh-embed-banner-link" class="luna-xp-btn luna-xp-link-btn" href="https://github.com/Fateless-Shadow" target="_blank" rel="noopener noreferrer">Open on GitHub</a>
+        </div>
+        <div id="gh-embed-wrap" class="luna-gh-embed-wrap hidden">
+          <div id="gh-embed-state" class="luna-doc-state">Attempting to embed https://github.com/Fateless-Shadow ...</div>
+          <iframe id="gh-embed-frame" class="luna-app-iframe" src="about:blank" title="GitHub Live Embed"></iframe>
+        </div>
+        <div id="gh-api-view" class="luna-gh-api-view">
+          <div id="gh-repo-header" class="luna-gh-header-card"></div>
+          <div id="gh-api-breadcrumbs" class="luna-gh-breadcrumbs"></div>
+          <div id="gh-api-auth-note" class="luna-gh-auth-note"></div>
+          <div id="gh-api-state" class="luna-doc-state hidden"></div>
+          <div id="gh-api-error" class="luna-doc-error hidden">
+            <strong>Unable to load repository data from GitHub</strong>
+            <p id="gh-api-error-msg"></p>
+            <button id="gh-api-retry" class="luna-xp-btn" type="button">Retry</button>
+          </div>
+          <div id="gh-api-tree" class="luna-gh-tree"></div>
+          <div id="gh-api-pagination" class="luna-exp-pagination hidden"></div>
+          <div id="gh-api-readme-card" class="luna-gh-readme-card hidden">
+            <div class="luna-gh-readme-head" id="gh-api-readme-title">README.md</div>
+            <div class="luna-gh-readme-body" id="gh-api-readme-body"></div>
+          </div>
+        </div>
+      </div>
+      <div class="luna-statusbar" id="gh-app-status">Ready · Read-only GitHub Application (@Fateless-Shadow)</div>
+    </div>
+
+    <!-- Portfolio1 In-Window Program -->
+    <div id="portfolio-window" class="window hidden luna-app-browser-window" data-resizable="true">
+      <div class="window-titlebar" id="portfolio-titlebar">
+        <span class="window-title">Portfolio1 — Microsoft Internet Explorer</span>
+        <div class="window-controls">
+          <button class="window-btn" id="portfolio-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="portfolio-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="portfolio-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="luna-explorer-toolbar">
+        <button id="portfolio-reload" class="luna-xp-tool-btn" type="button">Refresh</button>
+        <a id="portfolio-external" class="luna-xp-tool-btn luna-xp-link-btn" href="https://andrew-fernando-15.github.io/portfolio-practice/index.html" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+      </div>
+      <div class="luna-explorer-addressbar">
+        <span class="luna-addr-label">Address</span>
+        <input class="luna-addr-input" type="text" readonly value="https://andrew-fernando-15.github.io/portfolio-practice/index.html" aria-label="Portfolio1 URL" />
+      </div>
+      <div class="window-body luna-app-frame-body">
+        <div id="portfolio-fallback" class="luna-exp-banner hidden">
+          <span>Unable to embed Portfolio1 offline or under browser frame restrictions.</span>
+          <a class="luna-xp-btn luna-xp-link-btn" href="https://andrew-fernando-15.github.io/portfolio-practice/index.html" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+        </div>
+        <iframe id="portfolio-frame" class="luna-app-iframe" src="about:blank" title="Portfolio1 Application" loading="lazy"></iframe>
+      </div>
+      <div class="luna-statusbar" id="portfolio-status">Ready · Portfolio1 inside AndrewXP</div>
     </div>
 
     <!-- Instagram link popup -->
     <div id="instagram-confirm-window" class="window hidden link-confirm-small">
       <div class="window-titlebar" id="instagram-confirm-titlebar">
-        <span class="window-title">Open link</span>
+        <span class="window-title">Open Link — Internet Explorer</span>
         <div class="window-controls">
-          <button class="window-close" id="instagram-confirm-close">X</button>
+          <button class="window-btn" id="instagram-confirm-minimize" type="button" title="Minimize">_</button>
+          <button class="window-close" id="instagram-confirm-close" type="button" title="Close">X</button>
         </div>
       </div>
       <div class="window-body">
-        <p class="link-confirm-main">Open link to Instagram</p>
-        <img src="assets/icons/Instagram.png" alt="Instagram" class="link-confirm-icon-center" />
-        <p class="link-confirm-sub">
-          Open Andrew's Instagram profile in a new tab?
-        </p>
+        <div class="link-confirm-row">
+          <img src="assets/icons/Instagram.png" alt="Instagram" class="link-confirm-icon-center" />
+          <div>
+            <p class="link-confirm-main">Open link to Instagram</p>
+            <p class="link-confirm-sub">Open Andrew's Instagram profile in a new browser tab?</p>
+          </div>
+        </div>
         <div class="link-confirm-buttons">
-          <button id="instagram-confirm-cancel">Cancel</button>
-          <button id="instagram-confirm-yes">Yes</button>
+          <button id="instagram-confirm-yes" class="luna-xp-btn is-default" type="button">Yes</button>
+          <button id="instagram-confirm-cancel" class="luna-xp-btn" type="button">Cancel</button>
         </div>
       </div>
     </div>
 
-    <!-- LinkedIn link popup -->
-    <div id="linkedin-confirm-window" class="window hidden link-confirm-small">
-      <div class="window-titlebar" id="linkedin-confirm-titlebar">
-        <span class="window-title">Open link</span>
+    <!-- LINKEDIN APPLICATION WINDOW -->
+    <div id="linkedin-window" class="window hidden luna-app-browser-window luna-linkedin-window" data-resizable="true">
+      <div class="window-titlebar" id="linkedin-titlebar">
+        <span class="window-title">LinkedIn — Andrew Fernando</span>
         <div class="window-controls">
-          <button class="window-close" id="linkedin-confirm-close">X</button>
+          <button class="window-btn" id="linkedin-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="linkedin-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="linkedin-close" type="button" title="Close">X</button>
         </div>
       </div>
-      <div class="window-body">
-        <p class="link-confirm-main">Open link to LinkedIn</p>
-        <img src="assets/icons/linkedin.png" alt="LinkedIn" class="link-confirm-icon-center" />
-        <p class="link-confirm-sub">
-          Open Andrew's LinkedIn profile in a new tab?
-        </p>
-        <div class="link-confirm-buttons">
-          <button id="linkedin-confirm-cancel">Cancel</button>
-          <button id="linkedin-confirm-yes">Yes</button>
+      <div class="luna-explorer-toolbar">
+        <button id="li-app-retry-embed" class="luna-xp-tool-btn" type="button">Retry Live Embed</button>
+        <button id="li-app-preview-btn" class="luna-xp-tool-btn" type="button">Profile Preview</button>
+        <a id="li-app-external" class="luna-xp-tool-btn luna-xp-link-btn" href="https://www.linkedin.com/in/andrewafernando/" target="_blank" rel="noopener noreferrer">Open Real Profile on LinkedIn ↗</a>
+      </div>
+      <div class="luna-explorer-addressbar">
+        <span class="luna-addr-label">Address</span>
+        <input id="li-app-address" class="luna-addr-input" type="text" readonly value="https://www.linkedin.com/in/andrewafernando/" aria-label="LinkedIn URL" />
+      </div>
+      <div class="window-body luna-app-frame-body">
+        <div id="li-embed-wrap" class="luna-gh-embed-wrap hidden">
+          <div id="li-embed-state" class="luna-doc-state">Attempting to open https://www.linkedin.com/in/andrewafernando/ inside AndrewXP...</div>
+          <iframe id="li-embed-frame" class="luna-app-iframe" src="about:blank" title="LinkedIn Profile Embed"></iframe>
+        </div>
+        <div id="li-fallback" class="luna-li-preview">
+          <div class="luna-exp-banner" id="li-restriction-note">
+            <span>LinkedIn restricts third-party iframe embedding and requires direct sign-in on linkedin.com.</span>
+          </div>
+          <div class="luna-li-card">
+            <div class="luna-li-card-head">
+              <img src="assets/icons/linkedin.png" alt="LinkedIn" class="luna-li-badge-icon" />
+              <div>
+                <h3>Andrew Fernando</h3>
+                <p>Web &amp; Backend Developer · Computer Engineering Student</p>
+                <span>Mumbai, India · linkedin.com/in/andrewafernando</span>
+              </div>
+            </div>
+            <p class="luna-li-note">
+              This desktop application respects LinkedIn's security and authentication policies — no login bypasses, scraping, fabricated experience entries, or stored credentials are used.
+            </p>
+            <div class="luna-li-actions">
+              <a class="luna-xp-btn is-default luna-xp-link-btn" href="https://www.linkedin.com/in/andrewafernando/" target="_blank" rel="noopener noreferrer">Open Real LinkedIn Profile ↗</a>
+              <button type="button" class="luna-xp-btn" id="li-card-retry-embed">Try Live Page Again</button>
+            </div>
+          </div>
         </div>
       </div>
+      <div class="luna-statusbar" id="li-app-status">LinkedIn Application · https://www.linkedin.com/in/andrewafernando/</div>
     </div>
 
-    <!-- Contact link popup -->
-    <div id="contact-confirm-window" class="window hidden link-confirm-small">
+    <!-- Contact window -->
+    <div id="contact-confirm-window" class="window hidden contact-window" data-resizable="true">
       <div class="window-titlebar" id="contact-confirm-titlebar">
-        <span class="window-title">Contact</span>
+        <span class="window-title">Contact — Address Book</span>
         <div class="window-controls">
-          <button class="window-close" id="contact-confirm-close">X</button>
+          <button class="window-btn" id="contact-confirm-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="contact-confirm-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="contact-confirm-close" type="button" title="Close">X</button>
         </div>
       </div>
 
@@ -172,7 +511,7 @@
           <div class="contact-left">
             <div class="contact-avatar"></div>
             <div class="contact-name">Andrew Fernando</div>
-            <div class="contact-role">Web & Backend Developer</div>
+            <div class="contact-role">Web &amp; Backend Developer</div>
             <div class="contact-meta">Mumbai · Student</div>
           </div>
 
@@ -185,235 +524,351 @@
 
             <div class="contact-field">
               <span class="label">Email</span>
-              <a href="mailto:andrewafdo@gmail.com" class="value">
-                andrewafdo@gmail.com
-              </a>
+              <a href="mailto:andrewafdo@gmail.com" class="value">andrewafdo@gmail.com</a>
             </div>
 
             <div class="contact-field">
               <span class="label">GitHub</span>
-              <a href="https://github.com/Andrew-Fernando-15" target="_blank" class="value">
-                Andrew-Fernando-15
-              </a>
+              <a href="https://github.com/Andrew-Fernando-15" target="_blank" rel="noopener noreferrer" class="value">Andrew-Fernando-15</a>
             </div>
 
             <div class="contact-field">
               <span class="label">LinkedIn</span>
-              <a href="https://www.linkedin.com/in/andrew-fernando-b6362a346" target="_blank" class="value">
-                Andrew Fernando
-              </a>
+              <a href="https://www.linkedin.com/in/andrew-fernando-b6362a346" target="_blank" rel="noopener noreferrer" class="value">Andrew Fernando</a>
             </div>
 
             <div class="contact-tags">
               <span>Web Dev</span>
               <span>Backend Dev</span>
               <span>Win-XP UI</span>
-
             </div>
           </div>
         </div>
       </div>
     </div>
 
-
-    <!-- Click To Grow Flower link popup -->
-    <div id="flower-confirm-window" class="window hidden link-confirm-small">
-      <div class="window-titlebar" id="flower-confirm-titlebar">
-        <span class="window-title">Open link</span>
+    <!-- Click To Grow Flower In-Window Program -->
+    <div id="flower-window" class="window hidden luna-app-browser-window" data-resizable="true">
+      <div class="window-titlebar" id="flower-titlebar">
+        <span class="window-title">Click To Grow Flower — Microsoft Internet Explorer</span>
         <div class="window-controls">
-          <button class="window-close" id="flower-confirm-close">X</button>
+          <button class="window-btn" id="flower-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="flower-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="flower-close" type="button" title="Close">X</button>
         </div>
       </div>
-      <div class="window-body">
-        <p class="link-confirm-main">Open Click To Grow Flower</p>
-        <img src="assets/icons/flower.png" alt="Flower" class="link-confirm-icon-center" />
-        <p class="link-confirm-sub">
-          Open the Click To Grow in a new tab?
-        </p>
-        <div class="link-confirm-buttons">
-          <button id="flower-confirm-cancel">Cancel</button>
-          <button id="flower-confirm-yes">Yes</button>
-        </div>
+      <div class="luna-explorer-toolbar">
+        <button id="flower-reload" class="luna-xp-tool-btn" type="button">Refresh</button>
+        <a id="flower-external" class="luna-xp-tool-btn luna-xp-link-btn" href="https://andrew-fernando-15.github.io/Click-to-grow-flower/index.html" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
       </div>
+      <div class="luna-explorer-addressbar">
+        <span class="luna-addr-label">Address</span>
+        <input class="luna-addr-input" type="text" readonly value="https://andrew-fernando-15.github.io/Click-to-grow-flower/index.html" aria-label="Click To Grow URL" />
+      </div>
+      <div class="window-body luna-app-frame-body">
+        <div id="flower-fallback" class="luna-exp-banner hidden">
+          <span>Unable to embed Click To Grow offline or under browser frame restrictions.</span>
+          <a class="luna-xp-btn luna-xp-link-btn" href="https://andrew-fernando-15.github.io/Click-to-grow-flower/index.html" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+        </div>
+        <iframe id="flower-frame" class="luna-app-iframe" src="about:blank" title="Click To Grow Flower Application" loading="lazy"></iframe>
+      </div>
+      <div class="luna-statusbar" id="flower-status">Ready · Click To Grow inside AndrewXP</div>
     </div>
 
-
-    <!-- About Me window (XP website-style About page) -->
-    <div id="about-window" class="window hidden">
+    <!-- About Me window -->
+    <div id="about-window" class="window hidden about-window" data-resizable="true">
       <div class="window-titlebar" id="about-titlebar">
         <span class="window-title">AndrewXP – Surprise Yourself</span>
         <div class="window-controls">
-          <button class="window-btn" id="about-minimize">_</button>
-          <button class="window-btn" id="about-maximize">▢</button>
-          <button class="window-close" id="about-close">X</button>
+          <button class="window-btn" id="about-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="about-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="about-close" type="button" title="Close">X</button>
         </div>
       </div>
 
-      <div class="window-body about-container">
+      <div class="window-body about-container" id="about-scroll-body">
         <div class="about-shell">
-          <!-- Top black utility bar -->
+          <!-- Top XP Utility Bar -->
           <div class="xp-top-bar">
-            <span class="xp-top-link">All Projects</span>
-            <span class="xp-top-separator">|</span>
-            <span class="xp-top-link">Contact</span>
-            <span class="xp-top-separator">|</span>
-            <span class="xp-top-link">About AndrewXP</span>
-          </div>
-
-          <!-- Main header strip -->
-          <div class="xp-main-header">
-            <div class="xp-logo-area">
-              <span class="xp-logo-main">Andrew</span><span class="xp-logo-xp">XP</span>
+            <span class="xp-top-brand-tag">Personal Web Experience · Windows XP Edition</span>
+            <div class="xp-top-links">
+              <span class="xp-top-link" data-about-nav="home">Home</span>
+              <span class="xp-top-separator">|</span>
+              <span class="xp-top-link" data-about-nav="projects">All Projects</span>
+              <span class="xp-top-separator">|</span>
+              <span class="xp-top-link" data-about-nav="contact">Contact</span>
+              <span class="xp-top-separator">|</span>
+              <span class="xp-top-link" data-about-nav="about-section">About AndrewXP</span>
             </div>
-            <div class="xp-ms-logo">Personal Web Experience</div>
           </div>
 
-          <!-- Body two-column layout -->
-          <div class="xp-body-layout">
-            <!-- Left navigation + highlights -->
-            <div class="xp-left-column">
-              <div class="xp-search-box">
-                <span class="xp-search-title">Search This Site</span>
-                <div class="xp-search-row">
-                  <input type="text" class="xp-search-input" />
-                  <button class="xp-search-btn">Go</button>
+          <!-- Prominent AndrewXP Site Header & Navigation -->
+          <header class="xp-main-header">
+            <div class="xp-header-brand">
+              <div class="xp-logo-emblem" aria-hidden="true">
+                <span class="xp-flag-sq is-r"></span><span class="xp-flag-sq is-g"></span>
+                <span class="xp-flag-sq is-b"></span><span class="xp-flag-sq is-y"></span>
+              </div>
+              <div>
+                <div class="xp-logo-area">
+                  <span class="xp-logo-main">Andrew</span><span class="xp-logo-xp">XP</span>
+                </div>
+                <div class="xp-ms-logo">Andrew Fernando · Web &amp; Backend Portfolio</div>
+              </div>
+            </div>
+
+            <nav class="xp-nav-bar" aria-label="AndrewXP Navigation">
+              <button type="button" class="xp-nav-btn is-active" data-about-nav="home">Home</button>
+              <button type="button" class="xp-nav-btn" data-about-nav="projects">All Projects</button>
+              <button type="button" class="xp-nav-btn" data-about-nav="contact">Contact</button>
+              <button type="button" class="xp-nav-btn" data-about-nav="about-section">About AndrewXP</button>
+            </nav>
+
+            <div class="xp-search-box" role="search">
+              <div class="xp-search-row">
+                <input type="text" class="xp-search-input" id="xp-about-search-input" placeholder="Search AndrewXP..." aria-label="Search AndrewXP" />
+                <button class="xp-search-btn" id="xp-about-search-btn" type="button">Go</button>
+              </div>
+            </div>
+          </header>
+
+          <main class="xp-site-main">
+            <div id="about-search-status" class="xp-search-status hidden" role="status"></div>
+
+            <!-- Hero Introduction Section -->
+            <section class="xp-hero" id="about-sec-home">
+              <div class="xp-hero-content">
+                <div class="xp-hero-badge">
+                  <img src="assets/icons/xp/my-computer.png" alt="" />
+                  <span>Andrew Fernando · Computer Engineering Student · Mumbai</span>
+                </div>
+                <h1 class="xp-hero-big">Surprise Yourself</h1>
+                <p class="xp-hero-lead">
+                  Hi, I'm Andrew Fernando — I build playful, interactive web experiences inspired by Microsoft Windows XP,
+                  blending retro desktop nostalgia, clean JavaScript architecture, and tactile UI interfaces.
+                </p>
+                <p class="xp-hero-sub">
+                  Explore demos, live GitHub-connected repositories, mini-games, and experiments directly inside this simulated desktop.
+                </p>
+                <div class="xp-hero-actions">
+                  <button type="button" class="xp-cta-primary" data-about-nav="projects">Explore Projects (My Computer)</button>
+                  <button type="button" class="xp-cta-secondary" data-about-nav="drive-d">Browse Local Disk (D:) · GitHub</button>
+                  <button type="button" class="xp-cta-ghost" data-about-nav="editions">View Editions</button>
                 </div>
               </div>
-
-              <div class="xp-left-links">
-                <a href="#" class="xp-left-link">AndrewXP Home</a>
-                <a href="#" class="xp-left-link">Projects</a>
-                <a href="#" class="xp-left-link">Games & Experiments</a>
-                <a href="#" class="xp-left-link">Contact</a>
-              </div>
-
-              <div class="xp-highlights">
-                <div class="xp-highlights-title">Highlights</div>
-                <a href="#" class="xp-highlight-item">Explore the Windows XP-style desktop I built from scratch.</a>
-                <a href="#" class="xp-highlight-item">Play with web apps, tools, and mini-games I designed.</a>
-                <a href="#" class="xp-highlight-item">Open my CV and GitHub to see how I work under the hood.</a>
-              </div>
-            </div>
-
-            <!-- Right hero section -->
-              <!-- “Choose your edition” style card -->
-              <div class="xp-right-column">
-              <!-- Hero banner text -->
-              <div class="xp-hero">
-                <div class="xp-hero-small">AndrewXP Is Here</div>
-                <div class="xp-hero-big">Surprise Yourself</div>
-                <ul class="xp-hero-list">
-                  <li>Hi, I'm Andrew Fernando, a 2nd-year Computer Engineering student in Mumbai.</li>
-                  <li>I build playful, interactive web experiences inspired by Windows XP.</li>
-                  <li>Explore how I mix nostalgia, clean UI, and JavaScript to make the web feel fun again.</li>
-                  <li>Join the fun of a Windows XP-inspired web desktop.</li>
-                  <li>See demos, projects, and interactive experiments.</li>
-                  <li>Discover how Andrew mixes nostalgia with modern web dev.</li>
+              <aside class="xp-hero-sidecard">
+                <div class="xp-hero-sidecard-head">Quick Highlights</div>
+                <ul class="xp-hero-quicklinks">
+                  <li><button type="button" class="xp-highlight-item" data-about-nav="drive-d">Inspect live source &amp; repositories in Local Disk (D:)</button></li>
+                  <li><button type="button" class="xp-highlight-item" data-about-nav="games">Try knock-knock mini-games &amp; tools inside Command Prompt</button></li>
+                  <li><button type="button" class="xp-highlight-item" data-about-nav="editions">Compare Developer Edition &amp; Designer Edition tracks</button></li>
+                  <li><button type="button" class="xp-highlight-item" data-about-nav="contact">Open Contact Card to email, message, or connect</button></li>
                 </ul>
-              </div>
-        
-            <!-- “Choose your edition” style card -->
-              <div class="xp-editions-card">
-                <div class="xp-editions-header">Choose Your View</div>
-                <div class="xp-editions-body">
-                  <div class="xp-edition-block">
+              </aside>
+            </section>
+
+            <!-- 6 Main Content Cards -->
+            <section class="xp-portfolio-grid" aria-label="AndrewXP Sections">
+              <article class="xp-card" id="about-sec-aboutme">
+                <div class="xp-card-head">
+                  <img src="assets/icons/Aboutme.png" alt="" class="xp-card-icon" />
+                  <div>
+                    <span class="xp-card-kicker">Profile</span>
+                    <h2>About Me</h2>
+                  </div>
+                </div>
+                <p>
+                  Computer Engineering student in Mumbai focused on web and backend development — turning classic desktop patterns into responsive, interactive browser experiences.
+                </p>
+                <div class="xp-card-actions">
+                  <button type="button" class="luna-xp-btn" data-about-nav="blog">Read Notes in Blog</button>
+                  <button type="button" class="luna-xp-btn" data-about-nav="sysprops">System Info</button>
+                </div>
+              </article>
+
+              <article class="xp-card" id="about-sec-projects">
+                <div class="xp-card-head">
+                  <img src="assets/icons/xp/folder-document.png" alt="" class="xp-card-icon" />
+                  <div>
+                    <span class="xp-card-kicker">Showcase</span>
+                    <h2>Projects</h2>
+                  </div>
+                </div>
+                <p>
+                  Explore AndrewXP itself alongside web builds such as Portfolio1 and Click To Grow, plus every public repository mirrored from GitHub in Local Disk (D:).
+                </p>
+                <div class="xp-card-actions">
+                  <button type="button" class="luna-xp-btn is-default" data-about-nav="projects">Open Projects (C:)</button>
+                  <button type="button" class="luna-xp-btn" data-about-nav="drive-d">Open Local Disk (D:)</button>
+                </div>
+              </article>
+
+              <article class="xp-card" id="about-sec-games">
+                <div class="xp-card-head">
+                  <img src="assets/icons/xp/command-prompt.png" alt="" class="xp-card-icon" />
+                  <div>
+                    <span class="xp-card-kicker">Interactive</span>
+                    <h2>Games &amp; Experiments</h2>
+                  </div>
+                </div>
+                <p>
+                  Play built-in JavaScript knock-knock games and terminal utilities in Command Prompt, or launch Click To Grow Flower inside its own XP browser frame.
+                </p>
+                <div class="xp-card-actions">
+                  <button type="button" class="luna-xp-btn is-default" data-about-nav="games">Launch CMD Games</button>
+                  <button type="button" class="luna-xp-btn" data-about-nav="flower">Click To Grow</button>
+                </div>
+              </article>
+
+              <article class="xp-card xp-edition-block is-developer" id="about-sec-dev" data-edition="dev">
+                <div class="xp-card-head">
+                  <img src="assets/icons/xp/control-panel.png" alt="" class="xp-card-icon" />
+                  <div>
+                    <span class="xp-card-kicker">Engineering Track</span>
                     <h3>Developer Edition</h3>
-                    <p>
-                      Focus on code, architecture, and problem-solving. Dive into projects like this XP desktop,
-                      the Click to Grow flower sketch, and other web tools built with HTML, CSS, JavaScript,
-                      and the full-stack skills I'm learning.
-                    </p>
                   </div>
-                  <div class="xp-edition-block">
+                </div>
+                <p>
+                  Built with modular vanilla JavaScript, DOM architecture, client-side state persistence, and read-only GitHub API integration without heavy framework bloat.
+                </p>
+                <div class="xp-pill-row">
+                  <span class="xp-topic-pill">Code</span>
+                  <span class="xp-topic-pill">Architecture</span>
+                  <span class="xp-topic-pill">Projects</span>
+                  <span class="xp-topic-pill">Problem-solving</span>
+                </div>
+                <div class="xp-card-actions">
+                  <button type="button" class="luna-xp-btn is-default" data-about-nav="github">Inspect GitHub App</button>
+                  <button type="button" class="luna-xp-btn" data-about-nav="control-panel">Control Panel</button>
+                </div>
+              </article>
+
+              <article class="xp-card xp-edition-block is-designer" id="about-sec-design" data-edition="design">
+                <div class="xp-card-head">
+                  <img src="assets/icons/xp/folder-picture.png" alt="" class="xp-card-icon" />
+                  <div>
+                    <span class="xp-card-kicker">Visual Track</span>
                     <h3>Designer Edition</h3>
-                    <p>
-                      Focus on visuals, interactions, and UX. See how I use color, animation, and nostalgic UI
-                      patterns to turn simple ideas into interactive experiences that feel satisfying to click
-                      and explore.
-                    </p>
                   </div>
                 </div>
-                <div class="xp-editions-footer">
-                  <a href="#" class="xp-which-link">Which view is right for you?</a>
+                <p>
+                  Focused on nostalgic Windows XP Luna visual language, tactile bevels, balanced typography, smooth interactions, and cohesive desktop window choreography.
+                </p>
+                <div class="xp-pill-row">
+                  <span class="xp-topic-pill">Visual Design</span>
+                  <span class="xp-topic-pill">User Experience</span>
+                  <span class="xp-topic-pill">Animations</span>
+                  <span class="xp-topic-pill">Interactive UI</span>
                 </div>
+                <div class="xp-card-actions">
+                  <button type="button" class="luna-xp-btn is-default" data-about-nav="display">Display Properties</button>
+                  <button type="button" class="luna-xp-btn" data-about-nav="blog">Design Notes</button>
+                </div>
+              </article>
+
+              <article class="xp-card" id="about-sec-contact">
+                <div class="xp-card-head">
+                  <img src="assets/icons/contact.png" alt="" class="xp-card-icon" />
+                  <div>
+                    <span class="xp-card-kicker">Connect</span>
+                    <h2>Contact</h2>
+                  </div>
+                </div>
+                <p>
+                  Have an idea, question, or opportunity? Reach out directly via email, GitHub, or LinkedIn using the AndrewXP Address Book or desktop apps.
+                </p>
+                <div class="xp-card-actions">
+                  <button type="button" class="luna-xp-btn is-default" data-about-nav="contact">Open Contact Card</button>
+                  <button type="button" class="luna-xp-btn" data-about-nav="linkedin">Open LinkedIn</button>
+                </div>
+              </article>
+            </section>
+
+            <!-- Editions Recommendation Strip -->
+            <section class="xp-editions-card" id="about-sec-editions">
+              <div class="xp-editions-header">
+                <span>Choosing Your Route Through AndrewXP</span>
+                <a href="#" class="xp-which-link" id="xp-which-link">Which view is right for you?</a>
               </div>
-            </div>
-          </div>
+              <div id="xp-which-box" class="xp-which-box hidden">
+                <strong>Quick Guide:</strong> Open <strong>Local Disk (D:)</strong>, <strong>GitHub</strong>, or <strong>Command Prompt</strong> for the Developer Edition route — or try <strong>Display Properties</strong>, <strong>Blog</strong>, and the <strong>AndrewXP Desktop</strong> for the Designer Edition route.
+              </div>
+            </section>
+          </main>
         </div>
       </div>
     </div>
 
-    <div id="blog-window" class="window hidden blog-window">
-  <div class="window-titlebar" id="blog-titlebar">
-    <span class="window-title">AndrewXP Blog</span>
-    <div class="window-controls">
-      <button class="window-btn" id="blog-minimize">_</button>
-      <button class="window-btn" id="blog-maximize">□</button>
-      <button class="window-close" id="blog-close">X</button>
+    <!-- BLOG WINDOW -->
+    <div id="blog-window" class="window hidden blog-window" data-resizable="true">
+      <div class="window-titlebar" id="blog-titlebar">
+        <span class="window-title">AndrewXP Blog</span>
+        <div class="window-controls">
+          <button class="window-btn" id="blog-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="blog-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="blog-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+
+      <div class="window-body">
+        <div id="blog-list-view">
+          <h3 class="blog-heading">Latest posts <span class="blog-subnote">(Click any post to read)</span></h3>
+          <div class="blog-list">
+            <article class="blog-card" data-post-idx="0" tabindex="0">
+              <div class="blog-image" style="background-image:url('assets/wallpapers/Home_screen.png');"></div>
+              <div class="blog-content">
+                <h4 class="blog-title">Why I built a Windows XP desktop in the browser</h4>
+                <p class="blog-excerpt">A short write-up of how this nostalgic web desktop came together and what I learned.</p>
+                <div class="blog-meta-row">
+                  <span class="blog-date">Feb 09, 2026</span>
+                  <span class="blog-tag">project</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="blog-card" data-post-idx="1" tabindex="0">
+              <div class="blog-image" style="background-image:url('assets/wallpapers/welcome-xp.png');"></div>
+              <div class="blog-content">
+                <h4 class="blog-title">Playing with JS mini‑games</h4>
+                <p class="blog-excerpt">Notes on building the knock‑knock games and the fake CMD, plus ideas for new ones.</p>
+                <div class="blog-meta-row">
+                  <span class="blog-date">Jan 24, 2026</span>
+                  <span class="blog-tag">thought</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="blog-card" data-post-idx="2" tabindex="0">
+              <div class="blog-image" style="background-image:url('assets/wallpapers/wallpaper-1.jpg');"></div>
+              <div class="blog-content">
+                <h4 class="blog-title">What I'm learning in CE (2nd year)</h4>
+                <p class="blog-excerpt">Projects, tech stack, and how I’m mixing coursework with side experiments like AndrewXP.</p>
+                <div class="blog-meta-row">
+                  <span class="blog-date">Jan 10, 2026</span>
+                  <span class="blog-tag">learning</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <article id="luna-blog-reader" class="luna-blog-reader hidden">
+          <button type="button" id="luna-blog-back" class="luna-xp-btn">← Back to Posts</button>
+          <h3 id="luna-blog-reader-title" class="luna-blog-reader-title"></h3>
+          <div id="luna-blog-reader-meta" class="luna-blog-reader-meta"></div>
+          <div id="luna-blog-reader-body" class="luna-blog-reader-body"></div>
+        </article>
+      </div>
     </div>
-  </div>
-
-  <div class="window-body">
-    <h3 style="margin-bottom: 8px;">Latest posts</h3>
-
-    <div class="blog-list">
-      <article class="blog-card">
-        <div class="blog-image" style="background-image:url('assets/wallpapers/xphomescreen.png');"></div>
-        <div class="blog-content">
-          <h4 class="blog-title">Why I built a Windows XP desktop in the browser</h4>
-          <p class="blog-excerpt">
-            A short write-up of how this nostalgic web desktop came together and what I learned.
-          </p>
-          <div class="blog-meta-row">
-            <span class="blog-date">Feb 09, 2026</span>
-            <span class="blog-tag">project</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="blog-card">
-        <div class="blog-image" style="background-image:url('assets/wallpapers/xplockscreen.png');"></div>
-        <div class="blog-content">
-          <h4 class="blog-title">Playing with JS mini‑games</h4>
-          <p class="blog-excerpt">
-            Notes on building the knock‑knock games and the fake CMD, plus ideas for new ones.
-          </p>
-          <div class="blog-meta-row">
-            <span class="blog-date">Jan 24, 2026</span>
-            <span class="blog-tag">thought</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="blog-card">
-        <div class="blog-image" style="background-image:url('assets/wallpapers/Portfolio_website.png');"></div>
-        <div class="blog-content">
-          <h4 class="blog-title">What I'm learning in CE (2nd year)</h4>
-          <p class="blog-excerpt">
-            Projects, tech stack, and how I’m mixing coursework with side experiments like AndrewXP.
-          </p>
-          <div class="blog-meta-row">
-            <span class="blog-date">Jan 10, 2026</span>
-            <span class="blog-tag">learning</span>
-          </div>
-        </div>
-      </article>
-    </div>
-
-
-  </div>
-</div>
-
-
 
     <!-- Command Prompt window -->
-    <div id="cmd-window" class="window hidden cmd-window">
+    <div id="cmd-window" class="window hidden cmd-window" data-resizable="true">
       <div class="window-titlebar" id="cmd-titlebar">
         <span class="window-title">C:\WINDOWS\system32\cmd.exe</span>
         <div class="window-controls">
-          <button class="window-btn" id="cmd-minimize">_</button>
-          <button class="window-btn" id="cmd-maximize">▢</button>
-          <button class="window-close" id="cmd-close">X</button>
+          <button class="window-btn" id="cmd-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="cmd-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="cmd-close" type="button" title="Close">X</button>
         </div>
       </div>
 
@@ -422,65 +877,177 @@
       </div>
     </div>
 
-    <!-- XP-style Turn off computer overlay -->
-    <div id="power-overlay" class="hidden">
-      <div class="power-backdrop"></div>
-
-      <div class="power-dialog">
-        <div class="power-dialog-header">
-          <span>Turn off computer</span>
-          <div class="power-dialog-logo"></div>
-        </div>
-
-        <div class="power-dialog-body">
-          <button class="power-tile" id="popup-shutdown">
-            <img src="assets/icons/poweroff.png" alt="Turn Off" class="power-tile-icon" />
-            <span class="power-tile-label">Shutdown</span>
-          </button>
-
-          <button class="power-tile" id="popup-restart">
-            <img src="assets/icons/restart.png" alt="Restart" class="power-tile-icon" />
-            <span class="power-tile-label">Restart</span>
-          </button>
-
-          <button class="power-tile" id="popup-logoff">
-            <img src="assets/icons/log_off.png" alt="Log Off" class="power-tile-icon" />
-            <span class="power-tile-label">Log Off</span>
-          </button>
-        </div>
-
-        <div class="power-dialog-footer">
-          <button class="power-cancel-btn" id="popup-cancel">Cancel</button>
-        </div>
-      </div>
+    <!-- Desktop Right-Click Context Menu -->
+    <div id="luna-context-menu" class="luna-context-menu hidden" role="menu" aria-label="Desktop Context Menu">
+      <button type="button" class="luna-ctx-item" data-ctx="arrange" role="menuitem">Arrange Icons By Name</button>
+      <button type="button" class="luna-ctx-item" data-ctx="refresh" role="menuitem">Refresh</button>
+      <div class="luna-ctx-sep"></div>
+      <button type="button" class="luna-ctx-item" data-ctx="computer" role="menuitem">Open My Computer</button>
+      <button type="button" class="luna-ctx-item" data-ctx="cmd" role="menuitem">Open Command Prompt</button>
+      <div class="luna-ctx-sep"></div>
+      <button type="button" class="luna-ctx-item" data-ctx="display" role="menuitem">Properties</button>
     </div>
 
     <!-- Taskbar -->
     <div id="taskbar">
       <div class="taskbar-start">
-        <button class="start-button" id="start-button">
+        <button class="start-button" id="start-button" type="button" aria-haspopup="menu" aria-expanded="false">
           <img src="assets/ui/start-menu.jpg" alt="" class="start-logo-icon" />
-          <span class="start-text">Start</span>
+          <span class="start-text">start</span>
+        </button>
+      </div>
+
+      <div class="taskbar-quicklaunch" aria-label="Quick Launch">
+        <button id="luna-ql-desktop" class="luna-ql-btn" type="button" title="Show Desktop">
+          <svg viewBox="0 0 16 16" width="14" height="14"><rect x="2" y="3" width="12" height="9" rx="1" fill="#9bc7fa" stroke="#fff" stroke-width="1.2"/><rect x="4" y="13" width="8" height="1.5" fill="#fff"/></svg>
+        </button>
+        <button id="luna-ql-computer" class="luna-ql-btn" type="button" title="My Computer">
+          <img src="assets/icons/xp/my-computer.png" alt="" />
+        </button>
+        <button id="luna-ql-cmd" class="luna-ql-btn" type="button" title="Command Prompt">
+          <img src="assets/icons/xp/command-prompt.png" alt="" />
         </button>
       </div>
 
       <div class="taskbar-middle">
-        <button id="task-cv" class="task-button hidden">AndrewCV.pdf</button>
-        <button id="task-git" class="task-button hidden">GitHub</button>
-        <button id="task-portfolio" class="task-button hidden">Portfolio1</button>
-        <button id="task-instagram" class="task-button hidden">Instagram</button>
-        <button id="task-linkedin" class="task-button hidden">LinkedIn</button>
-        <button id="task-cmd" class="task-button hidden">Command Prompt</button>
-        <button id="task-about" class="task-button hidden">About Me</button>
-        <button id="task-contact" class="task-button hidden">Contact</button>
-        <button id="task-flower" class="task-button hidden">Click To Grow</button>
-        <button id="task-blog" class="task-button hidden">Blog</button>
+        <button id="task-computer" class="task-button hidden" type="button">My Computer</button>
+        <button id="task-control-panel" class="task-button hidden" type="button">Control Panel</button>
+        <button id="task-display" class="task-button hidden" type="button">Display Properties</button>
+        <button id="task-sysprops" class="task-button hidden" type="button">System Properties</button>
+        <button id="task-drive-props" class="task-button hidden" type="button">Drive (D:) Properties</button>
+        <button id="task-luna-doc" class="task-button hidden" type="button">Document Viewer</button>
+        <button id="task-exp-error" class="task-button hidden" type="button">Windows Explorer</button>
+        <button id="task-recycle" class="task-button hidden" type="button">Recycle Bin</button>
+        <button id="task-git" class="task-button hidden" type="button">GitHub</button>
+        <button id="task-portfolio" class="task-button hidden" type="button">Portfolio1</button>
+        <button id="task-instagram" class="task-button hidden" type="button">Instagram</button>
+        <button id="task-linkedin" class="task-button hidden" type="button">LinkedIn</button>
+        <button id="task-cmd" class="task-button hidden" type="button">Command Prompt</button>
+        <button id="task-about" class="task-button hidden" type="button">About Me</button>
+        <button id="task-contact" class="task-button hidden" type="button">Contact</button>
+        <button id="task-flower" class="task-button hidden" type="button">Click To Grow</button>
+        <button id="task-blog" class="task-button hidden" type="button">Blog</button>
       </div>
 
-      <div class="taskbar-tray">
-        <span class="tray-date"></span>
-        <span class="tray-time"></span>
+      <div class="taskbar-tray" id="luna-taskbar-tray">
+        <button id="luna-tray-chevron" class="luna-tray-chevron" type="button" title="Expand or collapse extra tray icons" aria-label="Toggle tray icons">‹</button>
+        <div id="luna-tray-extra" class="luna-tray-extra hidden">
+          <button id="luna-tray-info" class="luna-tray-icon-btn" type="button" title="Welcome to AndrewXP" aria-label="AndrewXP Info">i</button>
+        </div>
+        <button id="luna-tray-wifi" class="luna-tray-icon-btn" type="button" title="Network & Wi-Fi Status" aria-label="Network Status">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M1.5 6.2a9.6 9.6 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M4 9a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="8" cy="12.2" r="1.4" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="luna-tray-bt" class="luna-tray-icon-btn" type="button" title="Bluetooth Devices" aria-label="Bluetooth Status">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M5 4.5l6 6-3 3V2.5l3 3-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="luna-tray-sound" class="luna-tray-icon-btn" type="button" title="Volume & XP Sounds" aria-label="Volume Control">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" id="luna-tray-vol-svg">
+            <path d="M2 6h3l3.5-3v10L5 10H2z" fill="currentColor" />
+            <path class="luna-vol-wave1" d="M10.8 5.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            <path class="luna-vol-wave2" d="M12.8 3.2a6.8 6.8 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="luna-tray-battery" class="luna-tray-icon-btn luna-tray-battery-btn" type="button" title="Power & Battery" aria-label="Battery Status">
+          <svg viewBox="0 0 18 14" width="15" height="12" aria-hidden="true">
+            <rect x="1" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3" />
+            <rect x="14.5" y="5" width="2" height="4" rx="0.6" fill="currentColor" />
+            <rect id="luna-tray-bat-fill" x="2.6" y="4.2" width="9.8" height="5.6" fill="#86efac" />
+          </svg>
+        </button>
+        <button id="luna-tray-clock-btn" class="luna-tray-clock-btn" type="button" title="Click for Clock and Calendar">
+          <span class="tray-time" id="luna-tray-time"></span>
+          <span class="tray-date" id="luna-tray-date"></span>
+        </button>
       </div>
+    </div>
+
+    <!-- WINDOWS XP SYSTEM TRAY POPUPS -->
+    <div id="luna-popup-wifi" class="luna-tray-popup hidden" role="dialog" aria-label="Network Status">
+      <div class="luna-tray-popup-head">
+        <span>Wireless Network Connection</span>
+        <button type="button" class="luna-tray-popup-close" data-close-tray="wifi">×</button>
+      </div>
+      <div class="luna-tray-popup-body">
+        <div class="luna-tray-kv"><span>Browser connectivity:</span><strong id="luna-wifi-hw">Checking...</strong></div>
+        <div class="luna-tray-kv"><span>Simulated adapter:</span><strong id="luna-wifi-sim-state">Connected</strong></div>
+        <p class="luna-tray-subnote">Hardware signal strength is not exposed to browsers and is not fabricated.</p>
+        <button type="button" class="luna-xp-btn" id="luna-wifi-toggle-btn">Disconnect Simulated Wi-Fi</button>
+      </div>
+    </div>
+
+    <div id="luna-popup-bt" class="luna-tray-popup hidden" role="dialog" aria-label="Bluetooth Status">
+      <div class="luna-tray-popup-head">
+        <span>Bluetooth Radio</span>
+        <button type="button" class="luna-tray-popup-close" data-close-tray="bt">×</button>
+      </div>
+      <div class="luna-tray-popup-body">
+        <div class="luna-tray-kv"><span>Web Bluetooth API:</span><strong id="luna-bt-hw">Checking...</strong></div>
+        <div class="luna-tray-kv"><span>Simulated radio:</span><strong id="luna-bt-sim-state">Enabled</strong></div>
+        <p class="luna-tray-subnote">Browser sandboxes restrict passive hardware device enumeration; adapter state above is simulated.</p>
+        <button type="button" class="luna-xp-btn" id="luna-bt-toggle-btn">Disable Simulated Bluetooth</button>
+      </div>
+    </div>
+
+    <div id="luna-popup-volume" class="luna-tray-popup hidden" role="dialog" aria-label="Volume Control">
+      <div class="luna-tray-popup-head">
+        <span>Volume Control</span>
+        <button type="button" class="luna-tray-popup-close" data-close-tray="volume">×</button>
+      </div>
+      <div class="luna-tray-popup-body">
+        <div class="luna-vol-row">
+          <label for="luna-vol-slider">Master Volume:</label>
+          <strong id="luna-vol-value">75%</strong>
+        </div>
+        <input id="luna-vol-slider" class="luna-vol-slider" type="range" min="0" max="100" value="75" />
+        <label class="luna-vol-mute-row">
+          <input id="luna-vol-mute" type="checkbox" /> Mute all XP sounds
+        </label>
+      </div>
+    </div>
+
+    <div id="luna-popup-battery" class="luna-tray-popup hidden" role="dialog" aria-label="Power Meter">
+      <div class="luna-tray-popup-head">
+        <span>Power Meter</span>
+        <button type="button" class="luna-tray-popup-close" data-close-tray="battery">×</button>
+      </div>
+      <div class="luna-tray-popup-body">
+        <div class="luna-tray-kv"><span>Status:</span><strong id="luna-bat-pct">85%</strong></div>
+        <div class="luna-tray-kv"><span>Power source:</span><strong id="luna-bat-source">Checking...</strong></div>
+        <div class="luna-bat-meter"><div id="luna-bat-meter-fill" class="luna-bat-meter-fill" style="width:85%;"></div></div>
+        <p id="luna-bat-note" class="luna-tray-subnote"></p>
+      </div>
+    </div>
+
+    <div id="luna-popup-clock" class="luna-tray-popup luna-clock-popup hidden" role="dialog" aria-label="Date and Time">
+      <div class="luna-tray-popup-head">
+        <span>Date and Time</span>
+        <button type="button" class="luna-tray-popup-close" data-close-tray="clock">×</button>
+      </div>
+      <div class="luna-tray-popup-body">
+        <div id="luna-cal-clock-live" class="luna-cal-clock-live"></div>
+        <div id="luna-cal-full-date" class="luna-cal-full-date"></div>
+        <div class="luna-cal-nav">
+          <button type="button" class="luna-xp-tool-btn" id="luna-cal-prev">◀</button>
+          <strong id="luna-cal-month-label"></strong>
+          <button type="button" class="luna-xp-tool-btn" id="luna-cal-next">▶</button>
+        </div>
+        <div id="luna-cal-grid" class="luna-cal-grid"></div>
+      </div>
+    </div>
+
+    <!-- XP System Tray Balloon Tip -->
+    <div id="luna-tray-balloon" class="luna-tray-balloon hidden" role="status">
+      <div class="luna-balloon-head">
+        <strong>Welcome to AndrewXP</strong>
+        <button type="button" id="luna-balloon-close" class="luna-balloon-close" aria-label="Close">×</button>
+      </div>
+      <p>Try <strong>My Computer</strong>, <strong>Control Panel</strong>, <strong>All Programs</strong>, or right-click the desktop to customize your wallpaper!</p>
     </div>
 
     <!-- Start menu -->
@@ -493,89 +1060,165 @@
 
         <div class="start-menu-content">
           <div class="start-left-pane">
-            
-            <button class="start-left-item" id="start-blog">
+            <button class="start-left-item" id="start-blog" type="button">
               <img src="assets/icons/blog.png" alt="" class="start-item-icon">
-              <span class="start-item-text">Blog</span>
+              <span class="start-item-text"><strong>Blog</strong><span class="sub">Notes &amp; write-ups</span></span>
             </button>
 
-            <!-- Hidden mailto helper (used by Contact popup Yes button only if needed) -->
-            <a
-              id="contact-mailto"
-              href="mailto:andrewafdo@gmail.com"
-              style="display:none;"
-            ></a>
+            <a id="contact-mailto" href="mailto:andrewafdo@gmail.com" style="display:none;"></a>
 
-            <!-- Start menu Contact button -->
-            <button class="start-left-item" id="start-contact">
+            <button class="start-left-item" id="start-contact" type="button">
               <img src="assets/icons/contact.png" alt="" class="start-item-icon" />
-              <span class="start-item-text">
-                Contact Me<br><span class="sub">Send me a message</span>
-              </span>
+              <span class="start-item-text"><strong>Contact Me</strong><span class="sub">Send me a message</span></span>
             </button>
 
-            <button class="start-left-item" id="start-about">
+            <button class="start-left-item" id="start-about" type="button">
               <img src="assets/icons/Aboutme.png" alt="" class="start-item-icon" />
-              <span class="start-item-text">About Me</span>
+              <span class="start-item-text"><strong>About Me</strong><span class="sub">AndrewXP overview</span></span>
             </button>
 
-            <button class="start-all-programs" id="start-all-programs">
-              All Programs ▶
+            <button class="start-all-programs" id="start-all-programs" type="button" aria-haspopup="menu" aria-expanded="false">
+              <span>All Programs</span> <span class="all-prog-arrow">▶</span>
             </button>
           </div>
 
           <div class="start-right-pane">
-            <button class="start-right-item" id="start-portfolio1">
+            <button class="start-right-item is-strong" id="start-documents" type="button">
+              <img src="assets/icons/xp/folder-document.png" alt="" class="start-item-icon" />
+              <span class="start-item-text">My Documents</span>
+            </button>
+
+            <button class="start-right-item is-strong" id="start-computer" type="button">
+              <img src="assets/icons/xp/my-computer.png" alt="" class="start-item-icon" />
+              <span class="start-item-text">My Computer</span>
+            </button>
+
+            <button class="start-right-item is-strong" id="start-control-panel" type="button">
+              <img src="assets/icons/xp/control-panel.png" alt="" class="start-item-icon" />
+              <span class="start-item-text">Control Panel</span>
+            </button>
+
+            <div class="start-right-sep"></div>
+
+            <button class="start-right-item" id="start-portfolio1" type="button">
               <img src="assets/icons/website.png" alt="" class="start-item-icon" />
               <span class="start-item-text">Portfolio1</span>
             </button>
 
-            <button class="start-right-item" id="start-github">
+            <button class="start-right-item" id="start-github" type="button">
               <img src="assets/icons/git.png" alt="" class="start-item-icon" />
               <span class="start-item-text">Github</span>
             </button>
 
-            <button class="start-right-item" id="start-linkedin">
+            <button class="start-right-item" id="start-linkedin" type="button">
               <img src="assets/icons/linkedin.png" alt="" class="start-item-icon" />
               <span class="start-item-text">LinkedIn</span>
             </button>
 
-            <button class="start-right-item" id="start-instagram">
+            <button class="start-right-item" id="start-instagram" type="button">
               <img src="assets/icons/Instagram.png" alt="" class="start-item-icon" />
               <span class="start-item-text">Instagram</span>
             </button>
 
-            <button class="start-right-item" id="start-cmd">
-              <img src="assets/icons/cmd.png" alt="" class="start-item-icon" />
+            <button class="start-right-item" id="start-cmd" type="button">
+              <img src="assets/icons/xp/command-prompt.png" alt="" class="start-item-icon" />
               <span class="start-item-text">Command Prompt</span>
             </button>
 
-            <button class="start-right-item" id="start-flower">
+            <button class="start-right-item" id="start-flower" type="button">
               <img src="assets/icons/flower.png" alt="" class="start-item-icon" />
               <span class="start-item-text">Click to grow</span>
             </button>
-            </div>
           </div>
-          <div class="start-right-power">
-              <button class="start-footer-btn" id="start-logoff">
-                <img src="assets/icons/log_off.png" alt="" class="start-item-icon" />
-                <span class="start-item-text">Log Off</span>
-              </button>
-
-              <button class="start-footer-btn" id="start-restart">
-                <img src="assets/icons/restart.png" alt="" class="start-item-icon" />
-                <span class="start-item-text">Restart</span>
-              </button>
-
-              <button class="start-footer-btn" id="start-shutdown">
-                <img src="assets/icons/poweroff.png" alt="" class="start-item-icon" />
-                <span class="start-item-text">Shutdown</span>
-              </button>
         </div>
+
+        <div class="start-right-power">
+          <button class="start-footer-btn start-footer-logoff" id="start-logoff" type="button">
+            <img src="assets/icons/log_off.png" alt="" class="start-footer-icon" />
+            <span>Log Off</span>
+          </button>
+
+          <button class="start-footer-btn" id="start-restart" type="button">
+            <img src="assets/icons/restart.png" alt="" class="start-footer-icon" />
+            <span>Restart</span>
+          </button>
+
+          <button class="start-footer-btn start-footer-shutdown" id="start-shutdown" type="button">
+            <img src="assets/icons/poweroff.png" alt="" class="start-footer-icon" />
+            <span>Turn Off Computer</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cascading All Programs Submenu -->
+      <div id="start-all-programs-menu" class="luna-all-programs-menu hidden" role="menu">
+        <button type="button" class="luna-prog-item" data-prog="computer"><img src="assets/icons/xp/my-computer.png" alt="" class="luna-prog-icon" />My Computer</button>
+        <button type="button" class="luna-prog-item" data-prog="drive-d"><img src="assets/icons/xp/hard-drive.png" alt="" class="luna-prog-icon" />Local Disk (D:) (GitHub)</button>
+        <button type="button" class="luna-prog-item" data-prog="documents"><img src="assets/icons/xp/folder-document.png" alt="" class="luna-prog-icon" />My Documents</button>
+        <button type="button" class="luna-prog-item" data-prog="control-panel"><img src="assets/icons/xp/control-panel.png" alt="" class="luna-prog-icon" />Control Panel</button>
+        <button type="button" class="luna-prog-item" data-prog="display"><img src="assets/icons/xp/folder-picture.png" alt="" class="luna-prog-icon" />Display Properties</button>
+        <button type="button" class="luna-prog-item" data-prog="sysprops"><img src="assets/icons/xp/my-computer.png" alt="" class="luna-prog-icon" />System Properties</button>
+        <div class="luna-prog-sep"></div>
+        <button type="button" class="luna-prog-item" data-prog="cmd"><img src="assets/icons/xp/command-prompt.png" alt="" class="luna-prog-icon" />Command Prompt</button>
+        <button type="button" class="luna-prog-item" data-prog="about"><img src="assets/icons/Aboutme.png" alt="" class="luna-prog-icon" />About Me (AndrewXP)</button>
+        <button type="button" class="luna-prog-item" data-prog="blog"><img src="assets/icons/blog.png" alt="" class="luna-prog-icon" />AndrewXP Blog</button>
+        <button type="button" class="luna-prog-item" data-prog="contact"><img src="assets/icons/contact.png" alt="" class="luna-prog-icon" />Contact Address Book</button>
+        <div class="luna-prog-sep"></div>
+        <button type="button" class="luna-prog-item" data-prog="flower"><img src="assets/icons/flower.png" alt="" class="luna-prog-icon" />Click To Grow</button>
+        <button type="button" class="luna-prog-item" data-prog="portfolio"><img src="assets/icons/xp/internet-explorer.png" alt="" class="luna-prog-icon" />Portfolio1</button>
+        <button type="button" class="luna-prog-item" data-prog="github"><img src="assets/icons/git.png" alt="" class="luna-prog-icon" />GitHub</button>
+        <button type="button" class="luna-prog-item" data-prog="linkedin"><img src="assets/icons/linkedin.png" alt="" class="luna-prog-icon" />LinkedIn</button>
       </div>
     </div>
   </div>
 
+  <!-- XP-style Turn off computer overlay (sibling outside #desktop so full-color popup floats cleanly above pure grayscale desktop) -->
+  <div id="power-overlay" class="hidden">
+    <div class="power-backdrop"></div>
+
+    <div class="power-dialog" id="power-dialog">
+      <div class="power-dialog-header">
+        <span>Turn off computer</span>
+        <div class="power-dialog-logo"></div>
+      </div>
+
+      <div class="power-dialog-body">
+        <button class="power-tile" id="popup-shutdown" type="button">
+          <img src="assets/icons/poweroff.png" alt="Turn Off" class="power-tile-icon" />
+          <span class="power-tile-label">Turn Off</span>
+        </button>
+
+        <button class="power-tile" id="popup-restart" type="button">
+          <img src="assets/icons/restart.png" alt="Restart" class="power-tile-icon" />
+          <span class="power-tile-label">Restart</span>
+        </button>
+
+        <button class="power-tile" id="popup-logoff" type="button">
+          <img src="assets/icons/log_off.png" alt="Log Off" class="power-tile-icon" />
+          <span class="power-tile-label">Log Off</span>
+        </button>
+      </div>
+
+      <div class="power-dialog-footer">
+        <button class="power-cancel-btn" id="popup-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div id="luna-shutdown-screen" class="luna-shutdown-screen hidden" aria-live="polite">
+      <img src="assets/icons/fdo_andrew.png" alt="AndrewXP" class="luna-shutdown-logo" />
+      <p id="luna-shutdown-message" class="luna-shutdown-message">AndrewXP is shutting down...</p>
+    </div>
+  </div>
+
+  <audio id="luna-shutdown-audio" preload="auto">
+    <source src="assets/audio/WinXp-ShutDown.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script src="js/luna-sounds.js"></script>
+  <script src="js/luna-vfs.js"></script>
   <script src="js/desktop.js"></script>
+  <script src="../win11/js/github-fs.js"></script>
+  <script src="js/luna-explorer.js"></script>
+  <script src="js/luna-apps.js"></script>
 </body>
 </html>

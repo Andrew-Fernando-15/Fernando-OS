@@ -7,18 +7,28 @@
 </head>
 <body>
   <div id="lock-screen">
+    <div class="lock-top-band" aria-hidden="true"></div>
+
+    <div class="lock-hint">To begin, click your user name</div>
+
     <!-- Single XP-style user tile -->
-    <button class="user-tile" id="user-tile">
+    <button class="user-tile" id="user-tile" type="button" aria-label="Sign in as Administrator">
       <div class="user-avatar"></div>
-      <span class="user-name">Administrator</span>
+      <div class="user-info">
+        <span class="user-name">Administrator</span>
+        <span class="user-sub">Click to log on to AndrewXP</span>
+      </div>
     </button>
 
-    <!-- Power area bottom-left (kept) -->
-    <div class="power-area">
-      <button id="power-button" class="power-button">
-        <img src="assets/icons/poweroff.png" alt="Turn off webpage" />
-      </button>
-      <span class="power-label">Turn off webpage</span>
+    <div class="lock-bottom-band">
+      <!-- Power area bottom-left (kept) -->
+      <div class="power-area">
+        <button id="power-button" class="power-button" type="button" aria-label="Turn off webpage">
+          <img src="assets/icons/poweroff.png" alt="Turn off webpage" />
+        </button>
+        <span class="power-label">Turn off computer</span>
+      </div>
+      <div class="lock-bottom-note">After you log on, you can explore programs, My Computer, Control Panel, and CMD.</div>
     </div>
   </div>
 

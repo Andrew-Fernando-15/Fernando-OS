@@ -200,6 +200,8 @@
     return sprites;
   }
 
+  let lastMountOptions = null;
+
   function destroyActive() {
     if (!activeInstance) return;
     activeInstance.destroy();
@@ -207,6 +209,7 @@
   }
 
   function mount(options = {}) {
+    lastMountOptions = { ...options };
     destroyActive();
 
     const winterActive = isWinterDate(options.date);
@@ -455,12 +458,13 @@
           advanceTimeAccumulation(dt);
         }
 
+        const motionScale = (document.body.classList.contains("reduce-motion") || document.body.classList.contains("monterey-no-animations")) ? 0.35 : 1;
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
-          f.age += dt;
-          f.y += f.vy * dt;
-          f.x += (f.vxWind + Math.sin(f.age * f.swayFreq + f.swayPhase) * f.swayAmp) * dt;
-          f.angle += f.spinSpeed * dt;
+          f.age += dt * motionScale;
+          f.y += f.vy * dt * motionScale;
+          f.x += (f.vxWind + Math.sin(f.age * f.swayFreq + f.swayPhase) * f.swayAmp) * dt * motionScale;
+          f.angle += f.spinSpeed * dt * motionScale;
 
           if (f.x < -50) f.x = viewW + 30;
           else if (f.x > viewW + 50) f.x = -30;
@@ -782,17 +786,24 @@
       setGroundSnowEnabled: (v) => applyState({ groundSnowEnabled: Boolean(v) }),
       setCleanEnabled: (v) => applyState({ cleanEnabled: Boolean(v) }),
       setSeasonState: (partial) => applyState(partial || {}),
-      getState: () => ({
-        winterActive: true,
-        snowfallEnabled: seasonState.snowfallEnabled,
-        groundSnowEnabled: seasonState.groundSnowEnabled,
-        cleanEnabled: seasonState.cleanEnabled,
-        flakeCount: flakes.length,
-        avgAccumulation: Number((getTotalSnowAmount() / BIN_COUNT).toFixed(2)),
-        maxAccumulation: seasonState.groundSnowEnabled ? Math.max(...bins) : 0,
-        maxCap: getMaxAccumulation(viewH),
-        bins: Array.from(bins)
-      }),
+      getState: () => {
+        const cap = getMaxAccumulation(viewH);
+        const avg = getTotalSnowAmount() / BIN_COUNT;
+        const maxVal = seasonState.groundSnowEnabled ? Math.max(...bins) : 0;
+        return {
+          winterActive: true,
+          snowfallEnabled: seasonState.snowfallEnabled,
+          groundSnowEnabled: seasonState.groundSnowEnabled,
+          cleanEnabled: seasonState.cleanEnabled,
+          flakeCount: flakes.length,
+          avgAccumulation: Number(avg.toFixed(2)),
+          maxAccumulation: maxVal,
+          maxCap: cap,
+          percentOfCap: cap > 0 ? Math.min(100, Math.round((maxVal / cap) * 100)) : 0,
+          avgPercentOfCap: cap > 0 ? Math.min(100, Math.round((avg / cap) * 100)) : 0,
+          bins: Array.from(bins)
+        };
+      },
       destroy: () => {
         if (rafId !== null) {
           globalScope.cancelAnimationFrame(rafId);
@@ -832,7 +843,19 @@
       avgAccumulation: 0,
       maxAccumulation: 0,
       maxCap: getMaxAccumulation(globalScope.innerHeight || 720),
+      percentOfCap: 0,
+      avgPercentOfCap: 0,
       bins: []
+    },
+    remount: () => {
+      if (isWinterDate()) {
+        const res = mount(lastMountOptions || { surface: "homescreen", zIndex: 2 });
+        document.dispatchEvent(new CustomEvent("afos:season-state-change", { detail: { ...seasonState, winterActive: true } }));
+        return res;
+      }
+      destroyActive();
+      document.dispatchEvent(new CustomEvent("afos:season-state-change", { detail: { ...seasonState, winterActive: false } }));
+      return null;
     },
     setDebugDate: (isoOrNull) => {
       try {

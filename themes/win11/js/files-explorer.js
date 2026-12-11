@@ -31,13 +31,29 @@
   const metaBarEl = document.getElementById("explorer-meta-bar");
   const ctxMenuEl = document.getElementById("explorer-context-menu");
 
+  const VIEW_MODE_STORAGE_KEY = "monterey.explorer.viewMode";
+
+  function loadSavedViewMode() {
+    try {
+      const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+      if (saved === "details" || saved === "icons") return saved;
+    } catch (_) {}
+    return "icons";
+  }
+
+  function saveViewMode(mode) {
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch (_) {}
+  }
+
   const state = {
     repos: [],
     repo: null, // null = Local Disk (A:) root; string = repository name
     path: "", // "" = repo root; "themes/win11" = subfolder path
     backStack: [],
     forwardStack: [],
-    viewMode: "details", // "details" (default) | "icons"
+    viewMode: loadSavedViewMode(), // "icons" (default) | "details"
     sortBy: "name", // "name" | "type" | "size"
     sortAsc: true,
     query: "",
@@ -46,6 +62,7 @@
     reposLoaded: false,
     loadingCount: 0,
     error: null,
+    showingCachedFallback: false,
     treeExpanded: new Set(["A:"]),
     treeCache: new Map(), // repoLower -> tree object
     treeLoading: new Set() // repoLower currently loading tree for sidebar expansion
@@ -712,6 +729,7 @@
         branch: item.branch,
         path: item.path
       });
+      document.dispatchEvent(new CustomEvent("afos:explorer-readme", { detail: { repo: item.repo, path: item.path } }));
     } else if (item.kind === "file" && item.isImage && globalScope.afosImageViewer) {
       globalScope.afosImageViewer.openImage(item);
     }
@@ -880,6 +898,24 @@
     });
   }
 
+  function renderCachedNotice(err, fallbackText) {
+    if (!errorEl || !errorMsgEl) return;
+    const msg = (err && err.message) ? err.message : "GitHub request failed.";
+    errorEl.classList.add("is-warning");
+    errorMsgEl.textContent = `Showing cached GitHub data — refresh failed (${msg})`;
+    errorEl.classList.remove("hidden");
+    if (metaBarEl && fallbackText) {
+      metaBarEl.classList.remove("hidden");
+      metaBarEl.textContent = fallbackText;
+    }
+  }
+
+  function clearErrorBanner() {
+    if (!errorEl) return;
+    errorEl.classList.add("hidden");
+    errorEl.classList.remove("is-warning");
+  }
+
   async function renderCurrentView({ forceRefresh = false } = {}) {
     const seq = ++navSeq;
     hideContextMenu();
@@ -887,8 +923,9 @@
     renderBreadcrumbs();
     renderSidebarTree();
 
-    if (errorEl) errorEl.classList.add("hidden");
+    clearErrorBanner();
     state.error = null;
+    state.showingCachedFallback = false;
 
     try {
       if (!state.reposLoaded || forceRefresh) {
@@ -896,6 +933,28 @@
         try {
           state.repos = await fsApi.fetchPublicRepos(forceRefresh);
           state.reposLoaded = true;
+        } catch (repoErr) {
+          if (seq !== navSeq) return;
+          const cachedRepos = state.repos.length > 0
+            ? state.repos
+            : (typeof fsApi.getCachedRepos === "function" ? fsApi.getCachedRepos({ allowStale: true }) : null);
+
+          if (cachedRepos && cachedRepos.length > 0) {
+            state.repos = cachedRepos;
+            state.reposLoaded = true;
+            state.error = repoErr;
+            state.showingCachedFallback = true;
+            renderSidebarTree();
+            if (!state.repo) {
+              const q = state.query.trim().toLowerCase();
+              const items = q ? getSearchItems(q, null) : state.repos;
+              renderItems(items, `No repositories matching "${state.query.trim()}".`);
+              renderCachedNotice(repoErr);
+              return;
+            }
+          } else {
+            throw repoErr;
+          }
         } finally {
           setLoading(false);
         }
@@ -912,6 +971,9 @@
         } else {
           renderItems(state.repos, `No public repositories found for ${fsApi.OWNER}.`);
         }
+        if (state.showingCachedFallback && state.error) {
+          renderCachedNotice(state.error);
+        }
         return;
       }
 
@@ -921,12 +983,23 @@
       };
 
       setLoading(true);
-      state.renderedItems = [];
-      container.innerHTML = "";
       let tree;
       try {
         tree = await fsApi.fetchRepoTree(repoMeta, forceRefresh);
         state.treeCache.set(state.repo.toLowerCase(), tree);
+      } catch (treeErr) {
+        if (seq !== navSeq) return;
+        const rKey = state.repo.toLowerCase();
+        const cachedTree = state.treeCache.get(rKey)
+          || (typeof fsApi.getCachedTree === "function" ? fsApi.getCachedTree(repoMeta, { allowStale: true }) : null);
+        if (cachedTree) {
+          tree = cachedTree;
+          state.treeCache.set(rKey, tree);
+          state.error = treeErr;
+          state.showingCachedFallback = true;
+        } else {
+          throw treeErr;
+        }
       } finally {
         setLoading(false);
       }
@@ -937,6 +1010,7 @@
       if (q) {
         const found = getSearchItems(q, tree);
         renderItems(found, `No matching files or folders in ${state.path || state.repo}.`);
+        if (state.showingCachedFallback && state.error) renderCachedNotice(state.error);
         return;
       }
 
@@ -950,12 +1024,16 @@
 
       const msg = tree.empty ? "This GitHub repository is currently empty." : "This folder is empty.";
       renderItems(folderNode.children || [], msg);
+      if (state.showingCachedFallback && state.error) {
+        renderCachedNotice(state.error);
+      }
     } catch (err) {
       if (seq !== navSeq) return;
       state.error = err;
       container.innerHTML = "";
       state.renderedItems = [];
       if (errorEl && errorMsgEl) {
+        errorEl.classList.remove("is-warning");
         errorMsgEl.textContent = (err && err.message) ? err.message : "Failed to load GitHub filesystem data.";
         errorEl.classList.remove("hidden");
       }
@@ -963,7 +1041,7 @@
         metaBarEl.classList.remove("hidden");
         metaBarEl.textContent = "GitHub data unavailable — retry when ready.";
       }
-      if (globalScope.afosErrorSystem) {
+      if (globalScope.afosErrorSystem && !explorerWindow.classList.contains("hidden")) {
         globalScope.afosErrorSystem.report("Files (Local Disk A:)", (err && err.message) || "GitHub fetch failed", state.repo || fsApi.OWNER);
       }
     }
@@ -986,6 +1064,9 @@
       if (searchInput) searchInput.value = "";
     }
     renderCurrentView();
+    if (state.repo || state.path) {
+      document.dispatchEvent(new CustomEvent("afos:explorer-navigate", { detail: { repo: state.repo, path: state.path } }));
+    }
   }
 
   function goUp() {
@@ -1013,6 +1094,9 @@
     state.path = prev.path;
     state.selectedKey = null;
     renderCurrentView();
+    if (state.repo || state.path) {
+      document.dispatchEvent(new CustomEvent("afos:explorer-navigate", { detail: { repo: state.repo, path: state.path } }));
+    }
   }
 
   function goForward() {
@@ -1023,17 +1107,12 @@
     state.path = next.path;
     state.selectedKey = null;
     renderCurrentView();
+    if (state.repo || state.path) {
+      document.dispatchEvent(new CustomEvent("afos:explorer-navigate", { detail: { repo: state.repo, path: state.path } }));
+    }
   }
 
   function refreshCurrent() {
-    if (state.repo) {
-      state.treeCache.delete(state.repo.toLowerCase());
-      fsApi.invalidateCache(state.repo);
-    } else {
-      state.treeCache.clear();
-      fsApi.invalidateCache(null);
-      state.reposLoaded = false;
-    }
     renderCurrentView({ forceRefresh: true });
   }
 
@@ -1064,8 +1143,10 @@
 
   viewBtn?.addEventListener("click", () => {
     state.viewMode = state.viewMode === "details" ? "icons" : "details";
+    saveViewMode(state.viewMode);
     updateToolbarControls();
     renderItems(state.renderedItems);
+    document.dispatchEvent(new CustomEvent("afos:explorer-navigate", { detail: { viewMode: state.viewMode } }));
   });
 
   sortBtn?.addEventListener("click", () => {
@@ -1079,6 +1160,7 @@
     }
     updateToolbarControls();
     renderItems(state.renderedItems);
+    document.dispatchEvent(new CustomEvent("afos:explorer-navigate", { detail: { viewMode: state.viewMode } }));
   });
 
   colSortBtns.forEach(btn => {
@@ -1088,6 +1170,9 @@
   searchInput?.addEventListener("input", () => {
     state.query = searchInput.value || "";
     renderCurrentView();
+    if (state.repo || state.path) {
+      document.dispatchEvent(new CustomEvent("afos:explorer-navigate", { detail: { repo: state.repo, path: state.path } }));
+    }
   });
 
   // Keyboard navigation inside Explorer file list
@@ -1152,8 +1237,20 @@
     }
   });
 
-  // Initial load
-  renderCurrentView();
+  // Initial setup: apply saved/default view mode & hydrate from cache without triggering unsolicited boot network errors
+  (function hydrateInitialExplorer() {
+    updateToolbarControls();
+    renderBreadcrumbs();
+    const cachedRepos = typeof fsApi.getCachedRepos === "function" ? fsApi.getCachedRepos({ allowStale: false }) : null;
+    if (cachedRepos && cachedRepos.length > 0) {
+      state.repos = cachedRepos;
+      state.reposLoaded = true;
+      renderSidebarTree();
+      renderItems(state.repos, `No public repositories found for ${fsApi.OWNER}.`);
+    } else {
+      renderSidebarTree();
+    }
+  })();
 
   globalScope.afosFilesExplorer = Object.freeze({
     navigate: (repo, path) => navigateTo(repo || null, path || "", true),

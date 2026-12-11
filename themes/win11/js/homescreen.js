@@ -17,6 +17,14 @@ function escapeHtml(text) {
 
 const afosNotificationStore = [];
 let afosNotifSeq = 0;
+const VALID_NOTIF_CATEGORIES = new Set(["system", "application", "reminder", "quest"]);
+
+function normalizeNotifCategory(rawCat, type) {
+  if (rawCat && VALID_NOTIF_CATEGORIES.has(String(rawCat))) {
+    return String(rawCat);
+  }
+  return type === "error" ? "system" : "application";
+}
 
 function formatNotificationTime(date) {
   const h = String(date.getHours()).padStart(2, "0");
@@ -40,20 +48,28 @@ function notifyUser(messageOrOpts, duration = 3000) {
   const title = opts.title ? String(opts.title) : "";
   const message = opts.message !== undefined ? String(opts.message) : "";
   const type = opts.type === "error" ? "error" : "info";
+  const category = normalizeNotifCategory(opts.category, type);
   const lifeMs = typeof opts.duration === "number" ? opts.duration : duration;
-  const shouldLog = Boolean(opts.log || type === "error" || title);
+  const shouldLog = Boolean(opts.log || type === "error" || title || category === "reminder" || category === "quest");
 
   if (shouldLog) {
     afosNotificationStore.unshift({
       id: ++afosNotifSeq,
-      title: title || (type === "error" ? "AF-OS Error" : "AF-OS Notice"),
+      title: title || (type === "error" ? "AF-OS Error" : (category === "reminder" ? "Reminder" : "AF-OS Notice")),
       message,
       type,
+      category,
+      actionLabel: opts.actionLabel ? String(opts.actionLabel) : "",
+      actionType: opts.actionType ? String(opts.actionType) : "",
+      actionPayload: opts.actionPayload || null,
       unread: true,
       timestamp: formatNotificationTime(new Date())
     });
-    if (afosNotificationStore.length > 25) afosNotificationStore.length = 25;
+    if (afosNotificationStore.length > 40) afosNotificationStore.length = 40;
     emitNotificationsChanged();
+    if (!opts.silentSound && window.afosSoundAndMotion) {
+      window.afosSoundAndMotion.play(type === "error" ? "error" : "notify");
+    }
   }
 
   const container = document.getElementById("toast-container");
@@ -106,13 +122,18 @@ function showToast(message, duration = 3000) {
 window.afosNotifications = Object.freeze({
   notify: notifyUser,
   toast: showToast,
-  error: (title, message) => notifyUser({ title, message, type: "error", duration: 4200, log: true }),
+  error: (title, message) => notifyUser({ title, message, type: "error", category: "system", duration: 4200, log: true }),
+  addReminder: (message, title = "Reminder") => notifyUser({ title, message, category: "reminder", log: true }),
   getAll: () => afosNotificationStore.map(n => ({ ...n })),
-  getUnreadCount: () => afosNotificationStore.filter(n => n.unread).length,
-  markAllRead: () => {
+  getByCategory: (cat) => {
+    if (!cat || cat === "all") return afosNotificationStore.map(n => ({ ...n }));
+    return afosNotificationStore.filter(n => n.category === cat).map(n => ({ ...n }));
+  },
+  getUnreadCount: (cat = "all") => afosNotificationStore.filter(n => n.unread && (cat === "all" || n.category === cat)).length,
+  markAllRead: (cat = "all") => {
     let changed = false;
     afosNotificationStore.forEach(n => {
-      if (n.unread) { n.unread = false; changed = true; }
+      if (n.unread && (cat === "all" || n.category === cat)) { n.unread = false; changed = true; }
     });
     if (changed) emitNotificationsChanged();
   },
@@ -123,8 +144,14 @@ window.afosNotifications = Object.freeze({
       emitNotificationsChanged();
     }
   },
-  clearAll: () => {
-    afosNotificationStore.length = 0;
+  clearAll: (cat = "all") => {
+    if (!cat || cat === "all") {
+      afosNotificationStore.length = 0;
+    } else {
+      for (let i = afosNotificationStore.length - 1; i >= 0; i--) {
+        if (afosNotificationStore[i].category === cat) afosNotificationStore.splice(i, 1);
+      }
+    }
     emitNotificationsChanged();
   }
 });
@@ -542,12 +569,19 @@ function launchApp(idOrWindowId) {
 
     if (shouldMaximize) {
       maximizeWindow(win, false);
-    } else if (userRestoredInSession[win.id] && windowNormalBounds[win.id]) {
-      restoreWindow(win, false);
     } else if (windowNormalBounds[win.id]) {
+      const usable = getUsableDesktopRect();
       const bounds = windowNormalBounds[win.id];
-      win.style.left = bounds.left + "px";
-      win.style.top = bounds.top + "px";
+      const w = clamp(bounds.width, 260, usable.width);
+      const h = clamp(bounds.height, 160, usable.height);
+      const l = clamp(bounds.left, 0, Math.max(0, usable.width - w));
+      const t = clamp(bounds.top, usable.top, Math.max(usable.top, usable.top + usable.height - h));
+      if (userRestoredInSession[win.id]) {
+        win.style.width = w + "px";
+        win.style.height = h + "px";
+      }
+      win.style.left = l + "px";
+      win.style.top = t + "px";
     }
 
     setAppLifecyclePhase(win, APP_LIFECYCLE.OPEN);
@@ -918,7 +952,10 @@ function renderAppsList() {
     btn.appendChild(img);
     btn.appendChild(titleSpan);
     btn.appendChild(catTag);
-    btn.addEventListener("click", () => launchApp(app.id));
+    btn.addEventListener("click", () => {
+      document.dispatchEvent(new CustomEvent("afos:start-launch", { detail: { appId: app.id } }));
+      launchApp(app.id);
+    });
 
     row.appendChild(btn);
 
@@ -1286,7 +1323,7 @@ function setWindowState(win, state) {
 }
 
 function saveNormalBounds(win) {
-  if (!win || win.classList.contains("hidden") || win.classList.contains("maximized")) return;
+  if (!win || win.classList.contains("hidden") || win.classList.contains("maximized") || windowSnap[win.id]) return;
   const usable = getUsableDesktopRect();
   const width = win.offsetWidth || 500;
   const height = win.offsetHeight || 400;
@@ -1434,9 +1471,21 @@ function minimizeWindow(win) {
   }
   setAppLifecyclePhase(win, APP_LIFECYCLE.MINIMIZED);
 
+  const applyMinimizeStyle = () => {
+    win.style.transform = "translate3d(0, 24px, 0) scale(0.88)";
+    win.style.opacity = "0";
+  };
+
   win.classList.add("minimizing");
-  win.style.transform = "translate3d(0, -18px, 0) scale(0.88)";
-  win.style.opacity = "0";
+  if (document.body.classList.contains("reduce-motion") || document.body.classList.contains("monterey-no-transitions")) {
+    applyMinimizeStyle();
+  } else {
+    requestAnimationFrame(() => {
+      if (windowState[id] === "minimized") {
+        applyMinimizeStyle();
+      }
+    });
+  }
 
   setTimeout(() => {
     if (windowState[id] !== "minimized") return;
@@ -1717,6 +1766,38 @@ const afosAppManager = Object.freeze({
     const win = getAppWindow(idOrWindowId);
     if (win && isWindowOpen(win)) minimizeWindow(win);
   },
+  maximizeApp: (idOrWindowId) => {
+    const win = getAppWindow(idOrWindowId);
+    if (win && isWindowOpen(win)) maximizeWindow(win, true);
+  },
+  restoreApp: (idOrWindowId) => {
+    const win = getAppWindow(idOrWindowId);
+    if (win && isWindowOpen(win)) restoreWindow(win, true);
+  },
+  snapApp: (idOrWindowId, zone) => {
+    const win = getAppWindow(idOrWindowId);
+    if (!win || !isWindowOpen(win) || !canMaximizeWindow(win)) return false;
+    focusWindow(win, { recordRecent: false });
+    applyWindowSnap(win, zone);
+    return true;
+  },
+  getSnapZone: (idOrWindowId) => {
+    const win = getAppWindow(idOrWindowId);
+    return win ? (windowSnap[win.id] || null) : null;
+  },
+  getSnapZones: () => [
+    "maximize", "left", "right", "top", "bottom",
+    "top-left", "top-right", "bottom-left", "bottom-right",
+    "left-two-thirds", "right-one-third", "col-left", "col-center", "col-right"
+  ],
+  previewSnapZone: (zone) => {
+    if (!zone) { hideSnapPreview(); return; }
+    showSnapPreview(zone, getUsableDesktopRect());
+  },
+  hideSnapPreview,
+  tileOpenWindows,
+  getFocusedWindow: () => typeof getFocusedWindow === "function" ? getFocusedWindow() : null,
+  getUsableDesktopRect,
   closeApp: (idOrWindowId) => {
     const win = getAppWindow(idOrWindowId);
     if (win) closeWindow(win);
@@ -1924,6 +2005,8 @@ document.querySelectorAll(".close-btn").forEach(btn => {
 function getSnapRect(zone, usable) {
   const halfW = Math.floor(usable.width / 2);
   const halfH = Math.floor(usable.height / 2);
+  const twoThirdsW = Math.round(usable.width * 0.66);
+  const colW = Math.floor(usable.width / 3);
   const top = usable.top;
 
   switch (zone) {
@@ -1933,6 +2016,10 @@ function getSnapRect(zone, usable) {
       return { left: 0, top, width: halfW, height: usable.height };
     case "right":
       return { left: halfW, top, width: usable.width - halfW, height: usable.height };
+    case "top":
+      return { left: 0, top, width: usable.width, height: halfH };
+    case "bottom":
+      return { left: 0, top: top + halfH, width: usable.width, height: usable.height - halfH };
     case "top-left":
       return { left: 0, top, width: halfW, height: halfH };
     case "top-right":
@@ -1941,6 +2028,16 @@ function getSnapRect(zone, usable) {
       return { left: 0, top: top + halfH, width: halfW, height: usable.height - halfH };
     case "bottom-right":
       return { left: halfW, top: top + halfH, width: usable.width - halfW, height: usable.height - halfH };
+    case "left-two-thirds":
+      return { left: 0, top, width: twoThirdsW, height: usable.height };
+    case "right-one-third":
+      return { left: twoThirdsW, top, width: usable.width - twoThirdsW, height: usable.height };
+    case "col-left":
+      return { left: 0, top, width: colW, height: usable.height };
+    case "col-center":
+      return { left: colW, top, width: colW, height: usable.height };
+    case "col-right":
+      return { left: colW * 2, top, width: usable.width - colW * 2, height: usable.height };
     default:
       return null;
   }
@@ -1992,10 +2089,13 @@ function hideSnapPreview() {
   }
 }
 
-function applyWindowSnap(win, zone) {
+function applyWindowSnap(win, zone, { animate = true, silentEvent = false } = {}) {
   if (!win || !zone || !canMaximizeWindow(win)) return;
   if (zone === "maximize") {
-    maximizeWindow(win, true);
+    maximizeWindow(win, animate);
+    if (!silentEvent) {
+      document.dispatchEvent(new CustomEvent("afos:snap-layout-applied", { detail: { windowId: win.id, zone: "maximize" } }));
+    }
     return;
   }
 
@@ -2007,7 +2107,8 @@ function applyWindowSnap(win, zone) {
   const rect = getSnapRect(zone, usable);
   if (!rect) return;
 
-  win.classList.add("size-transition", "snapped");
+  if (animate) win.classList.add("size-transition");
+  win.classList.add("snapped");
   win.classList.remove("maximized");
   win.style.left = rect.left + "px";
   win.style.top = rect.top + "px";
@@ -2019,10 +2120,53 @@ function applyWindowSnap(win, zone) {
   userRestoredInSession[win.id] = true;
   updateMaxButtonLabel(win);
 
-  setTimeout(() => {
-    win.classList.remove("size-transition");
-  }, 220);
+  if (animate) {
+    setTimeout(() => {
+      win.classList.remove("size-transition");
+    }, 220);
+  }
+
+  if (!silentEvent) {
+    document.dispatchEvent(new CustomEvent("afos:snap-layout-applied", { detail: { windowId: win.id, zone } }));
+  }
 }
+
+function tileOpenWindows() {
+  const candidates = getOpenWindowsInOrder()
+    .filter(w => !w.classList.contains("hidden") && windowState[w.id] !== "minimized" && canMaximizeWindow(w))
+    .slice(0, 4);
+  if (candidates.length === 0) return false;
+  const zonePlans = {
+    1: ["maximize"],
+    2: ["left", "right"],
+    3: ["left", "top-right", "bottom-right"],
+    4: ["top-left", "top-right", "bottom-left", "bottom-right"]
+  };
+  const plan = zonePlans[candidates.length] || zonePlans[4];
+  candidates.forEach((w, idx) => applyWindowSnap(w, plan[idx], { animate: true }));
+  focusWindow(candidates[0], { recordRecent: false });
+  return true;
+}
+
+function reconcileWindowsOnViewportResize() {
+  const usable = getUsableDesktopRect();
+  windows.forEach(win => {
+    if (!isWindowVisibleOpen(win)) return;
+    if (win.classList.contains("maximized")) {
+      maximizeWindow(win, false);
+    } else if (windowSnap[win.id]) {
+      applyWindowSnap(win, windowSnap[win.id], { animate: false, silentEvent: true });
+    } else {
+      const w = win.offsetWidth || 400;
+      const curLeft = parseInt(win.style.left || String(win.offsetLeft || 0), 10);
+      const curTop = parseInt(win.style.top || String(win.offsetTop || usable.top), 10);
+      win.style.left = clamp(curLeft, -(w - 80), Math.max(0, usable.width - 80)) + "px";
+      win.style.top = clamp(curTop, usable.top, Math.max(usable.top, usable.top + usable.height - 40)) + "px";
+    }
+  });
+}
+
+window.addEventListener("resize", reconcileWindowsOnViewportResize);
 
 function makeWindowDraggable(win) {
 
@@ -2556,12 +2700,24 @@ function handleCommand(cmd) {
     print("  help             - Show available commands");
     print("  about            - About developer & AF-OS");
     print("  projects         - List portfolio projects");
-    print("  open <target>    - Open app/project (files, settings, calculator, notepad, sysinfo, viewer, github, projects)");
+    print("  open <target>    - Open app/project (files, settings, calculator, notepad, sysinfo, viewer, github, projects, quest)");
     print("  github           - Show GitHub repositories info");
     print("  contact          - Show contact links & email");
     print("  system           - Show AF-OS runtime & window state");
+    print("  monterey / secret - Reveal Monterey Easter egg info");
     print("  date / time      - Show current local date or time");
     print("  clear            - Clear terminal output");
+    document.dispatchEvent(new CustomEvent("afos:terminal-command", { detail: { command: c } }));
+    return;
+  }
+
+  if (c === "monterey" || c === "secret" || c === "easteregg" || c === "neofetch") {
+    print("AF-OS Monterey — Secret System Beacon");
+    print("  Environment : Monterey (Windows 11-inspired Web OS)");
+    print("  Drive Mount : Local Disk (A:) -> github.com/Fateless-Shadow");
+    print("  Tip         : Try blooming Click To Grow 4 times too!");
+    document.dispatchEvent(new CustomEvent("afos:terminal-command", { detail: { command: c } }));
+    document.dispatchEvent(new CustomEvent("afos:easter-egg-found", { detail: { source: "terminal", command: c } }));
     return;
   }
 
@@ -2660,12 +2816,14 @@ function handleCommand(cmd) {
       projects: "projects",
       portfolio: "projects",
       games: "games",
+      widgets: "widgets",
       help: "help"
     };
     const mapped = aliasMap[q] || q;
     const win = launchApp(mapped);
     if (win) {
       print(`Launched: ${mapped}`);
+      document.dispatchEvent(new CustomEvent("afos:terminal-command", { detail: { command: c } }));
       return;
     }
     const matchedProj = projList.find(p => p.id === q || p.name.toLowerCase().includes(q));
@@ -2754,29 +2912,42 @@ if (cmdOutput) {
 
 // wallpapers array now lives in js/config.js
 const WALLPAPER_STORAGE_KEY = "mrFernandoOS.wallpaper";
+const MONTEREY_REWARD_WALLPAPER = "monterey-aurora-reward";
+
+function isValidSavedWallpaper(url) {
+  return Boolean(url && (wallpapers.includes(url) || url === MONTEREY_REWARD_WALLPAPER));
+}
 
 // The wallpaper actually shown on the desktop right now (ignore stale missing paths).
 const savedWallpaper = localStorage.getItem(WALLPAPER_STORAGE_KEY);
-let currentWallpaper = (savedWallpaper && wallpapers.includes(savedWallpaper)) ? savedWallpaper : wallpapers[0];
+let currentWallpaper = isValidSavedWallpaper(savedWallpaper) ? savedWallpaper : wallpapers[0];
 
 // The wallpaper the user picked in Settings but hasn't applied yet
 // (applied = swapped onto the desktop when the Settings window is minimized).
 let pendingWallpaper = null;
 
-function setDesktopWallpaper(url) {
+function setDesktopWallpaper(url, persist = true) {
 
   const desktop = document.querySelector(".desktop");
   if (!desktop) return;
 
-  desktop.style.backgroundImage = `url('${url}')`;
+  if (url === MONTEREY_REWARD_WALLPAPER) {
+    desktop.dataset.customWallpaper = MONTEREY_REWARD_WALLPAPER;
+    desktop.style.backgroundImage = "";
+  } else {
+    delete desktop.dataset.customWallpaper;
+    desktop.style.backgroundImage = `url('${url}')`;
+  }
   currentWallpaper = url;
 
-  localStorage.setItem(WALLPAPER_STORAGE_KEY, url);
+  if (persist) {
+    try { localStorage.setItem(WALLPAPER_STORAGE_KEY, url); } catch (_) {}
+  }
 
 }
 
 // Apply the saved/default wallpaper on load.
-setDesktopWallpaper(currentWallpaper);
+setDesktopWallpaper(currentWallpaper, false);
 
 // Build the wallpaper thumbnail grid inside Settings > Appearance.
 function buildWallpaperPicker() {
@@ -2788,11 +2959,20 @@ function buildWallpaperPicker() {
 
   grid.innerHTML = "";
 
-  wallpapers.forEach(url => {
+  const availableWallpapers = [...wallpapers];
+  if (window.afosQuest && typeof window.afosQuest.isFinalRewardUnlocked === "function" && window.afosQuest.isFinalRewardUnlocked()) {
+    availableWallpapers.push(MONTEREY_REWARD_WALLPAPER);
+  }
+
+  availableWallpapers.forEach(url => {
 
     const thumb = document.createElement("div");
     thumb.className = "wallpaper-thumb";
-    thumb.style.backgroundImage = `url('${url}')`;
+    if (url === MONTEREY_REWARD_WALLPAPER) {
+      thumb.title = "Monterey Aurora (Quest Reward)";
+    } else {
+      thumb.style.backgroundImage = `url('${url}')`;
+    }
     thumb.dataset.wallpaper = url;
 
     if (url === currentWallpaper) {
@@ -2821,10 +3001,11 @@ document.getElementById("wallpaper-apply-btn")?.addEventListener("click", () => 
 
   if (!pendingWallpaper || pendingWallpaper === currentWallpaper) return;
 
-  setDesktopWallpaper(pendingWallpaper);
+  setDesktopWallpaper(pendingWallpaper, true);
   pendingWallpaper = null;
 
   showToast("Wallpaper applied successfully");
+  document.dispatchEvent(new CustomEvent("afos:user-personalization-action", { detail: { setting: "wallpaper", value: currentWallpaper } }));
 
   document.getElementById("wallpaper-apply-btn").disabled = true;
 
@@ -2846,7 +3027,7 @@ function hideDesktopContextMenu() {
 if (desktop && menu) {
 
   desktop.addEventListener("contextmenu", (e) => {
-    if (isShellBlocked() || e.target.closest(".window, #start-menu, #afos-system-bar, #afos-app-dock, #afos-snow-sweeper")) {
+    if (isShellBlocked() || e.target.closest(".window, .monterey-widget-card, #monterey-beacon, #monterey-snap-popover, #start-menu, #afos-system-bar, #afos-app-dock, #afos-broom, #afos-dustbin")) {
       return;
     }
 
@@ -2861,11 +3042,12 @@ if (desktop && menu) {
 
     const usable = getUsableDesktopRect();
     const menuW = menu.offsetWidth || 200;
-    const menuH = menu.offsetHeight || 220;
+    const menuH = menu.offsetHeight || 260;
     const left = clamp(e.clientX, 8, Math.max(8, usable.width - menuW - 8));
     const top = clamp(e.clientY, usable.top + 6, Math.max(usable.top + 6, usable.top + usable.height - menuH - 8));
     menu.style.left = Math.round(left) + "px";
     menu.style.top = Math.round(top) + "px";
+    document.dispatchEvent(new CustomEvent("afos:desktop-contextmenu", { detail: { x: e.clientX, y: e.clientY } }));
   });
 
   menu.addEventListener("click", (e) => {
@@ -2884,9 +3066,30 @@ if (desktop && menu) {
     hideDesktopContextMenu();
     arrangeDesktopIcons();
   });
+  document.getElementById("ctx-toggle-icons-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    applyDesktopIconsVisibility(!desktopIconsVisible, true);
+    showToast(desktopIconsVisible ? "Desktop icons shown" : "Desktop icons hidden");
+  });
   document.getElementById("ctx-select-icons")?.addEventListener("click", () => {
     hideDesktopContextMenu();
     selectAllDesktopIcons();
+  });
+  document.getElementById("ctx-widgets-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    launchApp("widgets");
+  });
+  document.getElementById("ctx-quick-settings-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    if (window.afosSystemBar && typeof window.afosSystemBar.openQuickSettings === "function") {
+      window.afosSystemBar.openQuickSettings();
+    }
+  });
+  document.getElementById("ctx-snap-layouts-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    if (window.afosSnapLayouts && typeof window.afosSnapLayouts.openForFocusedWindow === "function") {
+      window.afosSnapLayouts.openForFocusedWindow();
+    }
   });
   document.getElementById("ctx-terminal-btn")?.addEventListener("click", () => {
     hideDesktopContextMenu();
@@ -2957,6 +3160,9 @@ if (flowerBtn) {
 
     if (flowerCount) {
       flowerCount.textContent = `Clicks: ${flowerClicks}`;
+    }
+    if (flowerClicks >= 4) {
+      document.dispatchEvent(new CustomEvent("afos:easter-egg-found", { detail: { source: "click-to-grow", clicks: flowerClicks } }));
     }
   });
 }
@@ -3059,14 +3265,7 @@ if (aboutWindow) {
   if (maxBtn) maxBtn.style.display = "none";
 }
 
-// =============================
-// GAMES
-// =============================
-
-// gameIcons now lives in js/config.js
-function openGameWindow(windowId) {
-  launchApp(windowId);
-}
+// Games application hub, library, and adapters live in js/monterey-games.js
 
 // =============================
 // CENTRALIZED AF-OS SHORTCUT MANAGER & QUICK SWITCHER
@@ -3093,10 +3292,6 @@ function getWindowIconSrc(win) {
 
   const iconBtn = document.querySelector(`[data-window="${win.id}"] img`);
   if (iconBtn && iconBtn.src) return iconBtn.src;
-
-  if (typeof gameIcons !== "undefined" && gameIcons[win.id]) {
-    return gameIcons[win.id];
-  }
 
   return "assets/images/logo.png";
 }
@@ -3603,6 +3798,85 @@ const AFOS_SHORTCUT_DEFINITIONS = Object.freeze([
     }
   }),
   Object.freeze({
+    id: "snap-layouts",
+    combo: "Ctrl+Alt+Z",
+    displayCombo: "Ctrl+Alt+Z",
+    action: "Open Snap Layouts for active window",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => window.afosSnapLayouts ? window.afosSnapLayouts.openForFocusedWindow() : false
+  }),
+  Object.freeze({
+    id: "snap-left",
+    combo: "Ctrl+Alt+ArrowLeft",
+    displayCombo: "Ctrl+Alt+Left",
+    action: "Snap active window Left",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => {
+      const w = getFocusedWindow();
+      if (!w || !canMaximizeWindow(w)) return false;
+      applyWindowSnap(w, "left");
+      return true;
+    }
+  }),
+  Object.freeze({
+    id: "snap-right",
+    combo: "Ctrl+Alt+ArrowRight",
+    displayCombo: "Ctrl+Alt+Right",
+    action: "Snap active window Right",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => {
+      const w = getFocusedWindow();
+      if (!w || !canMaximizeWindow(w)) return false;
+      applyWindowSnap(w, "right");
+      return true;
+    }
+  }),
+  Object.freeze({
+    id: "snap-maximize",
+    combo: "Ctrl+Alt+ArrowUp",
+    displayCombo: "Ctrl+Alt+Up",
+    action: "Maximize active window",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => {
+      const w = getFocusedWindow();
+      if (!w || !canMaximizeWindow(w)) return false;
+      maximizeWindow(w, true);
+      return true;
+    }
+  }),
+  Object.freeze({
+    id: "snap-restore",
+    combo: "Ctrl+Alt+ArrowDown",
+    displayCombo: "Ctrl+Alt+Down",
+    action: "Restore active window",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => {
+      const w = getFocusedWindow();
+      if (!w) return false;
+      if (w.classList.contains("maximized") || windowSnap[w.id]) {
+        restoreWindow(w, true);
+      } else {
+        minimizeWindow(w);
+      }
+      return true;
+    }
+  }),
+  Object.freeze({
     id: "dismiss",
     combo: "Escape",
     displayCombo: "Esc",
@@ -3736,11 +4010,6 @@ window.afosShortcutManager = Object.freeze({
   closeActiveWindow
 });
 
-document.getElementById("launch-tetris")?.addEventListener("click", () => openGameWindow("tetris"));
-document.getElementById("launch-snake")?.addEventListener("click", () => openGameWindow("snake"));
-document.getElementById("launch-connect4")?.addEventListener("click", () => openGameWindow("connect4"));
-document.getElementById("launch-wordattack")?.addEventListener("click", () => openGameWindow("wordattack"));
-
 // =============================
 // SETTINGS WINDOW
 // =============================
@@ -3754,16 +4023,14 @@ document.getElementById("desktop-settings-btn")?.addEventListener("click", openS
 
 // Settings pane switching & search handled cleanly by js/portfolio-apps.js
 
-// Appearance (Auto / Light / Dark / Windows XP) selection — propagates to global AF-OS chrome
+// Appearance (Auto / Light / Dark) selection — Monterey-exclusive presentation
 const APPEARANCE_STORAGE_KEY = "mrFernandoOS.appearance";
-const XP_THEME_WALLPAPER = "../winxp/assets/wallpapers/Home_screen.png";
 const appearanceMediaQuery = typeof window.matchMedia === "function"
   ? window.matchMedia("(prefers-color-scheme: dark)")
   : null;
 let currentAppearanceMode = "dark";
 
 function resolveAppearanceTheme(mode) {
-  if (mode === "winxp") return "winxp";
   if (mode === "auto") {
     return appearanceMediaQuery && !appearanceMediaQuery.matches ? "light" : "dark";
   }
@@ -3771,7 +4038,7 @@ function resolveAppearanceTheme(mode) {
 }
 
 function applyAppearanceMode(mode, persist = true) {
-  const validMode = (mode === "light" || mode === "dark" || mode === "auto" || mode === "winxp") ? mode : "dark";
+  const validMode = (mode === "light" || mode === "dark" || mode === "auto") ? mode : "dark";
   currentAppearanceMode = validMode;
 
   const resolvedTheme = resolveAppearanceTheme(validMode);
@@ -3780,9 +4047,13 @@ function applyAppearanceMode(mode, persist = true) {
 
   const desktopEl = document.querySelector(".desktop");
   if (desktopEl && typeof currentWallpaper === "string" && currentWallpaper) {
-    desktopEl.style.backgroundImage = resolvedTheme === "winxp"
-      ? `url('${XP_THEME_WALLPAPER}')`
-      : `url('${currentWallpaper}')`;
+    if (currentWallpaper === MONTEREY_REWARD_WALLPAPER) {
+      desktopEl.dataset.customWallpaper = MONTEREY_REWARD_WALLPAPER;
+      desktopEl.style.backgroundImage = "";
+    } else {
+      delete desktopEl.dataset.customWallpaper;
+      desktopEl.style.backgroundImage = `url('${currentWallpaper}')`;
+    }
   }
 
   document.querySelectorAll(".appearance-option").forEach(option => {
@@ -3794,6 +4065,10 @@ function applyAppearanceMode(mode, persist = true) {
       localStorage.setItem(APPEARANCE_STORAGE_KEY, validMode);
     } catch (_) { }
   }
+
+  document.dispatchEvent(new CustomEvent("afos:appearance-change", {
+    detail: { mode: validMode, theme: resolvedTheme }
+  }));
 }
 
 document.querySelectorAll(".appearance-option").forEach(option => {
@@ -3801,9 +4076,10 @@ document.querySelectorAll(".appearance-option").forEach(option => {
   option.addEventListener("click", () => {
 
     const theme = option.dataset.theme;
-    const labels = { auto: "Auto", light: "Light", dark: "Dark", winxp: "Windows XP" };
+    const labels = { auto: "Auto", light: "Light", dark: "Dark" };
     applyAppearanceMode(theme, true);
     showToast(`Appearance set to ${labels[theme] || theme}`);
+    document.dispatchEvent(new CustomEvent("afos:user-personalization-action", { detail: { setting: "appearance", value: theme } }));
 
   });
 
@@ -3827,8 +4103,10 @@ if (appearanceMediaQuery) {
   try {
     saved = localStorage.getItem(APPEARANCE_STORAGE_KEY);
   } catch (_) { }
-  const initialMode = (saved === "light" || saved === "dark" || saved === "auto" || saved === "winxp") ? saved : "dark";
-  applyAppearanceMode(initialMode, false);
+  const isValid = saved === "light" || saved === "dark" || saved === "auto";
+  const initialMode = isValid ? saved : "dark";
+  // Normalize legacy XP or invalid appearance values stored from prior sessions
+  applyAppearanceMode(initialMode, Boolean(saved && !isValid));
 })();
 
 // Accent color swatches — updates the OS accent color live via CSS variables
@@ -3879,7 +4157,10 @@ document.querySelectorAll(".accent-swatch").forEach(swatch => {
   swatch.addEventListener("click", () => {
 
     const color = swatch.dataset.color;
-    if (color) applyAccentColor(color, true);
+    if (color) {
+      applyAccentColor(color, true);
+      document.dispatchEvent(new CustomEvent("afos:user-personalization-action", { detail: { setting: "accent", value: color } }));
+    }
 
   });
 
@@ -3893,6 +4174,9 @@ function applyReducedMotionPref(enabled, persist = true) {
       localStorage.setItem(REDUCED_MOTION_STORAGE_KEY, isEnabled ? "1" : "0");
     } catch (_) { }
   }
+  document.dispatchEvent(new CustomEvent("afos:sound-motion-change", {
+    detail: window.afosSoundAndMotion ? window.afosSoundAndMotion.getState() : { reducedMotion: isEnabled }
+  }));
 }
 
 (function initReducedMotionPref() {
@@ -3903,13 +4187,111 @@ function applyReducedMotionPref(enabled, persist = true) {
   if (saved === "1") applyReducedMotionPref(true, false);
 })();
 
-// Toggle switches just give feedback in this demo
-document.querySelectorAll(".settings-toggle-row .switch input").forEach(toggle => {
+// Personalization Studio preferences (Window Tint, Auto Scrollbars, Dock Size, Desktop Icons)
+const WINDOW_TINT_STORAGE_KEY = "monterey.prefs.windowTint";
+const AUTO_SCROLLBARS_STORAGE_KEY = "monterey.prefs.autoScrollbars";
+const DOCK_SIZE_STORAGE_KEY = "monterey.prefs.dockSize";
+const SHOW_DESKTOP_ICONS_STORAGE_KEY = "monterey.prefs.showDesktopIcons";
 
-  toggle.addEventListener("change", () => {
-    showToast(toggle.checked ? "Enabled" : "Disabled");
-  });
+const windowTintToggle = document.getElementById("pref-window-tint-toggle");
+const autoScrollbarsToggle = document.getElementById("pref-auto-scrollbars-toggle");
+let currentDockSize = "standard";
+let desktopIconsVisible = true;
 
+function applyWindowTintPref(enabled, persist = true) {
+  const on = Boolean(enabled);
+  document.body.classList.toggle("monterey-window-tint", on);
+  if (windowTintToggle) windowTintToggle.checked = on;
+  if (persist) {
+    try { localStorage.setItem(WINDOW_TINT_STORAGE_KEY, on ? "1" : "0"); } catch (_) {}
+  }
+}
+
+function applyAutoScrollbarsPref(enabled, persist = true) {
+  const on = Boolean(enabled);
+  document.body.classList.toggle("monterey-auto-scrollbars", on);
+  if (autoScrollbarsToggle) autoScrollbarsToggle.checked = on;
+  if (persist) {
+    try { localStorage.setItem(AUTO_SCROLLBARS_STORAGE_KEY, on ? "1" : "0"); } catch (_) {}
+  }
+}
+
+function applyDockSizePref(size, persist = true) {
+  const valid = (size === "compact" || size === "standard" || size === "large") ? size : "standard";
+  currentDockSize = valid;
+  if (appDockEl) appDockEl.dataset.dockSize = valid;
+  if (persist) {
+    try { localStorage.setItem(DOCK_SIZE_STORAGE_KEY, valid); } catch (_) {}
+    document.dispatchEvent(new CustomEvent("afos:user-personalization-action", { detail: { setting: "dockSize", value: valid } }));
+  }
+  document.dispatchEvent(new CustomEvent("afos:personalization-change", { detail: { dockSize: valid } }));
+}
+
+function applyDesktopIconsVisibility(visible, persist = true) {
+  desktopIconsVisible = Boolean(visible);
+  document.body.classList.toggle("monterey-hide-desktop-icons", !desktopIconsVisible);
+  const toggleBtn = document.getElementById("ctx-toggle-icons-btn");
+  if (toggleBtn) {
+    toggleBtn.textContent = desktopIconsVisible ? "Hide Desktop Icons" : "Show Desktop Icons";
+  }
+  if (persist) {
+    try { localStorage.setItem(SHOW_DESKTOP_ICONS_STORAGE_KEY, desktopIconsVisible ? "1" : "0"); } catch (_) {}
+  }
+  document.dispatchEvent(new CustomEvent("afos:personalization-change", { detail: { desktopIconsVisible } }));
+}
+
+(function initPersonalizationStudioPrefs() {
+  try {
+    applyWindowTintPref(localStorage.getItem(WINDOW_TINT_STORAGE_KEY) === "1", false);
+    const scrollSaved = localStorage.getItem(AUTO_SCROLLBARS_STORAGE_KEY);
+    applyAutoScrollbarsPref(scrollSaved === null ? true : scrollSaved === "1", false);
+    applyDockSizePref(localStorage.getItem(DOCK_SIZE_STORAGE_KEY) || "standard", false);
+    const iconsSaved = localStorage.getItem(SHOW_DESKTOP_ICONS_STORAGE_KEY);
+    applyDesktopIconsVisibility(iconsSaved === null ? true : iconsSaved === "1", false);
+  } catch (_) {}
+})();
+
+windowTintToggle?.addEventListener("change", () => {
+  applyWindowTintPref(windowTintToggle.checked, true);
+  window.afosSoundAndMotion?.play("toggle");
+  showToast(windowTintToggle.checked ? "Window background tint enabled" : "Window background tint disabled");
+  document.dispatchEvent(new CustomEvent("afos:user-personalization-action", { detail: { setting: "windowTint", value: windowTintToggle.checked } }));
+});
+
+autoScrollbarsToggle?.addEventListener("change", () => {
+  applyAutoScrollbarsPref(autoScrollbarsToggle.checked, true);
+  window.afosSoundAndMotion?.play("toggle");
+  showToast(autoScrollbarsToggle.checked ? "Automatic scroll bars enabled" : "Always-visible scroll bars enabled");
+  document.dispatchEvent(new CustomEvent("afos:user-personalization-action", { detail: { setting: "autoScrollbars", value: autoScrollbarsToggle.checked } }));
+});
+
+window.afosPersonalization = Object.freeze({
+  getAppearanceMode: () => currentAppearanceMode,
+  getResolvedTheme: () => document.body.dataset.theme || "dark",
+  setAppearanceMode: (mode, persist = true) => applyAppearanceMode(mode, persist),
+  getDockSize: () => currentDockSize,
+  setDockSize: (size, persist = true) => applyDockSizePref(size, persist),
+  isDesktopIconsVisible: () => desktopIconsVisible,
+  setDesktopIconsVisible: (v, persist = true) => applyDesktopIconsVisibility(v, persist),
+  isWindowTintEnabled: () => document.body.classList.contains("monterey-window-tint"),
+  setWindowTintEnabled: (v, persist = true) => applyWindowTintPref(v, persist),
+  isAutoScrollbarsEnabled: () => document.body.classList.contains("monterey-auto-scrollbars"),
+  setAutoScrollbarsEnabled: (v, persist = true) => applyAutoScrollbarsPref(v, persist),
+  applyRewardWallpaper: (wpKey = MONTEREY_REWARD_WALLPAPER) => {
+    setDesktopWallpaper(wpKey || MONTEREY_REWARD_WALLPAPER, true);
+    buildWallpaperPicker();
+  },
+  refreshWallpaperPicker: () => buildWallpaperPicker(),
+  resetDefaults: () => {
+    applyAppearanceMode("dark", true);
+    applyAccentColor("#0a84ff", true);
+    applyReducedMotionPref(false, true);
+    applyWindowTintPref(false, true);
+    applyAutoScrollbarsPref(true, true);
+    applyDockSizePref("standard", true);
+    applyDesktopIconsVisibility(true, true);
+    arrangeDesktopIcons();
+  }
 });
 
 // =============================
@@ -4199,7 +4581,7 @@ if (window.afosSeasonalSnow) {
     zIndex: 2
   });
 
-  if (broomEl && dustbinEl && window.afosSeasonalSnow.isWinterDate()) {
+  if (broomEl && dustbinEl) {
     let sweeping = false;
     let lastClientX = 0;
     let lastClientY = 0;
@@ -4226,7 +4608,7 @@ if (window.afosSeasonalSnow) {
     const handleSweepMove = (clientX, clientY) => {
       if (!sweeping) return;
       const st = window.afosSeasonalSnow.getSeasonState();
-      if (!st.cleanEnabled) {
+      if (!window.afosSeasonalSnow.isWinterDate() || !st.cleanEnabled) {
         sweeping = false;
         resetBroomPosition();
         return;

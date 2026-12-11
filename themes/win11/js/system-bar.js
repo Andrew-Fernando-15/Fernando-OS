@@ -38,6 +38,8 @@
   const seasonSnowfallToggle = document.getElementById("afos-season-snowfall-toggle");
   const seasonGroundToggle = document.getElementById("afos-season-ground-toggle");
   const seasonCleanToggle = document.getElementById("afos-season-clean-toggle");
+  const seasonCoverEl = document.getElementById("afos-season-cover");
+  const seasonClearBtn = document.getElementById("afos-season-clear-btn");
   const afosSystemBarBattery = document.getElementById("afos-battery-btn");
   const batteryPopup = document.getElementById("afos-battery-popup");
   const afosSystemBarWifi = document.getElementById("afos-wifi-btn");
@@ -64,14 +66,42 @@
   const notifList = document.getElementById("afos-notif-list");
   const notifEmpty = document.getElementById("afos-notif-empty");
   const notifClearBtn = document.getElementById("afos-notif-clear-btn");
+  const notifQsBtn = document.getElementById("afos-notif-qs-btn");
+  const notifTabsEl = document.getElementById("afos-notif-tabs");
+  const reminderForm = document.getElementById("afos-reminder-form");
+  const reminderInput = document.getElementById("afos-reminder-input");
+
+  // Quick Settings
+  const quickSettingsBtn = document.getElementById("afos-quick-settings-btn");
+  const quickSettingsPopup = document.getElementById("afos-quick-settings-popup");
+  const qsWifiBtn = document.getElementById("qs-wifi-btn");
+  const qsWifiSub = document.getElementById("qs-wifi-sub");
+  const qsBtBtn = document.getElementById("qs-bt-btn");
+  const qsBtSub = document.getElementById("qs-bt-sub");
+  const qsDarkBtn = document.getElementById("qs-dark-btn");
+  const qsDarkSub = document.getElementById("qs-dark-sub");
+  const qsSoundBtn = document.getElementById("qs-sound-btn");
+  const qsSoundSub = document.getElementById("qs-sound-sub");
+  const qsAnimBtn = document.getElementById("qs-anim-btn");
+  const qsAnimSub = document.getElementById("qs-anim-sub");
+  const qsWidgetsBtn = document.getElementById("qs-widgets-btn");
+  const qsStudioBtn = document.getElementById("qs-studio-btn");
+  const qsBrightnessSlider = document.getElementById("qs-brightness-slider");
+  const qsBrightnessVal = document.getElementById("qs-brightness-val");
+  const qsVolumeSlider = document.getElementById("qs-volume-slider");
+  const qsVolumeVal = document.getElementById("qs-volume-val");
+  const brightnessOverlayEl = document.getElementById("monterey-brightness-overlay");
 
   const VOLUME_SESSION_KEY = "afos.volumeLevel";
   const WIFI_SESSION_KEY = "afos.wifiEnabled";
   const BT_SESSION_KEY = "afos.bluetoothEnabled";
+  const BRIGHTNESS_SESSION_KEY = "afos.monterey.brightness";
   let afosVolumeLevel = 65;
   let afosLastNonZeroVolume = 65;
   let afosWifiEnabled = true;
   let afosBluetoothEnabled = true;
+  let montereyBrightness = 100;
+  let activeNotifCategory = "all";
 
   try {
     const savedVol = sessionStorage.getItem(VOLUME_SESSION_KEY);
@@ -86,6 +116,13 @@
     if (savedWifi === "0") afosWifiEnabled = false;
     const savedBt = sessionStorage.getItem(BT_SESSION_KEY);
     if (savedBt === "0") afosBluetoothEnabled = false;
+    const savedBright = sessionStorage.getItem(BRIGHTNESS_SESSION_KEY);
+    if (savedBright !== null) {
+      const bParsed = parseInt(savedBright, 10);
+      if (!Number.isNaN(bParsed) && bParsed >= 35 && bParsed <= 100) {
+        montereyBrightness = bParsed;
+      }
+    }
   } catch (_) {}
 
   const afosCalendarState = {
@@ -105,6 +142,7 @@
     { btn: afosSystemBarWifi, popup: wifiPopup },
     { btn: afosSystemBarBluetooth, popup: bluetoothPopup },
     { btn: afosSystemBarVolume, popup: volumePopup },
+    { btn: quickSettingsBtn, popup: quickSettingsPopup },
     { btn: notifBtn, popup: notifPopup }
   ];
 
@@ -236,9 +274,33 @@
     const actions = [
       {
         kind: "action",
+        id: "action-quick-settings",
+        title: "Open Quick Settings",
+        subtitle: "Action",
+        keywords: ["quick settings", "brightness", "wifi", "bluetooth", "volume", "dark mode"],
+        run: () => openQuickSettings()
+      },
+      {
+        kind: "action",
+        id: "action-notifications",
+        title: "Open Notification Center",
+        subtitle: "Action",
+        keywords: ["notifications", "alerts", "reminders", "quest"],
+        run: () => notifBtn && notifPopup && toggleStatusPopup(notifBtn, notifPopup)
+      },
+      {
+        kind: "action",
+        id: "action-discovery-beacon",
+        title: "Open Discovery Beacon",
+        subtitle: "Action",
+        keywords: ["discovery beacon", "beacon", "discovery quest", "quest", "tour", "guide"],
+        run: () => window.afosBeacon?.open?.()
+      },
+      {
+        kind: "action",
         id: "action-quick-switch",
         title: "Quick Switch (Ctrl + Alt + Q)",
-        subtitle: "System Action",
+        subtitle: "Action",
         keywords: ["switch", "ctrl+alt+q", "quick switch", "windows"],
         run: () => typeof triggerApplicationSwitcher === "function" && triggerApplicationSwitcher(1)
       },
@@ -246,7 +308,7 @@
         kind: "action",
         id: "action-lock",
         title: "Lock AF-OS (Ctrl + Alt + L)",
-        subtitle: "Power Action",
+        subtitle: "Action",
         keywords: ["lock", "security", "lockscreen"],
         run: () => typeof triggerPowerAction === "function" && triggerPowerAction("lock")
       },
@@ -254,7 +316,7 @@
         kind: "action",
         id: "action-sleep",
         title: "Sleep AF-OS",
-        subtitle: "Power Action",
+        subtitle: "Action",
         keywords: ["sleep", "suspend", "standby"],
         run: () => typeof triggerPowerAction === "function" && triggerPowerAction("sleep")
       },
@@ -262,7 +324,7 @@
         kind: "action",
         id: "action-signout",
         title: "Sign Out AF-OS",
-        subtitle: "Power Action",
+        subtitle: "Action",
         keywords: ["sign out", "logout", "lockscreen"],
         run: () => typeof triggerPowerAction === "function" && triggerPowerAction("signout")
       },
@@ -270,7 +332,7 @@
         kind: "action",
         id: "action-shutdown",
         title: "Shut Down AF-OS",
-        subtitle: "Power Action",
+        subtitle: "Action",
         keywords: ["shutdown", "shut down", "power off", "boot menu"],
         run: () => typeof triggerPowerAction === "function" && triggerPowerAction("shutdown")
       },
@@ -278,13 +340,158 @@
         kind: "action",
         id: "action-restart",
         title: "Restart AF-OS",
-        subtitle: "Power Action",
+        subtitle: "Action",
         keywords: ["restart", "reboot", "boot"],
         run: () => typeof triggerPowerAction === "function" && triggerPowerAction("restart")
       }
     ];
 
     return actions.filter(a => [a.title, a.subtitle, ...a.keywords].join(" ").toLowerCase().includes(q));
+  }
+
+  function getUniversalSearchMatches(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+
+    const appMatches = typeof getFilteredRegistryApps === "function"
+      ? getFilteredRegistryApps(q, "all").map(app => {
+          const state = window.afosAppManager ? window.afosAppManager.getAppState(app.id) : null;
+          return {
+            kind: "app",
+            id: `app-${app.id}`,
+            appId: app.id,
+            title: app.name || app.title,
+            subtitle: "App",
+            icon: app.icon,
+            state,
+            run: () => typeof launchApp === "function" && launchApp(app.id)
+          };
+        })
+      : [];
+
+    const settingsMatches = (typeof afosSettingsIndex !== "undefined" ? afosSettingsIndex : [])
+      .filter(s => `${s.title} ${(s.keywords || []).join(" ")}`.toLowerCase().includes(q))
+      .map(s => ({
+        kind: "setting",
+        id: `setting-${s.pane}`,
+        title: s.title,
+        subtitle: "Setting",
+        icon: "assets/images/Settings.png",
+        run: () => window.afosPortfolioApps && typeof window.afosPortfolioApps.openSettingsPane === "function"
+          ? window.afosPortfolioApps.openSettingsPane(s.pane)
+          : (typeof launchApp === "function" && launchApp("settings"))
+      }));
+
+    const gamesList = window.afosGamesLauncher && typeof window.afosGamesLauncher.getCatalog === "function"
+      ? window.afosGamesLauncher.getCatalog()
+      : (typeof afosGamesCatalog !== "undefined" ? afosGamesCatalog : []);
+    const gamesMatches = gamesList
+      .filter(g => `${g.title} ${g.category} ${g.description} ${(g.tags || []).join(" ")}`.toLowerCase().includes(q))
+      .map(g => ({
+        kind: "game",
+        id: `game-${g.id}`,
+        title: g.title,
+        subtitle: `Game · ${g.category}`,
+        icon: g.icon || "assets/icons/games.jfif",
+        run: () => window.afosGamesLauncher && window.afosGamesLauncher.openGame(g.id)
+      }));
+
+    const widgetMatches = (window.afosWidgets && typeof window.afosWidgets.getLibrary === "function"
+      ? window.afosWidgets.getLibrary()
+      : [])
+      .filter(w => `${w.name} ${w.category} ${w.description}`.toLowerCase().includes(q))
+      .map(w => ({
+        kind: "widget",
+        id: `widget-${w.id}`,
+        title: `${w.name} Widget`,
+        subtitle: "Widget",
+        icon: "assets/images/logo.png",
+        run: () => window.afosWidgets.openManager()
+      }));
+
+    const fsMatches = [];
+    if ("local disk (a:)".includes(q) || "a:".includes(q) || "github repositories".includes(q)) {
+      fsMatches.push({
+        kind: "location",
+        id: "loc-disk-a",
+        title: "Local Disk (A:)",
+        subtitle: "Location",
+        icon: "assets/icons/File.png",
+        run: () => {
+          if (typeof launchApp === "function") launchApp("files");
+          window.afosFilesExplorer?.navigate(null, "");
+        }
+      });
+    }
+    if (window.afosGithubFS) {
+      const repos = typeof window.afosGithubFS.getCachedRepos === "function"
+        ? (window.afosGithubFS.getCachedRepos({ allowStale: true }) || [])
+        : [];
+      repos.forEach(r => {
+        if (`${r.name} ${r.description || ""} ${r.language || ""}`.toLowerCase().includes(q)) {
+          fsMatches.push({
+            kind: "repo",
+            id: `repo-${r.name}`,
+            title: r.name,
+            subtitle: "Repo (A:)",
+            icon: "assets/icons/File.png",
+            run: () => {
+              if (typeof launchApp === "function") launchApp("files");
+              window.afosFilesExplorer?.openRepo(r.name);
+            }
+          });
+        }
+      });
+      const cachedEntries = typeof window.afosGithubFS.listCachedEntries === "function"
+        ? window.afosGithubFS.listCachedEntries()
+        : [];
+      cachedEntries.forEach(item => {
+        if (fsMatches.length >= 6) return;
+        if (`${item.name} ${item.path} ${item.repo}`.toLowerCase().includes(q)) {
+          fsMatches.push({
+            kind: "file",
+            id: `file-${item.repo}-${item.path}`,
+            title: item.name,
+            subtitle: item.kind === "folder" ? `Folder · ${item.repo}` : `File · ${item.repo}`,
+            icon: "assets/icons/File.png",
+            run: () => {
+              if (item.kind === "folder") {
+                if (typeof launchApp === "function") launchApp("files");
+                window.afosFilesExplorer?.navigate(item.repo, item.path);
+              } else if (item.isReadme && window.afosReadmeViewer) {
+                window.afosReadmeViewer.openReadme({ repo: item.repo, branch: item.branch, path: item.path });
+              } else if (item.isImage && window.afosImageViewer) {
+                window.afosImageViewer.openImage(item);
+              } else {
+                if (typeof launchApp === "function") launchApp("files");
+                const parentPath = item.path.includes("/") ? item.path.split("/").slice(0, -1).join("/") : "";
+                window.afosFilesExplorer?.navigate(item.repo, parentPath);
+              }
+            }
+          });
+        }
+      });
+    }
+
+    const actionMatches = getSearchActionMatches(q);
+    const combined = [
+      ...appMatches,
+      ...gamesMatches,
+      ...settingsMatches,
+      ...widgetMatches,
+      ...fsMatches,
+      ...actionMatches
+    ];
+
+    const seen = new Set();
+    const deduped = [];
+    for (const item of combined) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      deduped.push(item);
+      if (deduped.length >= 10) break;
+    }
+    return deduped;
   }
 
   function renderSearchDropdown(query) {
@@ -296,23 +503,7 @@
       return;
     }
 
-    const appMatches = typeof getFilteredRegistryApps === "function"
-      ? getFilteredRegistryApps(q, "all").map(app => {
-          const state = window.afosAppManager ? window.afosAppManager.getAppState(app.id) : null;
-          return {
-            kind: "app",
-            id: app.id,
-            title: app.name || app.title,
-            subtitle: app.category,
-            icon: app.icon,
-            state,
-            run: () => typeof launchApp === "function" && launchApp(app.id)
-          };
-        })
-      : [];
-
-    const actionMatches = getSearchActionMatches(q);
-    currentBarSearchItems = [...appMatches, ...actionMatches].slice(0, 8);
+    currentBarSearchItems = getUniversalSearchMatches(q);
     activeSearchIndex = currentBarSearchItems.length > 0 ? 0 : -1;
 
     searchResultsEl.innerHTML = "";
@@ -320,7 +511,7 @@
     if (currentBarSearchItems.length === 0) {
       const empty = document.createElement("div");
       empty.className = "afos-search-empty";
-      empty.textContent = "No matching apps or actions";
+      empty.textContent = "No matching apps, settings, games, or files";
       searchResultsEl.appendChild(empty);
       searchResultsEl.classList.remove("hidden");
       return;
@@ -333,7 +524,7 @@
       btn.setAttribute("role", "option");
       btn.setAttribute("aria-selected", idx === activeSearchIndex ? "true" : "false");
       if (item.kind === "app") {
-        btn.dataset.appId = item.id;
+        btn.dataset.appId = item.appId || item.id;
         if (item.state) {
           btn.dataset.appState = item.state.lifecycle;
           btn.dataset.running = item.state.running ? "true" : "false";
@@ -366,6 +557,7 @@
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         item.run();
+        document.dispatchEvent(new CustomEvent("afos:universal-search-run", { detail: { kind: item.kind, id: item.id, title: item.title } }));
         closeSearchResults(true);
       });
 
@@ -427,7 +619,9 @@
       } else if (e.key === "Enter") {
         e.preventDefault();
         if (activeSearchIndex >= 0 && currentBarSearchItems[activeSearchIndex]) {
-          currentBarSearchItems[activeSearchIndex].run();
+          const sel = currentBarSearchItems[activeSearchIndex];
+          sel.run();
+          document.dispatchEvent(new CustomEvent("afos:universal-search-run", { detail: { kind: sel.kind, id: sel.id, title: sel.title } }));
           closeSearchResults(true);
           searchInput.blur();
         }
@@ -627,13 +821,71 @@
     });
   });
 
+  function applyBrightnessUI(level) {
+    const clamped = Math.max(35, Math.min(100, Math.round(level)));
+    montereyBrightness = clamped;
+    if (qsBrightnessSlider) qsBrightnessSlider.value = String(clamped);
+    if (qsBrightnessVal) qsBrightnessVal.textContent = `${clamped}%`;
+    if (brightnessOverlayEl) {
+      const dimAlpha = ((100 - clamped) / 100) * 0.72;
+      brightnessOverlayEl.style.opacity = String(Number(dimAlpha.toFixed(3)));
+    }
+    try {
+      sessionStorage.setItem(BRIGHTNESS_SESSION_KEY, String(clamped));
+    } catch (_) {}
+  }
+
+  function syncQuickSettingsUI() {
+    if (qsWifiBtn) {
+      qsWifiBtn.classList.toggle("is-on", afosWifiEnabled);
+      qsWifiBtn.setAttribute("aria-pressed", afosWifiEnabled ? "true" : "false");
+    }
+    if (qsWifiSub) qsWifiSub.textContent = afosWifiEnabled ? "Connected" : "Off";
+
+    if (qsBtBtn) {
+      qsBtBtn.classList.toggle("is-on", afosBluetoothEnabled);
+      qsBtBtn.setAttribute("aria-pressed", afosBluetoothEnabled ? "true" : "false");
+    }
+    if (qsBtSub) qsBtSub.textContent = afosBluetoothEnabled ? "On" : "Off";
+
+    const isDark = (document.body?.dataset.theme || "dark") === "dark";
+    if (qsDarkBtn) {
+      qsDarkBtn.classList.toggle("is-on", isDark);
+      qsDarkBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    }
+    if (qsDarkSub) qsDarkSub.textContent = isDark ? "Dark" : "Light";
+
+    const sm = window.afosSoundAndMotion ? window.afosSoundAndMotion.getState() : { soundsEnabled: true, animationsEnabled: true };
+    if (qsSoundBtn) {
+      qsSoundBtn.classList.toggle("is-on", sm.soundsEnabled);
+      qsSoundBtn.setAttribute("aria-pressed", sm.soundsEnabled ? "true" : "false");
+    }
+    if (qsSoundSub) qsSoundSub.textContent = sm.soundsEnabled ? "On" : "Muted";
+
+    if (qsAnimBtn) {
+      qsAnimBtn.classList.toggle("is-on", sm.animationsEnabled);
+      qsAnimBtn.setAttribute("aria-pressed", sm.animationsEnabled ? "true" : "false");
+    }
+    if (qsAnimSub) qsAnimSub.textContent = sm.animationsEnabled ? "On" : "Off";
+  }
+
+  function openQuickSettings() {
+    if (!quickSettingsBtn || !quickSettingsPopup) return;
+    syncQuickSettingsUI();
+    if (quickSettingsPopup.classList.contains("hidden")) {
+      toggleStatusPopup(quickSettingsBtn, quickSettingsPopup);
+    }
+  }
+
   function applyVolumeUI(level) {
     const clamped = Math.max(0, Math.min(100, Math.round(level)));
     afosVolumeLevel = clamped;
     if (clamped > 0) afosLastNonZeroVolume = clamped;
 
     if (volumeSlider) volumeSlider.value = String(clamped);
+    if (qsVolumeSlider) qsVolumeSlider.value = String(clamped);
     if (volumeValueLabel) volumeValueLabel.textContent = `${clamped}%`;
+    if (qsVolumeVal) qsVolumeVal.textContent = `${clamped}%`;
     if (volumeBarPct) volumeBarPct.textContent = `${clamped}%`;
     if (afosSystemBarVolume) {
       afosSystemBarVolume.setAttribute("aria-label", `Volume control: ${clamped}%`);
@@ -661,6 +913,20 @@
     });
   }
 
+  if (qsVolumeSlider) {
+    qsVolumeSlider.addEventListener("input", () => {
+      applyVolumeUI(parseInt(qsVolumeSlider.value, 10));
+      document.dispatchEvent(new CustomEvent("afos:quick-settings-action", { detail: { control: "volume" } }));
+    });
+  }
+
+  if (qsBrightnessSlider) {
+    qsBrightnessSlider.addEventListener("input", () => {
+      applyBrightnessUI(parseInt(qsBrightnessSlider.value, 10));
+      document.dispatchEvent(new CustomEvent("afos:quick-settings-action", { detail: { control: "brightness" } }));
+    });
+  }
+
   if (volumeMuteBtn) {
     volumeMuteBtn.addEventListener("click", () => {
       if (afosVolumeLevel === 0) {
@@ -682,6 +948,7 @@
     if (wifiStateLabel) wifiStateLabel.textContent = afosWifiEnabled ? "Connected" : "Disconnected";
     if (wifiSubLabel) wifiSubLabel.textContent = afosWifiEnabled ? "Signal: Excellent (Simulated)" : "Airplane / offline simulation";
     if (wifiToggleBtn) wifiToggleBtn.textContent = afosWifiEnabled ? "Disconnect" : "Connect";
+    syncQuickSettingsUI();
     try { sessionStorage.setItem(WIFI_SESSION_KEY, afosWifiEnabled ? "1" : "0"); } catch (_) {}
   }
 
@@ -696,13 +963,24 @@
     if (bluetoothBarState) bluetoothBarState.textContent = afosBluetoothEnabled ? "ON" : "OFF";
     if (bluetoothStateLabel) bluetoothStateLabel.textContent = afosBluetoothEnabled ? "Bluetooth: ON" : "Bluetooth: OFF";
     if (bluetoothToggleBtn) bluetoothToggleBtn.textContent = afosBluetoothEnabled ? "Turn Off" : "Turn On";
+    syncQuickSettingsUI();
     try { sessionStorage.setItem(BT_SESSION_KEY, afosBluetoothEnabled ? "1" : "0"); } catch (_) {}
   }
+
+  const NOTIF_CATEGORY_LABELS = {
+    system: "System",
+    application: "App",
+    reminder: "Reminder",
+    quest: "Discovery Quest"
+  };
 
   function renderNotificationsPopup() {
     if (!notifList || !notifEmpty || !notifBadge) return;
     const mgr = window.afosNotifications;
-    const items = mgr ? mgr.getAll() : [];
+    const allItems = mgr ? mgr.getAll() : [];
+    const items = mgr && typeof mgr.getByCategory === "function"
+      ? mgr.getByCategory(activeNotifCategory)
+      : allItems;
     const unread = mgr ? mgr.getUnreadCount() : 0;
 
     notifBadge.textContent = String(unread);
@@ -710,36 +988,170 @@
     if (notifBtn) notifBtn.setAttribute("aria-label", `Notifications (${unread})`);
     if (notifClearBtn) notifClearBtn.disabled = items.length === 0;
 
+    if (notifTabsEl) {
+      notifTabsEl.querySelectorAll(".afos-notif-tab").forEach(tab => {
+        const cat = tab.dataset.notifCat || "all";
+        const isActive = cat === activeNotifCategory;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+    }
+
+    if (reminderForm) {
+      reminderForm.classList.toggle("hidden", activeNotifCategory !== "reminder");
+    }
+
     notifList.innerHTML = "";
-    notifEmpty.classList.toggle("hidden", items.length > 0);
+    const showEmpty = items.length === 0;
+    notifEmpty.classList.toggle("hidden", !showEmpty);
+    if (showEmpty) {
+      notifEmpty.textContent = activeNotifCategory === "quest"
+        ? "Discovery Quest alerts & milestones will appear here."
+        : (activeNotifCategory === "reminder" ? "No reminders yet — add one above." : "No notifications in this category");
+    }
+
     items.forEach(item => {
       const card = document.createElement("div");
       card.className = "afos-notif-item" + (item.type === "error" ? " is-error" : "");
+      card.dataset.category = item.category || "application";
 
       const top = document.createElement("div");
       top.className = "afos-notif-item-top";
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "afos-notif-title-wrap";
+      const catPill = document.createElement("span");
+      catPill.className = `afos-notif-cat-pill is-${item.category || "application"}`;
+      catPill.textContent = NOTIF_CATEGORY_LABELS[item.category] || "App";
       const title = document.createElement("span");
       title.className = "afos-notif-item-title";
       title.textContent = item.title;
+      titleWrap.append(catPill, title);
       const time = document.createElement("span");
       time.className = "afos-notif-item-time";
       time.textContent = item.timestamp;
-      top.append(title, time);
+      top.append(titleWrap, time);
 
       const msg = document.createElement("div");
       msg.className = "afos-notif-item-msg";
       msg.textContent = item.message;
+
+      const footerActions = document.createElement("div");
+      footerActions.className = "afos-notif-item-actions";
+
+      if (item.actionLabel && item.actionType) {
+        const actBtn = document.createElement("button");
+        actBtn.type = "button";
+        actBtn.className = "afos-notif-item-action";
+        actBtn.textContent = item.actionLabel;
+        actBtn.addEventListener("click", () => {
+          document.dispatchEvent(new CustomEvent("afos:notification-action", {
+            detail: { actionType: item.actionType, payload: item.actionPayload, id: item.id }
+          }));
+        });
+        footerActions.appendChild(actBtn);
+      }
 
       const dismiss = document.createElement("button");
       dismiss.type = "button";
       dismiss.className = "afos-notif-item-dismiss";
       dismiss.textContent = "Dismiss";
       dismiss.addEventListener("click", () => mgr && mgr.dismiss(item.id));
+      footerActions.appendChild(dismiss);
 
-      card.append(top, msg, dismiss);
+      card.append(top, msg, footerActions);
       notifList.appendChild(card);
     });
   }
+
+  if (notifTabsEl) {
+    notifTabsEl.querySelectorAll(".afos-notif-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeNotifCategory = tab.dataset.notifCat || "all";
+        renderNotificationsPopup();
+        document.dispatchEvent(new CustomEvent("afos:notif-category-change", { detail: { category: activeNotifCategory } }));
+      });
+    });
+  }
+
+  if (reminderForm && reminderInput) {
+    reminderForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = (reminderInput.value || "").trim();
+      if (!text) return;
+      reminderInput.value = "";
+      if (window.afosNotifications && typeof window.afosNotifications.addReminder === "function") {
+        window.afosNotifications.addReminder(text);
+        document.dispatchEvent(new CustomEvent("afos:reminder-added", { detail: { text } }));
+      }
+    });
+  }
+
+  if (notifQsBtn) {
+    notifQsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openQuickSettings();
+    });
+  }
+
+  qsWifiBtn?.addEventListener("click", () => {
+    applyWifiUI(!afosWifiEnabled);
+    window.afosSoundAndMotion?.play("toggle");
+    document.dispatchEvent(new CustomEvent("afos:tray-change", { detail: { wifi: afosWifiEnabled, bluetooth: afosBluetoothEnabled } }));
+    document.dispatchEvent(new CustomEvent("afos:quick-settings-action", { detail: { control: "wifi" } }));
+  });
+
+  qsBtBtn?.addEventListener("click", () => {
+    applyBluetoothUI(!afosBluetoothEnabled);
+    window.afosSoundAndMotion?.play("toggle");
+    document.dispatchEvent(new CustomEvent("afos:tray-change", { detail: { wifi: afosWifiEnabled, bluetooth: afosBluetoothEnabled } }));
+    document.dispatchEvent(new CustomEvent("afos:quick-settings-action", { detail: { control: "bluetooth" } }));
+  });
+
+  qsDarkBtn?.addEventListener("click", () => {
+    const isDark = (document.body?.dataset.theme || "dark") === "dark";
+    const next = isDark ? "light" : "dark";
+    if (window.afosPersonalization) {
+      window.afosPersonalization.setAppearanceMode(next, true);
+    }
+    window.afosSoundAndMotion?.play("toggle");
+    syncQuickSettingsUI();
+    document.dispatchEvent(new CustomEvent("afos:quick-settings-action", { detail: { control: "darkMode" } }));
+  });
+
+  qsSoundBtn?.addEventListener("click", () => {
+    const sm = window.afosSoundAndMotion;
+    if (!sm) return;
+    sm.setSoundsEnabled(!sm.isSoundsEnabled(), true);
+    if (sm.isSoundsEnabled()) sm.play("toggle");
+    syncQuickSettingsUI();
+    document.dispatchEvent(new CustomEvent("afos:quick-settings-action", { detail: { control: "sounds" } }));
+  });
+
+  qsAnimBtn?.addEventListener("click", () => {
+    const sm = window.afosSoundAndMotion;
+    if (!sm) return;
+    sm.setAnimationsEnabled(!sm.isAnimationsEnabled(), true);
+    sm.play("toggle");
+    syncQuickSettingsUI();
+    document.dispatchEvent(new CustomEvent("afos:quick-settings-action", { detail: { control: "animations" } }));
+  });
+
+  qsWidgetsBtn?.addEventListener("click", () => {
+    closeStatusPopups();
+    if (typeof launchApp === "function") launchApp("widgets");
+  });
+
+  qsStudioBtn?.addEventListener("click", () => {
+    closeStatusPopups();
+    if (window.afosPortfolioApps && typeof window.afosPortfolioApps.openSettingsPane === "function") {
+      window.afosPortfolioApps.openSettingsPane("appearance");
+    } else if (typeof launchApp === "function") {
+      launchApp("settings");
+    }
+  });
+
+  document.addEventListener("afos:appearance-change", syncQuickSettingsUI);
+  document.addEventListener("afos:sound-motion-change", syncQuickSettingsUI);
 
   if (wifiToggleBtn) {
     wifiToggleBtn.addEventListener("click", () => {
@@ -757,15 +1169,18 @@
 
   if (notifBtn) {
     notifBtn.addEventListener("click", () => {
-      if (notifPopup && !notifPopup.classList.contains("hidden") && window.afosNotifications) {
-        window.afosNotifications.markAllRead();
+      if (notifPopup && !notifPopup.classList.contains("hidden")) {
+        renderNotificationsPopup();
+        if (window.afosNotifications) {
+          window.afosNotifications.markAllRead();
+        }
       }
     });
   }
 
   if (notifClearBtn) {
     notifClearBtn.addEventListener("click", () => {
-      if (window.afosNotifications) window.afosNotifications.clearAll();
+      if (window.afosNotifications) window.afosNotifications.clearAll(activeNotifCategory);
     });
   }
 
@@ -779,6 +1194,16 @@
     if (label) label.textContent = checked ? "ON" : "OFF";
   }
 
+  function updateSeasonCoverText() {
+    const snowApi = window.afosSeasonalSnow;
+    if (!seasonCoverEl || !snowApi || typeof snowApi.getState !== "function") return;
+    const st = snowApi.getState();
+    const pct = Number(st.avgPercentOfCap || 0);
+    seasonCoverEl.textContent = st.groundSnowEnabled
+      ? `Drift Cover: ${pct}% of cap`
+      : "Drift Cover: Disabled";
+  }
+
   function syncSeasonControlUI() {
     const snowApi = window.afosSeasonalSnow;
     const isWinter = Boolean(snowApi && snowApi.isWinterDate());
@@ -790,7 +1215,28 @@
     syncSwitchControl(seasonSnowfallToggle, st.snowfallEnabled);
     syncSwitchControl(seasonGroundToggle, st.groundSnowEnabled);
     syncSwitchControl(seasonCleanToggle, st.cleanEnabled);
+    updateSeasonCoverText();
   }
+
+  let lastCoverSyncTs = 0;
+  if (window.afosSeasonalSnow && typeof window.afosSeasonalSnow.setOnSnowChange === "function") {
+    window.afosSeasonalSnow.setOnSnowChange(() => {
+      if (!seasonPopup || seasonPopup.classList.contains("hidden")) return;
+      const now = Date.now();
+      if (now - lastCoverSyncTs > 450) {
+        lastCoverSyncTs = now;
+        updateSeasonCoverText();
+      }
+    });
+  }
+
+  seasonClearBtn?.addEventListener("click", () => {
+    const snowApi = window.afosSeasonalSnow;
+    if (!snowApi) return;
+    snowApi.clearSnow();
+    updateSeasonCoverText();
+    window.afosSoundAndMotion?.play("toggle");
+  });
 
   seasonSnowfallToggle?.addEventListener("click", () => {
     const snowApi = window.afosSeasonalSnow;
@@ -821,16 +1267,22 @@
   syncSeasonControlUI();
   applyWifiUI(afosWifiEnabled);
   applyBluetoothUI(afosBluetoothEnabled);
+  applyBrightnessUI(montereyBrightness);
   renderNotificationsPopup();
   applyVolumeUI(afosVolumeLevel);
+  syncQuickSettingsUI();
   updateClockDisplay(new Date());
 
   window.afosSystemBar = {
     el: afosSystemBar,
     closeAllPopups,
     hasOpenPopup,
+    openQuickSettings,
     updateClockDisplay,
     getVolumeLevel: () => afosVolumeLevel,
+    setVolumeLevel: applyVolumeUI,
+    getBrightnessLevel: () => montereyBrightness,
+    setBrightnessLevel: applyBrightnessUI,
     isWifiEnabled: () => afosWifiEnabled,
     setWifiEnabled: applyWifiUI,
     isBluetoothEnabled: () => afosBluetoothEnabled,

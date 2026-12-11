@@ -14,8 +14,15 @@ userTile.addEventListener("click", () => {
   lockScreen.style.backgroundSize = "cover";
   lockScreen.style.backgroundPosition = "center";
 
-  // Hide tile and power controls while welcome is shown
+  // Hide lock controls while welcome splash displays
   userTile.style.display = "none";
+  const topBand = lockScreen.querySelector(".lock-top-band");
+  const bottomBand = lockScreen.querySelector(".lock-bottom-band");
+  const hint = lockScreen.querySelector(".lock-hint");
+  if (topBand) topBand.style.display = "none";
+  if (bottomBand) bottomBand.style.display = "none";
+  if (hint) hint.style.display = "none";
+
   if (powerButton) {
     const powerArea = powerButton.closest(".power-area");
     if (powerArea) {
