@@ -175,7 +175,7 @@
   function openForWindow(win, anchorEl = null) {
     if (!win || win.classList.contains("hidden")) return false;
     const maxBtn = anchorEl || win.querySelector(".max-btn");
-    if (!maxBtn || maxBtn.style.display === "none" || win.id === "about-window") return false;
+    if (!maxBtn || maxBtn.style.display === "none") return false;
 
     clearTimers();
     targetWindowEl = win;
@@ -205,7 +205,7 @@
     const anyOpen = Array.from(document.querySelectorAll(".window:not(.hidden)"))
       .find(w => {
         const b = w.querySelector(".max-btn");
-        return w.id !== "about-window" && b && b.style.display !== "none";
+        return b && b.style.display !== "none";
       });
     return anyOpen ? openForWindow(anyOpen) : false;
   }
@@ -220,7 +220,7 @@
   // Bind hover & context-menu Snap Layouts triggers to all maximizable window maximize buttons
   document.querySelectorAll(".window").forEach(win => {
     const maxBtn = win.querySelector(".max-btn");
-    if (!maxBtn || win.id === "about-window") return;
+    if (!maxBtn) return;
 
     maxBtn.addEventListener("pointerenter", () => {
       if (maxBtn.style.display === "none") return;

@@ -1306,9 +1306,8 @@ function getUsableDesktopRect() {
 
 function canMaximizeWindow(win) {
   if (!win) return false;
-  if (win.id === "about-window") return false;
   const maxBtn = win.querySelector(".max-btn");
-  return !(maxBtn && maxBtn.style.display === "none");
+  return Boolean(maxBtn && maxBtn.style.display !== "none");
 }
 
 function setWindowState(win, state) {
@@ -1728,6 +1727,9 @@ function closeWindow(win) {
 
   delete windowSnap[id];
   updateMaxButtonLabel(win);
+  if (id === "about-window" && typeof flipCard === "function") {
+    flipCard(false);
+  }
   setWindowState(win, "closed");
   if (activeWindowId === id) {
     activeWindowId = null;
@@ -3250,20 +3252,105 @@ if (githubOpenBtn) {
 // Portfolio project cards & filtering handled by js/portfolio-apps.js
 
 // =============================
-// FLIP CARD ANIMATION
+// FLIP CARD INTERACTION (ABOUT BUSINESS CARD)
 // =============================
-function flipCard() {
-  const card = document.getElementById("aboutCard");
-  if (card) {
-    card.classList.toggle("flipped");
+function syncAboutCardAccessibility(card, isFlipped) {
+  if (!card) return;
+  card.setAttribute("aria-pressed", String(isFlipped));
+  const front = card.querySelector(".card-front");
+  const back = card.querySelector(".card-back");
+  if (front) {
+    front.setAttribute("aria-hidden", String(isFlipped));
+    front.style.pointerEvents = isFlipped ? "none" : "auto";
+    front.querySelectorAll("a, button").forEach(el => {
+      el.tabIndex = isFlipped ? -1 : 0;
+    });
+  }
+  if (back) {
+    back.setAttribute("aria-hidden", String(!isFlipped));
+    back.style.pointerEvents = isFlipped ? "auto" : "none";
+    back.querySelectorAll("a, button").forEach(el => {
+      el.tabIndex = isFlipped ? 0 : -1;
+    });
   }
 }
-const aboutWindow = document.getElementById("about-window");
-if (aboutWindow) {
-  // Disable maximize button
-  const maxBtn = aboutWindow.querySelector(".max-btn");
-  if (maxBtn) maxBtn.style.display = "none";
+
+function flipCard(forceFlipped) {
+  const card = document.getElementById("aboutCard");
+  if (!card) return;
+  const next = typeof forceFlipped === "boolean"
+    ? forceFlipped
+    : !card.classList.contains("flipped");
+  card.classList.toggle("flipped", next);
+  syncAboutCardAccessibility(card, next);
 }
+
+(function initMontereyAboutCard() {
+  const card = document.getElementById("aboutCard");
+  if (!card) return;
+
+  const configuredEmail = (typeof afosProfile !== "undefined" && afosProfile?.email)
+    ? String(afosProfile.email).trim()
+    : "andrewafdo@gmail.com";
+  const emailLink = document.getElementById("aboutEmailLink");
+  const emailHandle = document.getElementById("aboutEmailHandle");
+  if (emailLink && configuredEmail) {
+    emailLink.href = `mailto:${configuredEmail}`;
+    emailLink.setAttribute("aria-label", `Email: ${configuredEmail}`);
+  }
+  if (emailHandle && configuredEmail) {
+    emailHandle.textContent = configuredEmail;
+  }
+
+  syncAboutCardAccessibility(card, card.classList.contains("flipped"));
+
+  let downX = 0;
+  let downY = 0;
+  let pointerMoved = false;
+
+  card.addEventListener("pointerdown", (e) => {
+    downX = e.clientX;
+    downY = e.clientY;
+    pointerMoved = false;
+    e.stopPropagation();
+  });
+
+  card.addEventListener("pointermove", (e) => {
+    if (e.buttons === 0 && e.pointerType === "mouse") return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) {
+      pointerMoved = true;
+    }
+  });
+
+  card.addEventListener("selectstart", (e) => {
+    if (!e.target.closest("a")) {
+      e.preventDefault();
+    }
+  });
+
+  card.addEventListener("click", (e) => {
+    if (e.target.closest("a, .window-controls")) return;
+    if (pointerMoved) {
+      pointerMoved = false;
+      return;
+    }
+    flipCard();
+  });
+
+  card.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && card.classList.contains("flipped")) {
+      e.preventDefault();
+      flipCard(false);
+      card.focus({ preventScroll: true });
+      return;
+    }
+    if (e.target !== card) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      flipCard();
+    }
+  });
+})();
 
 // Games application hub, library, and adapters live in js/monterey-games.js
 

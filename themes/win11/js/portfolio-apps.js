@@ -342,7 +342,7 @@
   // Section 4 (Files / Local Disk A:) is handled cleanly by js/files-explorer.js + js/github-fs.js.
 
   // -----------------------------
-  // 5. GITHUB APP REPOSITORIES (#git-window) & ABOUT QUICK LINKS
+  // 5. GITHUB APP REPOSITORIES (#git-window)
   // -----------------------------
   const githubReposList = document.getElementById("github-repos-list");
   if (githubReposList) {
@@ -393,13 +393,6 @@
       githubReposList.appendChild(card);
     });
   }
-
-  document.querySelectorAll(".about-quick-links [data-launch]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.launch;
-      if (id && typeof launchApp === "function") launchApp(id);
-    });
-  });
 
   // -----------------------------
   // 6. CALCULATOR (#calc-window)
