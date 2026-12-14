@@ -85,7 +85,7 @@ export function verifyRuntimeReferencesAndEvents() {
     if (ext === ".css") {
       patterns.push(/url\(\s*["']?([^"')]+)["']?\s*\)/g);
     } else if (ext === ".html") {
-      patterns.push(/(?:src|href)=["']([^"'#?:>]+)["']/g);
+      patterns.push(/(?:src|href)=["']([^"'#>]+)["']/g);
     } else {
       if (rel.includes("fos-env-monterey") || rel === "config/fos-monterey-config.js" || rel === "config/fos-config-projects.js") {
         baseDirs = [path.join(ROOT, "environments/fos-env-monterey")];
@@ -100,17 +100,19 @@ export function verifyRuntimeReferencesAndEvents() {
     for (const pat of patterns) {
       for (const m of txt.matchAll(pat)) {
         const target = m[1];
-        if (/^(https?:|data:|mailto:|blob:)/.test(target) || target.includes("${")) continue;
+        if (/^(https?:|data:|mailto:|blob:|about:)/.test(target) || target.includes("${")) continue;
+        const cleanTarget = target.split(/[?#]/)[0];
+        if (!cleanTarget) continue;
         if (
           path.basename(full) === "fos-luna-vfs.js" &&
           (
-            ["assets/icons/Aboutme.png", "assets/icons/flower.png", "assets/icons/git.png", "assets/icons/linkedin.png", "assets/icons/Instagram.png"].includes(target) ||
-            target.startsWith("../../shared/assets/icons/")
+            ["assets/icons/Aboutme.png", "assets/icons/flower.png", "assets/icons/git.png", "assets/icons/linkedin.png", "assets/icons/Instagram.png"].includes(cleanTarget) ||
+            cleanTarget.startsWith("../../shared/assets/icons/")
           )
         ) {
           continue;
         }
-        const exists = baseDirs.some((bd) => fs.existsSync(path.resolve(bd, target)));
+        const exists = baseDirs.some((bd) => fs.existsSync(path.resolve(bd, cleanTarget)));
         if (!exists) broken.push(`${rel} -> ${target}`);
       }
     }
