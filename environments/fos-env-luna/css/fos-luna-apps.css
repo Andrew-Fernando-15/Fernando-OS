@@ -1,0 +1,1345 @@
+/* =========================================================
+   BLOG WINDOW & READER
+   ========================================================= */
+.blog-window {
+  width: 560px;
+  height: 390px;
+}
+
+.blog-heading {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #0b2459;
+}
+
+.blog-subnote {
+  font-size: 11px;
+  font-weight: normal;
+  color: #555;
+}
+
+.blog-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.blog-card {
+  background: #f7f7f7;
+  border-radius: 6px;
+  border: 1px solid #b5c3da;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.blog-card:hover {
+  transform: translateY(-2px);
+  border-color: #245edb;
+}
+
+.blog-image {
+  height: 120px;
+  background-size: cover;
+  background-position: center;
+}
+
+.blog-content {
+  padding: 9px 11px;
+  background: #ffffff;
+  flex: 1;
+}
+
+.blog-title {
+  font-size: 13px;
+  margin: 0 0 4px;
+  color: #111111;
+}
+
+.blog-excerpt {
+  font-size: 11.5px;
+  color: #444444;
+  margin: 0 0 8px;
+}
+
+.blog-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: #666666;
+}
+
+.blog-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #245edb;
+  color: #ffffff;
+  text-transform: lowercase;
+}
+
+.luna-blog-reader {
+  background: #ffffff;
+  border: 1px solid #b5c3da;
+  padding: 12px 14px;
+  border-radius: 4px;
+}
+
+.luna-blog-reader-title {
+  font-size: 16px;
+  margin: 10px 0 4px;
+  color: #0b2459;
+}
+
+.luna-blog-reader-meta {
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.luna-blog-reader-body {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.luna-blog-reader-body p {
+  margin-bottom: 8px;
+}
+
+/* Local Disk (D:) Info/Warning Banner & Properties */
+.luna-exp-banner {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  background: #ffffe1;
+  border: 1px solid #d4b96a;
+  border-radius: 3px;
+  font-size: 11.5px;
+  color: #3f3205;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.luna-exp-banner.is-error {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #7f1d1d;
+}
+
+.luna-xp-link-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: #111111;
+}
+
+.luna-drive-props-window {
+  width: 392px;
+}
+
+.luna-drv-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #d4d0c8;
+}
+
+.luna-drv-head img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.luna-drv-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #111111;
+}
+
+.luna-drv-row {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.luna-drv-row span:first-child {
+  color: #4b5563;
+}
+
+.luna-drv-bar {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #d4d0c8;
+}
+
+.luna-drv-track {
+  height: 12px;
+  border: 1px solid #7f9db9;
+  background: #ffffff;
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 5px 0;
+}
+
+.luna-drv-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #245edb 0%, #5b9bf8 100%);
+}
+
+/* GitHub Document & README Viewer Window */
+.luna-doc-window {
+  width: 680px;
+  height: 480px;
+}
+
+.luna-doc-badge {
+  margin-left: auto;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #e8eef9;
+  border: 1px solid #b4c8e8;
+  color: #1e3a8a;
+  white-space: nowrap;
+}
+
+.luna-doc-body {
+  padding: 0 !important;
+  background: #ffffff;
+  overflow: auto;
+}
+
+.luna-doc-state,
+.luna-doc-error {
+  margin: 16px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.luna-doc-state {
+  background: #f3f6fc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.luna-doc-error {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #7f1d1d;
+}
+
+.luna-doc-error p {
+  margin: 6px 0 10px;
+}
+
+.luna-doc-content {
+  padding: 18px 22px;
+  color: #1f2328;
+}
+
+.luna-md-body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #1f2328;
+  word-wrap: break-word;
+}
+
+.luna-md-body h1,
+.luna-md-body h2,
+.luna-md-body h3,
+.luna-md-body h4 {
+  margin: 16px 0 8px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0b2459;
+}
+
+.luna-md-body h1:first-child,
+.luna-md-body h2:first-child {
+  margin-top: 0;
+}
+
+.luna-md-body h1,
+.luna-md-body h2 {
+  padding-bottom: 5px;
+  border-bottom: 1px solid #d0d7de;
+}
+
+.luna-md-body h1 { font-size: 21px; }
+.luna-md-body h2 { font-size: 17px; }
+.luna-md-body h3 { font-size: 14.5px; }
+
+.luna-md-body p,
+.luna-md-body ul,
+.luna-md-body ol,
+.luna-md-body blockquote,
+.luna-md-body pre,
+.luna-md-body table {
+  margin: 0 0 11px;
+}
+
+.luna-md-body ul,
+.luna-md-body ol {
+  padding-left: 22px;
+}
+
+.luna-md-body li + li {
+  margin-top: 3px;
+}
+
+.luna-md-body code {
+  padding: 2px 5px;
+  font-size: 12px;
+  font-family: Consolas, "Courier New", monospace;
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.luna-md-body pre {
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+}
+
+.luna-md-body pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.luna-md-body blockquote {
+  padding: 2px 12px;
+  color: #57606a;
+  border-left: 3px solid #7fa7e8;
+}
+
+.luna-md-body a {
+  color: #0969da;
+  text-decoration: underline;
+}
+
+.luna-md-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+
+.luna-md-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.luna-md-body th,
+.luna-md-body td {
+  border: 1px solid #d0d7de;
+  padding: 5px 9px;
+  text-align: left;
+}
+
+.luna-md-body th {
+  background: #f6f8fa;
+}
+
+.luna-md-body hr {
+  border: none;
+  border-top: 1px solid #d0d7de;
+  margin: 14px 0;
+}
+
+.luna-doc-plain {
+  margin: 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #0f172a;
+}
+
+.luna-doc-img-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.luna-doc-image {
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border: 1px solid #d0d7de;
+  background: #f8fafc;
+  padding: 4px;
+}
+
+.luna-err-shield {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Recycle Bin Table */
+#recycle-window.luna-explorer-window {
+  width: 780px;
+  max-width: calc(100vw - 24px);
+}
+
+.luna-rb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.luna-rb-table th {
+  text-align: left;
+  padding: 5px 6px;
+  background: #ece9d8;
+  border-bottom: 1px solid #aca899;
+  font-weight: 700;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.luna-rb-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #edf1f7;
+  color: #1e293b;
+  vertical-align: middle;
+}
+
+.luna-rb-table td:nth-child(2) {
+  max-width: 155px;
+  overflow-wrap: anywhere;
+}
+
+.luna-rb-table td:nth-child(3) {
+  white-space: nowrap;
+}
+
+.luna-rb-table td:nth-child(5) {
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.luna-rb-row {
+  cursor: pointer;
+}
+
+.luna-rb-row:hover {
+  background: #eff6ff;
+}
+
+.luna-rb-row.is-selected {
+  background: #316ac5;
+  color: #ffffff;
+}
+
+.luna-rb-row.is-selected td {
+  color: #ffffff;
+}
+
+.luna-rb-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.luna-rb-name-cell img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.luna-rb-actions {
+  display: flex;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.luna-rb-mini-btn {
+  padding: 2px 7px;
+  font-size: 10.5px;
+  border: 1px solid #7f9db9;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e3d4 100%);
+  color: #111111;
+  cursor: pointer;
+}
+
+.luna-rb-mini-btn:hover {
+  background: #dcebff;
+}
+
+/* GitHub & LinkedIn Luna Applications */
+.luna-gh-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  overflow: auto;
+}
+
+.luna-gh-embed-wrap {
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.luna-gh-api-view {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.luna-gh-header-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #d0d7de;
+  background: #f6f8fa;
+  border-radius: 4px;
+}
+
+.luna-gh-repo-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.luna-gh-repo-id img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.luna-gh-repo-id strong {
+  display: block;
+  font-size: 13.5px;
+  color: #0969da;
+}
+
+.luna-gh-repo-id span {
+  display: block;
+  font-size: 11px;
+  color: #57606a;
+}
+
+.luna-gh-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.luna-gh-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border: 1px solid #d0d7de;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2328;
+}
+
+.luna-gh-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+}
+
+.luna-gh-crumb {
+  border: none;
+  background: transparent;
+  color: #0969da;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 1px 3px;
+}
+
+.luna-gh-crumb:hover {
+  text-decoration: underline;
+}
+
+.luna-gh-tree {
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.luna-gh-row {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #eaeef2;
+  background: #ffffff;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  color: #1f2328;
+}
+
+.luna-gh-row:last-child {
+  border-bottom: none;
+}
+
+.luna-gh-row:hover {
+  background: #eef5ff;
+}
+
+.luna-gh-row-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.luna-gh-row-left img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.luna-gh-row-meta {
+  font-size: 11px;
+  color: #656d76;
+  white-space: nowrap;
+}
+
+.luna-gh-auth-note {
+  padding: 6px 10px;
+  font-size: 11px;
+  color: #1d3b6b;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 3px;
+}
+
+.luna-gh-repo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #eaeef2;
+  background: #ffffff;
+}
+
+.luna-gh-repo-row:last-child {
+  border-bottom: none;
+}
+
+.luna-gh-repo-row:hover {
+  background: #f3f7fe;
+}
+
+.luna-gh-repo-main {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 0;
+}
+
+.luna-gh-repo-main img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.luna-gh-repo-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0969da;
+}
+
+.luna-gh-repo-main:hover .luna-gh-repo-title {
+  text-decoration: underline;
+}
+
+.luna-gh-repo-desc {
+  font-size: 11px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.luna-gh-repo-submeta {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.luna-gh-repo-ext {
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.luna-gh-readme-card {
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.luna-gh-readme-head {
+  padding: 6px 10px;
+  background: #f6f8fa;
+  border-bottom: 1px solid #d0d7de;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1f2328;
+}
+
+.luna-gh-readme-body {
+  padding: 14px 16px;
+  background: #ffffff;
+}
+
+.luna-li-preview {
+  padding: 14px;
+  background: #f3f2ef;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.luna-li-card {
+  background: #ffffff;
+  border: 1px solid #d4d0c8;
+  border-radius: 4px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.luna-li-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.luna-li-badge-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.luna-li-card-head h3 {
+  font-size: 15px;
+  color: #0a66c2;
+  margin-bottom: 2px;
+}
+
+.luna-li-card-head p {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.luna-li-card-head span {
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.luna-li-note {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #374151;
+}
+
+.luna-li-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Utility */
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  .window {
+    max-width: calc(100vw - 12px);
+    max-height: calc(100vh - 42px);
+  }
+
+  .luna-task-pane {
+    width: 130px;
+    padding: 8px 6px;
+  }
+
+  .start-menu {
+    width: calc(100vw - 8px);
+  }
+
+  .luna-all-programs-menu {
+    left: 20px;
+    bottom: 42px;
+  }
+
+  .xp-body-layout {
+    flex-direction: column;
+  }
+
+  .xp-left-column {
+    width: 100%;
+  }
+
+  .taskbar-quicklaunch {
+    display: none;
+  }
+
+  .tray-date {
+    display: none;
+  }
+}
+
+/* =========================================================
+   WINDOWS XP HELP & SUPPORT CENTER (#help-window)
+   Authentic Luna Blue / Green / White 2001 Help Center Layout
+   ========================================================= */
+#help-window.luna-help-window {
+  width: min(860px, calc(100vw - 36px));
+  height: min(550px, calc(100vh - 64px));
+  min-width: 340px;
+  min-height: 280px;
+}
+
+.luna-help-toolbar {
+  justify-content: flex-start;
+  background: linear-gradient(180deg, #f4f7fc 0%, #dce6f8 100%);
+  border-bottom: 1px solid #96b2df;
+}
+
+.luna-help-home-btn {
+  border-color: #2f7d32;
+  background: linear-gradient(180deg, #effaf0 0%, #cdebd0 100%);
+  color: #164e18;
+  font-weight: 700;
+}
+
+.luna-help-home-btn:hover:not(:disabled),
+.luna-help-home-btn.is-current {
+  background: linear-gradient(180deg, #dff5e1 0%, #b9e4bd 100%);
+  border-color: #1f6b24;
+}
+
+.luna-help-toolbar-brand {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0b3c8a;
+  padding-right: 4px;
+}
+
+.luna-help-toolbar-brand img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+
+.luna-help-body {
+  padding: 0;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: #ffffff;
+}
+
+/* Classic Left Blue XP Help Navigation Panel */
+.luna-help-nav {
+  width: 224px;
+  flex-shrink: 0;
+  padding: 10px 8px;
+  background: linear-gradient(180deg, #7ba2e7 0%, #6375d6 100%);
+  border-right: 1px solid #7f9db9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.luna-help-nav-card {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 15, 65, 0.16);
+}
+
+.luna-help-nav-head {
+  padding: 6px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #0b44b2 0%, #2b6ee3 100%);
+}
+
+.luna-help-nav-card.is-secondary .luna-help-nav-head {
+  background: linear-gradient(90deg, #ffffff 0%, #c6d8f7 100%);
+  color: #1c4ea8;
+}
+
+.luna-help-nav-list {
+  display: flex;
+  flex-direction: column;
+  background: #eef4ff;
+  padding: 4px;
+  gap: 2px;
+}
+
+.luna-help-nav-item {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 6px 7px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  font-size: 11.5px;
+  color: #0b2459;
+  cursor: pointer;
+}
+
+.luna-help-nav-item img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.luna-help-nav-item:hover {
+  background: #dce9ff;
+  border-color: #9dc0ef;
+}
+
+.luna-help-nav-item.is-active {
+  background: #316ac5;
+  border-color: #1f4f9c;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.luna-help-nav-quick {
+  background: #d6dff7;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.luna-help-quick-link {
+  border: none;
+  background: transparent;
+  padding: 1px 0;
+  text-align: left;
+  font-size: 11px;
+  color: #1b4ea8;
+  cursor: pointer;
+}
+
+.luna-help-quick-link:hover {
+  text-decoration: underline;
+  color: #093078;
+}
+
+/* Right Main Content Area */
+.luna-help-main {
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+}
+
+.luna-help-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  background: linear-gradient(180deg, #1b59c8 0%, #2c6fe0 55%, #194fb3 100%);
+  border: 1px solid #0e3788;
+  border-bottom: 3px solid #3c9b3c;
+  border-radius: 4px;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.luna-help-banner-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.luna-help-banner-copy h1 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 3px;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.luna-help-banner-copy p {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #eaf2ff;
+  margin: 0;
+}
+
+.luna-help-welcome-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(195px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.luna-help-sec-heading {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0b3c8a;
+  padding-bottom: 4px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid #8eb1e6;
+}
+
+.luna-help-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.luna-help-topic-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  background: #f7faff;
+  border: 1px solid #b9cde9;
+  border-radius: 3px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.luna-help-topic-card:hover,
+.luna-help-topic-card:focus-visible {
+  background: #eaf2ff;
+  border-color: #316ac5;
+  outline: none;
+}
+
+.luna-help-topic-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.luna-help-topic-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.luna-help-topic-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.luna-help-topic-copy strong {
+  font-size: 12px;
+  color: #0b3c8a;
+}
+
+.luna-help-topic-copy span {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #374151;
+}
+
+.luna-help-topic-copy em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #2f7d32;
+  margin-top: 2px;
+}
+
+.luna-help-welcome-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.luna-help-aside-box {
+  border: 1px solid #9dc0ef;
+  border-radius: 3px;
+  background: #f5f8ff;
+  overflow: hidden;
+}
+
+.luna-help-aside-head {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #3c9b3c 0%, #58b458 100%);
+}
+
+.luna-help-aside-list {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.luna-help-task-link {
+  border: none;
+  background: transparent;
+  padding: 1px 0 1px 12px;
+  text-align: left;
+  font-size: 11px;
+  color: #1649a3;
+  cursor: pointer;
+  position: relative;
+}
+
+.luna-help-task-link::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: #2f7d32;
+}
+
+.luna-help-task-link:hover {
+  text-decoration: underline;
+  color: #0b338c;
+}
+
+.luna-help-didyouknow {
+  padding: 10px 11px;
+  background: #ffffe1;
+  border: 1px solid #d4b96a;
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #3f3205;
+}
+
+.luna-help-didyouknow strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #0b3c8a;
+}
+
+/* Expanded Category View inside Help & Support */
+.luna-help-cat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: linear-gradient(180deg, #f1f6ff 0%, #e1ecff 100%);
+  border: 1px solid #96b9ee;
+  border-left: 4px solid #2b6ee3;
+  border-radius: 3px;
+}
+
+.luna-help-cat-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.luna-help-cat-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.luna-help-cat-title-wrap h1 {
+  font-size: 15.5px;
+  color: #0b338c;
+  margin: 0 0 2px;
+}
+
+.luna-help-cat-title-wrap p {
+  font-size: 11.5px;
+  color: #334155;
+  margin: 0;
+}
+
+.luna-help-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.luna-help-feature-box {
+  border: 1px solid #bfd3ee;
+  border-radius: 3px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.luna-help-feature-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #edf3fc;
+  border-bottom: 1px solid #d4e2f4;
+}
+
+.luna-help-feature-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.luna-help-feature-title-group img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.luna-help-feature-title-group h2 {
+  font-size: 12.5px;
+  color: #0b3c8a;
+  margin: 0;
+}
+
+.luna-help-feature-loc {
+  font-size: 10px;
+  font-weight: 700;
+  color: #1f5c23;
+  background: #e6f4e7;
+  border: 1px solid #96cb99;
+  border-radius: 2px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.luna-help-feature-body {
+  padding: 9px 11px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: #1f2937;
+}
+
+.luna-help-feature-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  #help-window.luna-help-window {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 54px);
+    min-width: 280px;
+  }
+  .luna-help-body {
+    flex-direction: column;
+  }
+  .luna-help-nav {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #7f9db9;
+    padding: 6px;
+    gap: 6px;
+    overflow: visible;
+  }
+  .luna-help-nav-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .luna-help-nav-item {
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .luna-help-nav-card.is-secondary {
+    display: none;
+  }
+  .luna-help-main {
+    padding: 10px 11px;
+  }
+  .luna-help-banner {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .luna-help-welcome-cols,
+  .luna-help-topic-grid {
+    grid-template-columns: 1fr;
+  }
+  .luna-help-cat-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .luna-help-toolbar-brand {
+    display: none;
+  }
+}

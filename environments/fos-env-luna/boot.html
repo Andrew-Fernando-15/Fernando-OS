@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Windows XP Boot</title>
+  <link rel="stylesheet" href="css/fos-luna-boot.css" />
+</head>
+<body>
+  <!-- Boot splash screen -->
+  <div id="boot-splash">
+    <div class="boot-content">
+      <img src="assets/icons/fdo_andrew.png" alt="Boot Logo" class="boot-logo" />
+      <div class="boot-loading-bar">
+        <div class="boot-loading-fill"></div>
+      </div>
+    </div>
+
+    <!-- Fullscreen usage hint top-left -->
+    <div class="boot-fullscreen-hint">
+      <b class="caution" id="caution">Not optimized for mobile; best viewed on a PC or laptop.</b>
+      <br>For the best experience,<br>press F11 to enter full screen. <span class="boot-skip-hint">(Click to continue)</span>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      let navigated = false;
+      const goLockScreen = () => {
+        if (navigated) return;
+        navigated = true;
+        window.location.href = "lockscreen.html";
+      };
+      const timer = setTimeout(goLockScreen, 3000);
+      document.getElementById("boot-splash")?.addEventListener("click", () => {
+        clearTimeout(timer);
+        goLockScreen();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          clearTimeout(timer);
+          goLockScreen();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
