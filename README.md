@@ -9,8 +9,8 @@ A zero-framework, pure **HTML5 + CSS3 + Vanilla JavaScript** desktop simulation 
 
 ## Live Demo
 
-- **Portfolio Entry:** [https://Fateless-Shadow.github.io/Fernando-OS](https://Fateless-Shadow.github.io/Fernando-OS)
-- **LinkedIn:** [andrewafernando](https://www.linkedin.com/in/andrewafernando/)
+- **Portfolio Entry:** [Fernando-OS](https://Fateless-Shadow.github.io/Fernando-OS)
+- **LinkedIn:** [link](https://www.linkedin.com/in/andrewafernando/)
 
 ---
 
