@@ -12,16 +12,19 @@
     rel="stylesheet">
   <style>
     :root {
-      --bg: #07080b;
-      --surface: #10121a;
-      --surface-2: #161923;
-      --border: #242837;
-      --border-strong: #32384c;
-      --text: #edf0f5;
-      --text-dim: #9aa1b4;
-      --text-muted: #7c8498;
-      --accent: #6fe7d4;
-      --accent-dim: #3a7d72;
+      --bg: #080a0f;
+      --surface: rgba(16, 21, 31, 0.56);
+      --surface-subtle: rgba(14, 18, 27, 0.44);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.06);
+      --text: #f3f5f8;
+      --text-secondary: #98a2b6;
+      --text-muted: #7c869a;
+      --text-subtle: #667084;
+      --accent-focus: #66b8ff;
+      --btn-bg: #f4f6f9;
+      --btn-hover: #ffffff;
+      --btn-text: #0a0d14;
     }
 
     * {
@@ -36,279 +39,224 @@
     }
 
     body {
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% 15%, rgba(62, 118, 194, 0.05), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 88% 88%, rgba(102, 184, 255, 0.045), transparent 70%);
       color: var(--text);
-      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      font-family: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 20px;
-      position: relative;
+      padding: clamp(16px, 3vh, 44px) clamp(24px, 5vw, 72px);
       overflow-x: hidden;
-      line-height: 1.5;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Restrained CRT scanline texture */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(to bottom,
-          rgba(255, 255, 255, 0.012) 0px,
-          rgba(255, 255, 255, 0.012) 1px,
-          transparent 1px,
-          transparent 3px);
-      z-index: 5;
-    }
-
-    /* Subtle top radial turquoise ambience */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(ellipse at 50% 0%, rgba(111, 231, 212, 0.055), transparent 62%);
-      z-index: 1;
-    }
-
-    .shell {
-      position: relative;
-      z-index: 2;
+    /* Centered Full-Width Editorial Shell */
+    .workspace {
       width: 100%;
-      max-width: 760px;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-
-    /* Top BIOS-style status bar */
-    .panel-header {
+      max-width: 1120px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: clamp(16px, 3vh, 34px);
+    }
+
+    /* Hero Header Row: Eyebrow Left + Boot Stage Right */
+    .hero-top {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 18px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
+      gap: 20px;
+      margin-bottom: clamp(6px, 1vh, 10px);
+    }
+
+    .eyebrow {
+      margin: 0;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      letter-spacing: 0.08em;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
+      color: var(--text-muted);
     }
 
-    .panel-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .panel-marker {
-      width: 7px;
-      height: 7px;
-      border-radius: 1px;
-      background: var(--accent);
+    .boot-stage {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text-subtle);
+      white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .panel-rev {
-      color: var(--text-muted);
+    .boot-stage .stage-current {
+      color: var(--text);
       font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .panel-body {
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* Compact heading + summary */
-    .intro {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
-      font-weight: 600;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
+      font-size: clamp(1.85rem, 3.4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
       color: var(--text);
     }
 
-    h1 .accent {
-      color: var(--accent);
+    .subtitle {
+      margin: clamp(6px, 1vh, 10px) 0 0;
+      font-size: clamp(1rem, 1.35vw, 1.22rem);
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--text-secondary);
     }
 
     .summary {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--text-dim);
+      margin: clamp(10px, 1.8vh, 16px) 0 0;
       max-width: 66ch;
-    }
-
-    /* Structured system metadata table */
-    .meta-section {
-      border: 1px solid var(--border);
-      background: rgba(7, 8, 11, 0.45);
-      border-radius: 4px;
-    }
-
-    .meta-heading {
-      padding: 7px 14px;
-      border-bottom: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      background: rgba(22, 25, 35, 0.55);
-    }
-
-    .meta-grid {
-      margin: 0;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .meta-item {
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .meta-item:nth-child(odd) {
-      border-right: 1px solid var(--border);
-    }
-
-    .meta-item:nth-last-child(-n+2) {
-      border-bottom: none;
-    }
-
-    .meta-item dt {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .meta-item dd {
-      margin: 0;
       font-size: 13.5px;
-      font-weight: 500;
-      color: var(--text);
+      line-height: 1.55;
+      color: var(--text-secondary);
     }
 
-    /* Notices: Compatibility & Non-affiliation */
-    .notices {
+    /* Full-Width System Information Rows */
+    .meta-list {
+      margin: 0;
+      width: 100%;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-row {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .notice {
-      border: 1px solid var(--border);
-      border-left: 2px solid var(--accent-dim);
-      background: var(--surface-2);
-      border-radius: 4px;
-      padding: 10px 14px;
-      display: grid;
-      grid-template-columns: 148px 1fr;
-      gap: 12px;
       align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      padding: clamp(8px, 1.45vh, 13px) 0;
+      border-bottom: 1px solid var(--border);
     }
 
-    .notice.notice-compat {
-      border-left-color: var(--accent);
-    }
-
-    .notice-tag {
+    .meta-row dt {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-weight: 500;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--accent);
-      white-space: nowrap;
+      color: var(--text-subtle);
+      flex-shrink: 0;
     }
 
-    .notice-disclaimer .notice-tag {
-      color: var(--text-dim);
-    }
-
-    .notice-text {
+    .meta-row dd {
       margin: 0;
       font-size: 13px;
-      line-height: 1.5;
-      color: var(--text-dim);
+      font-weight: 500;
+      color: #dde3ed;
+      text-align: right;
     }
 
-    .notice-text strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    /* Footer / Action bar inside panel */
-    .panel-footer {
+    /* Bottom Band: Notice Cards (Left) + Stacked Next Target & CTA (Right) */
+    .footer-band {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 16px;
-      padding: 14px 24px;
-      background: var(--surface-2);
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
+      gap: 28px;
     }
 
-    .route-hint {
+    .notices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 650px;
+    }
+
+    .notice-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: clamp(10px, 1.6vh, 14px) 15px;
+    }
+
+    .notice-card--alt {
+      background: var(--surface);
+      border-color: var(--border-soft);
+    }
+
+    .notice-title {
+      margin: 0 0 5px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      letter-spacing: 0.03em;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #d7dee9;
     }
 
-    .route-hint span {
-      color: var(--text-dim);
+    .notice-body {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .nav-action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .next-target {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      text-align: right;
+    }
+
+    .next-target-label {
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+    }
+
+    .next-target-dest {
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
     }
 
     .cta {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 10px;
-      background: var(--accent);
-      color: #051311;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 13.5px;
       font-weight: 600;
-      letter-spacing: 0.02em;
       text-decoration: none;
-      padding: 10px 18px;
-      border-radius: 4px;
-      border: 1px solid var(--accent);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      padding: 13px 22px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .cta:hover {
+      background: var(--btn-hover);
       transform: translateY(-1px);
-      box-shadow: 0 6px 20px -6px rgba(111, 231, 212, 0.45);
+      box-shadow: 0 0 32px rgba(255, 255, 255, 0.22), 0 10px 24px rgba(0, 0, 0, 0.52);
     }
 
     .cta:active {
@@ -316,74 +264,112 @@
     }
 
     .cta:focus-visible {
-      outline: 2px solid var(--text);
+      outline: 2px solid var(--accent-focus);
       outline-offset: 3px;
     }
 
     .cta .arrow {
-      transition: transform 0.14s ease;
+      display: inline-block;
+      transition: transform 0.15s ease;
     }
 
     .cta:hover .arrow {
       transform: translateX(3px);
     }
 
-    @media (max-width: 640px) {
+    @media (max-height: 660px) and (min-width: 721px) {
       body {
-        padding: 16px 14px;
-        justify-content: flex-start;
+        padding: 14px clamp(24px, 5vw, 72px);
       }
 
-      .panel-header {
-        padding: 10px 14px;
-        font-size: 10.5px;
-      }
-
-      .panel-body {
-        padding: 18px 16px;
+      .workspace {
         gap: 14px;
       }
 
-      .meta-grid {
-        grid-template-columns: 1fr;
+      h1 {
+        font-size: clamp(1.75rem, 2.8vw, 2.45rem);
       }
 
-      .meta-item:nth-child(odd) {
-        border-right: none;
+      .summary {
+        margin-top: 8px;
+        font-size: 13px;
+        line-height: 1.48;
       }
 
-      .meta-item:nth-last-child(-n+2) {
-        border-bottom: 1px solid var(--border);
+      .meta-row {
+        padding: 8px 0;
       }
 
-      .meta-item:last-child {
-        border-bottom: none;
+      .notice-card {
+        padding: 10px 14px;
       }
 
-      .notice {
-        grid-template-columns: 1fr;
-        gap: 4px;
-        padding: 10px 12px;
-      }
-
-      .panel-footer {
-        padding: 14px 16px;
-        flex-direction: column-reverse;
-        align-items: stretch;
+      .notice-body {
+        font-size: 11px;
+        line-height: 1.42;
       }
 
       .cta {
-        justify-content: center;
-        width: 100%;
+        padding: 11px 20px;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .footer-band {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 22px;
       }
 
-      .route-hint {
+      .notices {
+        max-width: none;
+      }
+
+      .nav-action {
+        align-items: flex-end;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        align-items: flex-start;
+        padding: 24px 18px;
+      }
+
+      .hero-top {
+        flex-wrap: wrap;
+        gap: 8px 16px;
+      }
+
+      .notices {
+        grid-template-columns: 1fr;
+      }
+
+      .meta-row {
+        flex-direction: column;
+        gap: 4px;
+        padding: 11px 0;
+      }
+
+      .meta-row dd {
+        text-align: left;
+      }
+
+      .nav-action {
+        align-items: stretch;
+      }
+
+      .next-target {
+        align-items: center;
         text-align: center;
+      }
+
+      .cta {
+        width: 100%;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-
       .cta,
       .cta .arrow {
         transition: none;
@@ -399,76 +385,71 @@
 
 <body>
 
-  <main class="shell">
-    <section class="panel" aria-labelledby="notice-heading">
-
-      <header class="panel-header">
-        <div class="panel-title">
-          <span class="panel-marker" aria-hidden="true"></span>
-          <span>AF-OS // System Notice</span>
-        </div>
-        <span class="panel-rev">v1.0 · Pre-Boot Information</span>
-      </header>
-
-      <div class="panel-body">
-        <div class="intro">
-          <h1 id="notice-heading">Interactive desktop portfolio <span class="accent">simulation</span></h1>
-          <p class="summary">
-            AF-OS presents projects, tools, and interactive demos inside a browser-based desktop environment rather than
-            a traditional static site. Applications launch directly inside draggable windows from the desktop, Start
-            menu, or terminal.
-          </p>
-        </div>
-
-        <div class="meta-section" aria-label="System metadata">
-          <div class="meta-heading">System Metadata</div>
-          <dl class="meta-grid">
-            <div class="meta-item">
-              <dt>Developer</dt>
-              <dd>Andrew Amirtharaj Fernando</dd>
-            </div>
-            <div class="meta-item">
-              <dt>Technology Stack</dt>
-              <dd>HTML5 · CSS3 · Vanilla JavaScript</dd>
-            </div>
-            <div class="meta-item">
-              <dt>Environments</dt>
-              <dd>Windows XP (2001) · Windows 11 (2021)</dd>
-            </div>
-            <div class="meta-item">
-              <dt>Compatibility</dt>
-              <dd>Desktop &amp; Laptop Browsers (Pointer + Keyboard)</dd>
-            </div>
-          </dl>
-        </div>
-
-        <div class="notices" aria-label="System notices">
-          <div class="notice notice-compat" role="note">
-            <span class="notice-tag">Display Notice</span>
-            <p class="notice-text">
-              <strong>Built for laptop and PC screens.</strong> Multi-window management, resizing, and desktop
-              interactions are not designed for mobile viewports.
-            </p>
-          </div>
-
-          <div class="notice notice-disclaimer" role="note">
-            <span class="notice-tag">Non-Affiliation</span>
-            <p class="notice-text">
-              Independent portfolio simulation. <strong>Not affiliated with, endorsed by, or associated with Microsoft
-                Corporation</strong>; Windows references are strictly thematic.
-            </p>
-          </div>
+  <main class="workspace">
+    <section class="hero-block" aria-labelledby="preboot-heading">
+      <div class="hero-top">
+        <p class="eyebrow">AN INTERACTIVE OPERATING SYSTEM PORTFOLIO BY</p>
+        <div class="boot-stage" aria-label="Boot sequence stage 1 of 2">
+          <span class="stage-current">01</span> / 02 [BOOT]
         </div>
       </div>
+      <h1 id="preboot-heading">Andrew Amirtharaj Fernando</h1>
+      <p class="subtitle">AF-OS — Interactive desktop portfolio simulation.</p>
+      <p class="summary">
+        AF-OS presents projects, tools, and interactive demonstrations inside a browser-based desktop environment
+        rather than a traditional static website. Applications launch directly inside draggable windows from the
+        desktop, Start menu, or terminal.
+      </p>
+    </section>
 
-      <footer class="panel-footer">
-        <span class="route-hint">NEXT TARGET: <span>index.html (Boot Menu)</span></span>
+    <dl class="meta-list" aria-label="System information">
+      <div class="meta-row">
+        <dt>Developer</dt>
+        <dd>Andrew Amirtharaj Fernando</dd>
+      </div>
+      <div class="meta-row">
+        <dt>Technology Stack</dt>
+        <dd>HTML5 · CSS3 · Vanilla JavaScript</dd>
+      </div>
+      <div class="meta-row">
+        <dt>Environments</dt>
+        <dd>Windows XP (2001) &amp; Windows 11 (2021)</dd>
+      </div>
+      <div class="meta-row">
+        <dt>Compatibility</dt>
+        <dd>Desktop &amp; Laptop Browsers (Pointer &amp; Keyboard)</dd>
+      </div>
+    </dl>
+
+    <div class="footer-band">
+      <div class="notices" aria-label="System notices">
+        <section class="notice-card" aria-labelledby="notice-display-heading">
+          <h2 class="notice-title" id="notice-display-heading">DISPLAY NOTICE</h2>
+          <p class="notice-body">
+            Built for laptop and PC screens. Multi-window management, resizing, and desktop interactions are not
+            designed for mobile viewports.
+          </p>
+        </section>
+
+        <section class="notice-card notice-card--alt" aria-labelledby="notice-affiliation-heading">
+          <h2 class="notice-title" id="notice-affiliation-heading">NON-AFFILIATION</h2>
+          <p class="notice-body">
+            Independent portfolio simulation. Not affiliated with, endorsed by, or associated with Microsoft
+            Corporation; Windows references are strictly thematic.
+          </p>
+        </section>
+      </div>
+
+      <nav class="nav-action" aria-label="Boot navigation">
+        <div class="next-target">
+          <span class="next-target-label">NEXT TARGET:</span>
+          <span class="next-target-dest">boot-menu.html (Boot Menu)</span>
+        </div>
         <a class="cta" href="boot-menu.html">
           Continue to boot menu <span class="arrow" aria-hidden="true">→</span>
         </a>
-      </footer>
-
-    </section>
+      </nav>
+    </div>
   </main>
 
 </body>
