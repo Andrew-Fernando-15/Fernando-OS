@@ -2,7 +2,8 @@
 
 **A browser-based desktop portfolio simulation by Andrew Fernando.**
 
-[🌐 Live Website](https://andrewfernando.pages.dev/) · [📂 GitHub Repository](https://github.com/Fateless-Shadow/Fernando-OS)
+[🌐 Live Website](https://andrewfernando.pages.dev/)</br>
+[📂 GitHub Repository](https://github.com/Fateless-Shadow/Fernando-OS)
 
 ---
 
