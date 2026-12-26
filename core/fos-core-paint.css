@@ -9,6 +9,7 @@
   height: 580px;
   min-width: 520px;
   min-height: 400px;
+  box-sizing: border-box;
   background: #ece9d8 !important;
   color: #000000 !important;
   border: 3px solid #0054e3 !important;

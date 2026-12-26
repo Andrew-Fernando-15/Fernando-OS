@@ -2277,10 +2277,30 @@ body.is-sleeping>*:not(#afos-sleep-screen) {
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
+.afos-dock-hotzone {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  z-index: 8890;
+  pointer-events: none;
+}
+
+body.afos-dock-autohide .afos-dock-hotzone {
+  pointer-events: auto;
+}
+
 .afos-app-dock.is-empty {
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%) translateY(10px);
+}
+
+body.afos-dock-autohide .afos-app-dock:not(.is-empty):not(.is-revealed) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(calc(100% + 26px));
 }
 
 .afos-app-dock__items {

@@ -217,6 +217,7 @@ body {
   left: 200px;
   width: 500px;
   height: 400px;
+  box-sizing: border-box;
   background: #111;
   border: 1px solid var(--af-window-border);
   border-radius: 6px;
@@ -1845,7 +1846,7 @@ body.window-dragging iframe {
   top: var(--afos-bar-height, 36px) !important;
   left: 0 !important;
   width: 100vw !important;
-  height: calc(100vh - var(--afos-bar-height, 36px) - var(--afos-dock-reserve, 84px)) !important;
+  height: calc(100vh - var(--afos-bar-height, 36px)) !important;
   border-radius: 0;
   border: none;
   box-sizing: border-box;

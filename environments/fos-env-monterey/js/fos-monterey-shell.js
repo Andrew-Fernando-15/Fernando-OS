@@ -1330,12 +1330,12 @@ function syncDockClearanceCssVar() {
   return reserve;
 }
 
-function getUsableDesktopRect() {
+function getUsableDesktopRect({ ignoreDockReserve = false } = {}) {
   const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
   const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
   const barEl = document.getElementById("afos-system-bar");
   const topOffset = barEl ? (barEl.offsetHeight || 36) : 36;
-  const dockReserve = syncDockClearanceCssVar();
+  const dockReserve = ignoreDockReserve ? 0 : syncDockClearanceCssVar();
   return {
     left: 0,
     top: topOffset,
@@ -1361,6 +1361,7 @@ function setWindowState(win, state) {
     windowState[win.id] = state;
     win.setAttribute("data-state", state);
   }
+  syncDockAutoHide();
 }
 
 function saveNormalBounds(win) {
@@ -1580,7 +1581,7 @@ function maximizeWindow(win, animate = true) {
     win.classList.add("size-transition");
   }
 
-  const usable = getUsableDesktopRect();
+  const usable = getUsableDesktopRect({ ignoreDockReserve: true });
   win.style.left = "0px";
   win.style.top = usable.top + "px";
   win.style.width = usable.width + "px";
@@ -1871,6 +1872,62 @@ const appDockTooltipEl = document.getElementById("afos-dock-tooltip");
 const dockCtxMenuEl = document.getElementById("afos-dock-context-menu");
 let activeDockTooltipBtn = null;
 let dockMenuReturnBtn = null;
+let dockHideTimer = null;
+
+const dockHotzoneEl = (() => {
+  if (!appDockEl || !appDockEl.parentNode) return null;
+  let hz = document.getElementById("afos-dock-hotzone");
+  if (!hz) {
+    hz = document.createElement("div");
+    hz.id = "afos-dock-hotzone";
+    hz.className = "afos-dock-hotzone";
+    hz.setAttribute("aria-hidden", "true");
+    appDockEl.parentNode.insertBefore(hz, appDockEl);
+  }
+  return hz;
+})();
+
+function syncDockAutoHide() {
+  if (!document.body || typeof windows === "undefined") return;
+  const anyVisibleMaximized = Array.from(windows).some(
+    w => isWindowVisibleOpen(w) && w.classList.contains("maximized")
+  );
+  document.body.classList.toggle("afos-dock-autohide", anyVisibleMaximized);
+  if (!anyVisibleMaximized && appDockEl) {
+    if (dockHideTimer) {
+      clearTimeout(dockHideTimer);
+      dockHideTimer = null;
+    }
+    appDockEl.classList.remove("is-revealed");
+  }
+}
+
+if (appDockEl && dockHotzoneEl) {
+  const revealDock = () => {
+    if (!document.body.classList.contains("afos-dock-autohide")) return;
+    if (dockHideTimer) {
+      clearTimeout(dockHideTimer);
+      dockHideTimer = null;
+    }
+    appDockEl.classList.add("is-revealed");
+  };
+  const scheduleDockAutoHide = () => {
+    if (!document.body.classList.contains("afos-dock-autohide")) return;
+    if (dockCtxMenuEl && !dockCtxMenuEl.classList.contains("hidden")) return;
+    if (dockHideTimer) clearTimeout(dockHideTimer);
+    dockHideTimer = setTimeout(() => {
+      dockHideTimer = null;
+      if (document.body.classList.contains("afos-dock-autohide")) {
+        appDockEl.classList.remove("is-revealed");
+      }
+    }, 260);
+  };
+  dockHotzoneEl.addEventListener("pointerenter", revealDock);
+  dockHotzoneEl.addEventListener("pointerleave", scheduleDockAutoHide);
+  appDockEl.addEventListener("pointerenter", revealDock);
+  appDockEl.addEventListener("pointerleave", scheduleDockAutoHide);
+  appDockEl.addEventListener("focusin", revealDock);
+}
 
 function showDockTooltip(btn) {
   if (!appDockTooltipEl || !appDockEl || !btn || isShellBlocked()) return;
@@ -2345,7 +2402,10 @@ function showSnapPreview(zone, usable) {
     snapPreviewEl.classList.add("hidden");
     return;
   }
-  const rect = getSnapRect(zone, usable);
+  const effectiveUsable = zone === "maximize"
+    ? getUsableDesktopRect({ ignoreDockReserve: true })
+    : usable;
+  const rect = getSnapRect(zone, effectiveUsable);
   if (!rect) {
     snapPreviewEl.classList.add("hidden");
     return;
