@@ -144,9 +144,12 @@
     return true;
   }
 
-  function closeWindow(id) {
+  function closeWindow(id, { force = false } = {}) {
     const entry = registry.get(id);
     if (!entry || !entry.winEl) return false;
+    if (!force && typeof entry.onBeforeClose === "function" && entry.onBeforeClose() === false) {
+      return false;
+    }
     entry.winEl.classList.add("hidden");
     entry.taskBtn?.classList.add("hidden");
     entry.taskBtn?.classList.remove("is-active");
@@ -293,7 +296,8 @@
     defaultLeft,
     defaultTop,
     onOpen = null,
-    onClose = null
+    onClose = null,
+    onBeforeClose = null
   }) {
     if (!id || !winEl) return null;
     const entry = {
@@ -310,7 +314,8 @@
       defaultLeft,
       defaultTop,
       onOpen,
-      onClose
+      onClose,
+      onBeforeClose
     };
     registry.set(id, entry);
 
@@ -594,6 +599,40 @@
     id: "instagram", winId: "instagram-confirm-window", taskId: "task-instagram", minId: "instagram-confirm-minimize",
     closeId: "instagram-confirm-close", cancelId: "instagram-confirm-cancel", yesId: "instagram-confirm-yes",
     url: "https://instagram.com/andrew__263739"
+  });
+
+  // -----------------------------
+  // CLASSIC WINDOWS XP PAINT (SHARED CORE ENGINE)
+  // -----------------------------
+  const lunaPaintWin = document.getElementById("paint-window");
+  const lunaPaintHost = document.getElementById("luna-paint-host");
+  const lunaPaintCtrl = (lunaPaintWin && lunaPaintHost && globalScope.fosCorePaintUI)
+    ? globalScope.fosCorePaintUI.mount({
+      containerEl: lunaPaintHost,
+      windowEl: lunaPaintWin,
+      appTitle: "Paint",
+      onRequestClose: () => closeWindow("paint", { force: true })
+    })
+    : null;
+
+  registerWindow({
+    id: "paint",
+    winEl: lunaPaintWin,
+    taskBtn: document.getElementById("task-paint"),
+    minBtn: document.getElementById("paint-minimize"),
+    maxBtn: document.getElementById("paint-maximize"),
+    closeBtn: document.getElementById("paint-close"),
+    defaultLeft: 130,
+    defaultTop: 36,
+    onOpen: () => lunaPaintCtrl?.syncUI?.(),
+    onBeforeClose: () => {
+      const st = lunaPaintCtrl?.getEngine?.()?.getState?.();
+      if (st?.dirty) {
+        lunaPaintCtrl.requestClose();
+        return false;
+      }
+      return true;
+    }
   });
 
   // -----------------------------
@@ -1167,6 +1206,8 @@
     allProgramsMenu?.classList.add("hidden");
     allProgramsBtn?.classList.remove("is-open");
     allProgramsBtn?.setAttribute("aria-expanded", "false");
+    accessoriesMenu?.classList.add("hidden");
+    accessoriesBtn?.setAttribute("aria-expanded", "false");
     ctxMenuEl?.classList.add("hidden");
   }
 
@@ -1242,13 +1283,35 @@
   startMenu?.addEventListener("click", (ev) => ev.stopPropagation());
   ctxMenuEl?.addEventListener("click", (ev) => ev.stopPropagation());
 
+  const accessoriesWrap = document.getElementById("luna-prog-accessories-wrap");
+  const accessoriesBtn = document.getElementById("luna-prog-accessories");
+  const accessoriesMenu = document.getElementById("luna-accessories-submenu");
+
   function toggleAllPrograms(force) {
     if (!allProgramsMenu || !allProgramsBtn) return;
     const open = typeof force === "boolean" ? force : allProgramsMenu.classList.contains("hidden");
     allProgramsMenu.classList.toggle("hidden", !open);
     allProgramsBtn.classList.toggle("is-open", open);
     allProgramsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) {
+      accessoriesMenu?.classList.add("hidden");
+      accessoriesBtn?.setAttribute("aria-expanded", "false");
+    }
   }
+
+  function setAccessoriesOpen(open) {
+    if (!accessoriesMenu || !accessoriesBtn) return;
+    accessoriesMenu.classList.toggle("hidden", !open);
+    accessoriesBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  accessoriesWrap?.addEventListener("mouseenter", () => setAccessoriesOpen(true));
+  accessoriesWrap?.addEventListener("mouseleave", () => setAccessoriesOpen(false));
+  accessoriesBtn?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    setAccessoriesOpen(accessoriesMenu?.classList.contains("hidden"));
+    playSound("click");
+  });
 
   allProgramsBtn?.addEventListener("click", (ev) => {
     ev.stopPropagation();
@@ -1259,6 +1322,7 @@
   function launchProgramAction(prog) {
     hideAllMenus();
     switch (prog) {
+      case "paint": openWindow("paint"); break;
       case "computer": openWindow("computer"); break;
       case "drive-d": openWindow("computer"); globalScope.lunaExplorer?.navigate?.("D:\\"); break;
       case "documents": openWindow("computer"); globalScope.lunaExplorer?.navigate?.("My Documents"); break;

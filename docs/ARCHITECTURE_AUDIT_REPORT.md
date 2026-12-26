@@ -6,13 +6,13 @@
 **Supporting Standard:** [NAMING_CONVENTION.md](NAMING_CONVENTION.md)  
 **Baseline State Audited (Stage 1):** Pre-migration `themes/` tree (`141` files on disk, `39.53 MB` / `41,445,166 bytes`, `40,567` lines of HTML/CSS/JS; `2` tracked deletions staged/pending from Quest removal: `themes/win11/js/monterey-beacon.js`, `themes/win11/js/monterey-quest.js`).
 
-> **Note:** Sections 1–13 preserve the immutable Stage 1 pre-refactoring baseline findings (`themes/` paths reflect that historical snapshot). Section 14 tracks the completed Stage 1–9 migration.
+> **Note:** Sections 1–13 preserve the immutable Stage 1 pre-refactoring baseline findings (`themes/` paths reflect that historical snapshot). Section 14 tracks the completed Stage 1–9 migration. Officially, **Monterey** uses a **macOS-inspired design with Windows-inspired features** (not Windows 11), and **Luna** is a **Windows XP-inspired desktop**.
 
 ---
 
 ## Executive Summary
 
-Fernando-OS is a zero-framework, pure-web dual-desktop simulation (**HTML5 + CSS3 + Vanilla JS**) containing two distinct OS shells — **Monterey** (Windows 11-inspired, currently under `themes/win11/`) and **Luna** (Windows XP-inspired, currently under `themes/winxp/`) — behind a shared root gateway (`index.html` → `boot-menu.html`).
+Fernando-OS is a zero-framework, pure-web dual-desktop simulation (**HTML5 + CSS3 + Vanilla JS**) containing two distinct OS shells — **Monterey** (macOS-inspired design with Windows-inspired features; legacy pre-migration directory `themes/win11/`) and **Luna** (Windows XP-inspired desktop; legacy pre-migration directory `themes/winxp/`) — behind a shared root gateway (`index.html` → `boot-menu.html`).
 
 While both environments are visually well-featured and functionally operational in headless Chromium (`0` runtime exceptions on tested load paths), the repository carries significant **structural coupling, monolith concentration, duplicated infrastructure, and asset hygiene debt**:
 

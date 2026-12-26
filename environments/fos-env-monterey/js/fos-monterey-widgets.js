@@ -604,6 +604,164 @@
     }
   });
 
+  registerWidgetType({
+    id: "now-playing",
+    name: "Now Playing",
+    category: "Media",
+    description: "Companion YouTube Music controls (requires YouTube Music window visible for playback).",
+    defaultWidth: 282,
+    defaultHeight: 178,
+    minWidth: 244,
+    minHeight: 150,
+    maxWidth: 420,
+    maxHeight: 260,
+    resizable: true,
+    allowMultiple: false,
+    render: (bodyEl) => {
+      const wrap = document.createElement("div");
+      wrap.className = "mw-now-playing";
+
+      const top = document.createElement("div");
+      top.className = "mw-np-top";
+
+      const thumb = document.createElement("img");
+      thumb.className = "mw-np-thumb";
+      thumb.src = "assets/icons/ytmusic.svg";
+      thumb.alt = "";
+
+      const meta = document.createElement("div");
+      meta.className = "mw-np-meta";
+
+      const title = document.createElement("div");
+      title.className = "mw-np-title";
+      const sub = document.createElement("div");
+      sub.className = "mw-np-sub";
+      const status = document.createElement("span");
+      status.className = "mw-np-status";
+      meta.append(title, sub, status);
+
+      top.append(thumb, meta);
+
+      const notice = document.createElement("div");
+      notice.className = "mw-np-notice hidden";
+
+      const progWrap = document.createElement("div");
+      progWrap.className = "mw-np-progress-wrap";
+      const progBar = document.createElement("div");
+      progBar.className = "mw-np-progress-bar";
+      const progFill = document.createElement("div");
+      progFill.className = "mw-np-progress-fill";
+      progBar.appendChild(progFill);
+      const timeText = document.createElement("span");
+      timeText.className = "mw-np-time";
+      progWrap.append(progBar, timeText);
+
+      const controls = document.createElement("div");
+      controls.className = "mw-np-controls";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "mw-chip-btn";
+      prevBtn.textContent = "‹";
+      prevBtn.title = "Previous track";
+      prevBtn.setAttribute("aria-label", "Previous track");
+
+      const playBtn = document.createElement("button");
+      playBtn.type = "button";
+      playBtn.className = "mw-chip-btn is-primary";
+      playBtn.textContent = "Play";
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "mw-chip-btn";
+      nextBtn.textContent = "›";
+      nextBtn.title = "Next track";
+      nextBtn.setAttribute("aria-label", "Next track");
+
+      const openAppBtn = document.createElement("button");
+      openAppBtn.type = "button";
+      openAppBtn.className = "mw-chip-btn mw-np-open-btn";
+      openAppBtn.textContent = "Return to App";
+
+      prevBtn.addEventListener("click", () => globalScope.afosYtMusic?.prevTrack?.());
+      playBtn.addEventListener("click", () => globalScope.afosYtMusic?.togglePlayPause?.());
+      nextBtn.addEventListener("click", () => globalScope.afosYtMusic?.nextTrack?.());
+      openAppBtn.addEventListener("click", () => globalScope.afosYtMusic?.openPlayerWindow?.());
+
+      controls.append(prevBtn, playBtn, nextBtn, openAppBtn);
+      wrap.append(top, notice, progWrap, controls);
+      bodyEl.appendChild(wrap);
+
+      const fmtSec = (sec) => {
+        const s = Number.isFinite(sec) && sec > 0 ? Math.floor(sec) : 0;
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${String(r).padStart(2, "0")}`;
+      };
+
+      const syncNowPlaying = () => {
+        const snap = globalScope.afosYtMusic?.getState?.();
+        if (!snap) {
+          title.textContent = "YouTube Music";
+          sub.textContent = "Open YouTube Music to load a playlist.";
+          status.textContent = "Idle";
+          status.className = "mw-np-status";
+          thumb.src = "assets/icons/ytmusic.svg";
+          notice.classList.add("hidden");
+          progFill.style.width = "0%";
+          timeText.textContent = "0:00 / 0:00";
+          playBtn.textContent = "Play";
+          playBtn.disabled = false;
+          prevBtn.disabled = true;
+          nextBtn.disabled = true;
+          return;
+        }
+
+        const isPlaying = snap.playerState === "playing";
+        title.textContent = snap.videoTitle || "No track loaded";
+        const metaParts = [];
+        if (snap.author) metaParts.push(snap.author);
+        if (snap.playlistCount > 0 && snap.playlistIndex >= 0) {
+          metaParts.push(`${snap.playlistIndex + 1}/${snap.playlistCount}`);
+        } else if (snap.playlistId) {
+          metaParts.push(`Playlist ${snap.playlistId}`);
+        }
+        sub.textContent = metaParts.join(" · ") || "Open YouTube Music to pick a playlist.";
+
+        const nextThumb = snap.thumbnailUrl || "assets/icons/ytmusic.svg";
+        if (thumb.getAttribute("src") !== nextThumb) {
+          thumb.src = nextThumb;
+        }
+
+        status.textContent = snap.errorText ? "Error" : (snap.statusText || "Idle");
+        status.className = "mw-np-status" + (isPlaying ? " is-playing" : "") + (snap.errorText ? " is-error" : "");
+
+        const warnMsg = snap.errorText || snap.complianceNotice || (!snap.windowVisible && snap.hasSource
+          ? "Player window not visible — reopen YouTube Music to play."
+          : "");
+        if (warnMsg) {
+          notice.textContent = warnMsg;
+          notice.classList.remove("hidden");
+        } else {
+          notice.classList.add("hidden");
+        }
+
+        const pct = snap.duration > 0 ? Math.min(100, Math.max(0, (snap.currentTime / snap.duration) * 100)) : 0;
+        progFill.style.width = `${pct.toFixed(1)}%`;
+        timeText.textContent = `${fmtSec(snap.currentTime)} / ${fmtSec(snap.duration)}`;
+
+        playBtn.textContent = isPlaying ? "Pause" : "Play";
+        playBtn.disabled = false;
+        prevBtn.disabled = !snap.hasSource || !snap.windowVisible;
+        nextBtn.disabled = !snap.hasSource || !snap.windowVisible;
+        openAppBtn.textContent = snap.windowVisible ? "Show Player" : "Return to App";
+      };
+
+      syncNowPlaying();
+      return { onEvent: syncNowPlaying };
+    }
+  });
+
   // -----------------------------
   // WIDGET RENDERING & INTERACTION
   // -----------------------------
@@ -1015,6 +1173,10 @@
     document.addEventListener(evtName, () => {
       eventCallbacks.forEach(fn => fn());
     });
+  });
+
+  document.addEventListener("afos:ytmusic-state", () => {
+    eventCallbacks.forEach(fn => fn());
   });
 
   loadState();

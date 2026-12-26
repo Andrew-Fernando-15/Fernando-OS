@@ -9,8 +9,8 @@
 
 1. [index.html](../index.html) displays the initial display/non-affiliation system notice and routes to [boot-menu.html](../boot-menu.html).
 2. [boot-menu.html](../boot-menu.html) offers clean entry into either isolated desktop:
-   - **Luna (Windows XP / AndrewXP):** [environments/fos-env-luna/boot.html](../environments/fos-env-luna/boot.html) -> `lockscreen.html` -> `desktop.html` (with optional `tricked.html` prank screen).
-   - **Monterey (Windows 11 / Mr.Fernando OS):** [environments/fos-env-monterey/boot.html](../environments/fos-env-monterey/boot.html) -> `lockscreen.html` -> `desktop.html`.
+   - **Monterey (macOS-inspired design with Windows-inspired features):** [environments/fos-env-monterey/boot.html](../environments/fos-env-monterey/boot.html) -> `lockscreen.html` -> `desktop.html`.
+   - **Luna (Windows XP-inspired desktop):** [environments/fos-env-luna/boot.html](../environments/fos-env-luna/boot.html) -> `lockscreen.html` -> `desktop.html` (with optional `tricked.html` prank screen).
 3. Power actions inside each environment navigate within that environment or back to `../../boot-menu.html`.
 
 ---

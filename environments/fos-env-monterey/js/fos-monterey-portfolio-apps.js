@@ -721,7 +721,7 @@
       : "Winter Seasonal Inactive (Activates Nov 15 – Jan 26)";
 
     const rows = [
-      ["Desktop Environment", "Monterey (Windows 11-inspired) · AF-OS"],
+      ["Desktop Environment", "Monterey (macOS-inspired design with Windows-inspired features) · AF-OS"],
       ["Release Line", profile.version || "AF-OS Monterey"],
       ["Architecture", profile.stack || "HTML5, CSS3, Vanilla JS"],
       ["Portfolio Author", profile.name || "Andrew Amirtharaj Fernando"],
@@ -1055,9 +1055,12 @@
       const autoSbOn = persApi ? persApi.isAutoScrollbarsEnabled() : true;
 
       settingsDynamicPane.appendChild(makeSettingsCard("Monterey Dock Size & Surfaces", (c) => {
+        const dockPinsCount = window.afosAppDock && typeof window.afosAppDock.getPinnedApps === "function"
+          ? window.afosAppDock.getPinnedApps().length
+          : 5;
         const p = document.createElement("p");
         p.className = "settings-pane-copy";
-        p.textContent = `Current Dock Size: ${curDockSize} · Window Glass Tint: ${tintOn ? "On" : "Off"} · Auto-Hide Scrollbars: ${autoSbOn ? "On" : "Off"}`;
+        p.textContent = `Current Dock Size: ${curDockSize} · Taskbar Pins: ${dockPinsCount} · Window Glass Tint: ${tintOn ? "On" : "Off"} · Auto-Hide Scrollbars: ${autoSbOn ? "On" : "Off"}`;
 
         const sizeRow = document.createElement("div");
         sizeRow.className = "settings-action-row";
@@ -1092,7 +1095,16 @@
           persApi?.setAutoScrollbarsEnabled(!autoSbOn, true);
           renderSettingsDynamicPane("desktop");
         });
-        fxRow.append(tintBtn, sbBtn);
+        const resetPinsBtn = document.createElement("button");
+        resetPinsBtn.type = "button";
+        resetPinsBtn.className = "afos-inline-btn";
+        resetPinsBtn.textContent = "Reset Taskbar Pins";
+        resetPinsBtn.addEventListener("click", () => {
+          window.afosAppDock?.resetPinnedApps?.();
+          window.afosSoundAndMotion?.play("toggle");
+          renderSettingsDynamicPane("desktop");
+        });
+        fxRow.append(tintBtn, sbBtn, resetPinsBtn);
         c.append(p, sizeRow, fxRow);
       }));
 
@@ -1240,6 +1252,12 @@
   });
 
   document.addEventListener("afos:widgets-change", () => {
+    if (activeSettingsPane === "desktop") {
+      renderSettingsDynamicPane("desktop");
+    }
+  });
+
+  document.addEventListener("afos:dock-change", () => {
     if (activeSettingsPane === "desktop") {
       renderSettingsDynamicPane("desktop");
     }

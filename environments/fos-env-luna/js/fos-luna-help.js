@@ -259,7 +259,7 @@
           title: "Windows XP Luna Visual Theme",
           icon: "assets/icons/xp/folder-font.png",
           location: "Display Properties -> Luna Theme",
-          description: "Classic Windows XP Luna Blue titlebars, Tahoma typography, beveled buttons, green Start pill, and royal-blue Task Pane styling maintained separately from Windows 11.",
+          description: "Classic Windows XP Luna Blue titlebars, Tahoma typography, beveled buttons, green Start pill, and royal-blue Task Pane styling maintained separately from Monterey.",
           actions: [
             {
               label: "View Luna Theme Tab",
@@ -406,7 +406,7 @@
     const h1 = document.createElement("h1");
     h1.textContent = "Windows XP Help & Support";
     const p = document.createElement("p");
-    p.textContent = "Welcome to AndrewXP Help and Support Center. Discover all programs, files, system tools, and customization features included in this Windows XP environment.";
+    p.textContent = "Welcome to AndrewXP Help and Support Center. Discover all programs, files, system tools, and customization features included in Luna, this Windows XP-inspired environment.";
     bannerCopy.append(h1, p);
     banner.append(emblem, bannerCopy);
 

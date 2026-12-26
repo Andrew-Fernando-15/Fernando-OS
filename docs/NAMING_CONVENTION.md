@@ -9,8 +9,8 @@
 
 | Internal Identity | Directory | Visible UI Branding (Preserved) | Purpose |
 |---|---|---|---|
-| **Luna** | `environments/fos-env-luna/` | Windows XP / AndrewXP | Classic Windows XP simulation |
-| **Monterey** | `environments/fos-env-monterey/` | Windows 11 / Mr.Fernando OS | Modern Windows 11-inspired shell |
+| **Monterey** | `environments/fos-env-monterey/` | Monterey / AF-OS | macOS-inspired design with Windows-inspired features |
+| **Luna** | `environments/fos-env-luna/` | Luna / AndrewXP | Classic Windows XP-inspired desktop simulation |
 | **Core Engine** | `core/` | — (Invisible infrastructure) | Environment-agnostic JS services (`github-fs`, `markdown`, `utils`) |
 | **Shared Assets** | `assets/` | — | Canonical font & SHA-256 deduplicated icons at repo root shared across both environments |
 | **Config** | `config/` | — | Structured non-UI metadata (profile, projects, theme catalogs) |

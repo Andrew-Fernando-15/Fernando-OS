@@ -48,7 +48,7 @@
 
     if (c === "monterey" || c === "secret" || c === "easteregg" || c === "neofetch") {
       print("AF-OS Monterey — Secret System Beacon");
-      print("  Environment : Monterey (Windows 11-inspired Web OS)");
+      print("  Environment : Monterey (macOS-inspired design with Windows-inspired features)");
       print("  Drive Mount : Local Disk (A:) -> github.com/Fateless-Shadow");
       print("  Tip         : Try blooming Click To Grow 4 times too!");
       return;

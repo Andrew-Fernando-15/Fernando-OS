@@ -4,18 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AF-OS Boot Menu — Windows XP &amp; Windows 11 | Fernando-OS</title>
-  <meta name="description" content="Choose a simulated desktop environment in the AF-OS Boot Menu by Andrew Amirtharaj Fernando: launch Windows XP (2001) or Windows 11 (2021).">
+  <title>AF-OS Boot Menu — Monterey &amp; Luna | Fernando-OS</title>
+  <meta name="description" content="Choose a desktop environment in the AF-OS Boot Menu by Andrew Amirtharaj Fernando: launch Monterey (macOS-inspired design with Windows-inspired features) or Luna (Windows XP-inspired desktop).">
   <link rel="canonical" href="https://andrewfernando.pages.dev/boot-menu">
   <link rel="icon" type="image/png" href="environments/fos-env-monterey/assets/images/logo.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="AF-OS Boot Menu — Windows XP &amp; Windows 11 | Fernando-OS">
-  <meta property="og:description" content="Choose a simulated desktop environment in the AF-OS Boot Menu by Andrew Amirtharaj Fernando: launch Windows XP (2001) or Windows 11 (2021).">
+  <meta property="og:title" content="AF-OS Boot Menu — Monterey &amp; Luna | Fernando-OS">
+  <meta property="og:description" content="Choose a desktop environment in the AF-OS Boot Menu by Andrew Amirtharaj Fernando: launch Monterey (macOS-inspired design with Windows-inspired features) or Luna (Windows XP-inspired desktop).">
   <meta property="og:url" content="https://andrewfernando.pages.dev/boot-menu">
   <meta property="og:image" content="https://andrewfernando.pages.dev/assets/seo/af-os-social-preview.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AF-OS Boot Menu — Windows XP &amp; Windows 11 | Fernando-OS">
-  <meta name="twitter:description" content="Choose a simulated desktop environment in the AF-OS Boot Menu by Andrew Amirtharaj Fernando: launch Windows XP (2001) or Windows 11 (2021).">
+  <meta name="twitter:title" content="AF-OS Boot Menu — Monterey &amp; Luna | Fernando-OS">
+  <meta name="twitter:description" content="Choose a desktop environment in the AF-OS Boot Menu by Andrew Amirtharaj Fernando: launch Monterey (macOS-inspired design with Windows-inspired features) or Luna (Windows XP-inspired desktop).">
   <meta name="twitter:image" content="https://andrewfernando.pages.dev/assets/seo/af-os-social-preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,22 +75,39 @@
     .options {
       display: flex;
       flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
       gap: 20px;
+      flex-wrap: wrap;
     }
 
     .option {
-      width: 160px;
+      width: 215px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      justify-content: center;
+      gap: 12px;
       text-decoration: none;
+      text-align: center;
       color: var(--text);
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 26px 16px 20px;
-      border-radius: 6px;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      padding: 26px 18px 20px;
+      border-radius: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .option--primary {
+      width: 256px;
+      border-color: rgba(111, 231, 212, 0.45);
+      background: linear-gradient(180deg, rgba(111, 231, 212, 0.08), var(--surface));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .option--primary .icon rect,
+    .option--primary .icon line {
+      stroke: var(--accent);
     }
 
     .option:hover,
@@ -98,6 +115,19 @@
       border-color: var(--border-hover);
       transform: translateY(-3px);
       outline: none;
+    }
+
+    .option-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(111, 231, 212, 0.35);
+      background: rgba(111, 231, 212, 0.08);
+      padding: 3px 8px;
+      border-radius: 999px;
     }
 
     .icon {
@@ -126,15 +156,16 @@
     }
 
     .option-label {
-      font-size: 14.5px;
+      font-size: 16px;
       font-weight: 600;
     }
 
     .option-tag {
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
-      color: var(--text-faint);
-      letter-spacing: 0.03em;
+      line-height: 1.45;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
     }
 
     .hint {
@@ -163,10 +194,16 @@
       color: var(--text-faint);
     }
 
-    @media (max-width:420px) {
+    @media (max-width:540px) {
       .options {
         flex-direction: column;
         align-items: center;
+        width: 100%;
+      }
+
+      .option,
+      .option--primary {
+        width: min(280px, 100%);
       }
     }
   </style>
@@ -178,6 +215,21 @@
   <h1>Select an environment</h1>
 
   <div class="options">
+    <a class="option option--primary" href="environments/fos-env-monterey/boot.html">
+      <span class="option-badge">Primary Experience</span>
+      <div class="icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="6" width="40" height="28" rx="2" stroke-width="2" />
+          <line x1="4" y1="14" x2="44" y2="14" stroke-width="2" />
+          <circle cx="9" cy="10" r="1.4" fill="currentColor" stroke="none" style="fill:var(--accent)" />
+          <line x1="18" y1="40" x2="30" y2="40" stroke-width="2" stroke-linecap="round" />
+          <line x1="24" y1="34" x2="24" y2="40" stroke-width="2" />
+        </svg>
+      </div>
+      <span class="option-label">Monterey</span>
+      <span class="option-tag">macOS-inspired design + Windows features</span>
+    </a>
+
     <a class="option" href="environments/fos-env-luna/boot.html">
       <div class="icon">
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -188,22 +240,8 @@
           <line x1="24" y1="34" x2="24" y2="40" stroke-width="2" />
         </svg>
       </div>
-      <span class="option-label">Windows XP</span>
-      <span class="option-tag">2001 edition</span>
-    </a>
-
-    <a class="option" href="environments/fos-env-monterey/boot.html">
-      <div class="icon">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="6" width="40" height="28" rx="2" stroke-width="2" />
-          <line x1="4" y1="14" x2="44" y2="14" stroke-width="2" />
-          <circle cx="9" cy="10" r="1.4" fill="currentColor" stroke="none" style="fill:var(--text-dim)" />
-          <line x1="18" y1="40" x2="30" y2="40" stroke-width="2" stroke-linecap="round" />
-          <line x1="24" y1="34" x2="24" y2="40" stroke-width="2" />
-        </svg>
-      </div>
-      <span class="option-label">Windows 11</span>
-      <span class="option-tag">2021 edition</span>
+      <span class="option-label">Luna</span>
+      <span class="option-tag">Windows XP-inspired</span>
     </a>
   </div>
 

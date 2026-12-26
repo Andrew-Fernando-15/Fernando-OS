@@ -1,4 +1,4 @@
-# AndrewXP – Windows XP Web Desktop (Luna Environment)
+# Luna — Windows XP-Inspired Desktop (AndrewXP)
 
 ![AndrewXP Desktop Screenshot](assets/wallpapers/Home_screen.png)
 
@@ -33,4 +33,4 @@ It recreates the classic XP Luna experience with a dual-column Welcome screen, g
 
 ## Running Locally
 
-From the repository root (`Fernando-OS`), serve over HTTP and navigate to `boot-menu.html` -> **Windows XP (Luna)** or directly to `environments/fos-env-luna/boot.html`.
+From the repository root (`Fernando-OS`), serve over HTTP and navigate to `boot-menu.html` -> **Luna** (`Windows XP-inspired`) or directly to `environments/fos-env-luna/boot.html`.

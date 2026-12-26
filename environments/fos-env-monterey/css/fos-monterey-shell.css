@@ -2321,6 +2321,22 @@ body.is-sleeping>*:not(#afos-sleep-screen) {
   object-fit: cover;
   flex-shrink: 0;
   pointer-events: none;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.afos-dock-item:hover .afos-dock-item__icon,
+.afos-dock-item:focus-visible .afos-dock-item__icon {
+  transform: translateY(-1px) scale(1.09);
+}
+
+.afos-dock-separator {
+  width: 1px;
+  height: 26px;
+  margin: 0 3px;
+  border-radius: 1px;
+  background: var(--af-border-strong);
+  flex-shrink: 0;
 }
 
 .afos-dock-item__pip {
@@ -2434,6 +2450,99 @@ body.is-sleeping>*:not(#afos-sleep-screen) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.afos-dock-context-menu {
+  position: fixed;
+  z-index: 9700;
+  min-width: 186px;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--af-surface-elevated);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--af-border-strong);
+  border-radius: 10px;
+  box-shadow: var(--af-shadow);
+  user-select: none;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+.afos-dock-context-menu.hidden {
+  display: none;
+  pointer-events: none;
+}
+
+.afos-dock-context-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 9px 6px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--af-border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--af-text);
+}
+
+.afos-dock-context-state {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--af-text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.afos-dock-context-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--af-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.afos-dock-context-item:hover:not(:disabled),
+.afos-dock-context-item:focus-visible:not(:disabled) {
+  background: var(--af-hover);
+  border-color: rgba(var(--accent-rgb, 126, 79, 212), 0.45);
+  outline: none;
+}
+
+.afos-dock-context-item:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.afos-dock-context-divider {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--af-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .afos-dock-item__icon {
+    transition: none !important;
+  }
+
+  .afos-dock-item:hover .afos-dock-item__icon,
+  .afos-dock-item:focus-visible .afos-dock-item__icon {
+    transform: none !important;
+  }
 }
 
 @media (max-width: 1120px) {

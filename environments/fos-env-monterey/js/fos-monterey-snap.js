@@ -1,6 +1,6 @@
 // =============================
 // AF-OS MONTEREY — SNAP LAYOUTS UI
-// Windows 11-inspired predefined layout selector integrated with window.afosAppManager.
+// Windows-inspired predefined Snap Layouts selector integrated with window.afosAppManager.
 // Does not duplicate window management; all bounds/snapping/restore remain centralized.
 // =============================
 

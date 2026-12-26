@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="imgSky" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="imgMountA" x1="12" y1="30" x2="40" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E293B"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="imgMountB" x1="30" y1="26" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0EA5E9"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="10" width="52" height="44" rx="9" fill="#E2E8F0"/>
+  <rect x="9" y="13" width="46" height="38" rx="6.5" fill="url(#imgSky)"/>
+  <circle cx="20.5" cy="23.5" r="5" fill="#FDE047"/>
+  <path d="M9 44.5L23.5 29L36 42L43.5 34.5L55 46V48.5C55 50 53.9 51 52.5 51H11.5C10.1 51 9 50 9 48.5V44.5Z" fill="url(#imgMountB)"/>
+  <path d="M9 46L22.5 31L42 51H11.5C10.1 51 9 49.9 9 48.5V46Z" fill="url(#imgMountA)" fill-opacity="0.9"/>
+</svg>

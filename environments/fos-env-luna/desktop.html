@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AndrewXP Desktop — Windows XP Edition | Fernando-OS</title>
-  <meta name="description" content="Explore AndrewXP, the Windows XP-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive apps, GitHub Local Disk (D:), and CMD mini-games." />
+  <title>Luna Desktop — Windows XP-Inspired | Fernando-OS</title>
+  <meta name="description" content="Explore Luna, the Windows XP-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive apps, GitHub Local Disk (D:), and CMD mini-games." />
   <link rel="canonical" href="https://andrewfernando.pages.dev/environments/fos-env-luna/desktop" />
   <link rel="icon" type="image/png" href="assets/icons/fdo_andrew.png" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="AndrewXP Desktop — Windows XP Edition | Fernando-OS" />
-  <meta property="og:description" content="Explore AndrewXP, the Windows XP-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive apps, GitHub Local Disk (D:), and CMD mini-games." />
+  <meta property="og:title" content="Luna Desktop — Windows XP-Inspired | Fernando-OS" />
+  <meta property="og:description" content="Explore Luna, the Windows XP-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive apps, GitHub Local Disk (D:), and CMD mini-games." />
   <meta property="og:url" content="https://andrewfernando.pages.dev/environments/fos-env-luna/desktop" />
   <meta property="og:image" content="https://andrewfernando.pages.dev/assets/seo/af-os-social-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="AndrewXP Desktop — Windows XP Edition | Fernando-OS" />
-  <meta name="twitter:description" content="Explore AndrewXP, the Windows XP-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive apps, GitHub Local Disk (D:), and CMD mini-games." />
+  <meta name="twitter:title" content="Luna Desktop — Windows XP-Inspired | Fernando-OS" />
+  <meta name="twitter:description" content="Explore Luna, the Windows XP-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive apps, GitHub Local Disk (D:), and CMD mini-games." />
   <meta name="twitter:image" content="https://andrewfernando.pages.dev/assets/seo/af-os-social-preview.jpg" />
   <link rel="stylesheet" href="css/fos-luna-base.css" />
   <link rel="stylesheet" href="css/fos-luna-shell.css" />
   <link rel="stylesheet" href="css/fos-luna-apps.css" />
+  <link rel="stylesheet" href="../../core/fos-core-paint.css" />
 </head>
 <body>
   <div id="desktop">
@@ -609,7 +610,7 @@
         <div class="about-shell">
           <!-- Top XP Utility Bar -->
           <div class="xp-top-bar">
-            <span class="xp-top-brand-tag">Personal Web Experience · Windows XP Edition</span>
+            <span class="xp-top-brand-tag">Personal Web Experience · Windows XP-inspired</span>
             <div class="xp-top-links">
               <span class="xp-top-link" data-about-nav="home">Home</span>
               <span class="xp-top-separator">|</span>
@@ -937,6 +938,22 @@
       <div class="luna-statusbar" id="luna-help-status">Windows XP Help &amp; Support · Welcome</div>
     </div>
 
+    <!-- Classic Windows XP Paint Window -->
+    <div id="paint-window" class="window hidden fos-paint-window" data-resizable="true">
+      <div class="window-titlebar">
+        <div class="fos-paint-title-group">
+          <img src="../../assets/icons/fos-shared-paint.svg" alt="" class="fos-paint-title-icon" />
+          <span class="fos-paint-title-text">Paint</span>
+        </div>
+        <div class="window-controls">
+          <button class="window-btn" id="paint-minimize" type="button" aria-label="Minimize window">_</button>
+          <button class="window-btn" id="paint-maximize" type="button" aria-label="Maximize window">□</button>
+          <button class="window-close" id="paint-close" type="button" aria-label="Close window">×</button>
+        </div>
+      </div>
+      <div class="window-body fos-paint-host" id="luna-paint-host"></div>
+    </div>
+
     <!-- Desktop Right-Click Context Menu -->
     <div id="luna-context-menu" class="luna-context-menu hidden" role="menu" aria-label="Desktop Context Menu">
       <button type="button" class="luna-ctx-item" data-ctx="arrange" role="menuitem">Arrange Icons By Name</button>
@@ -988,6 +1005,7 @@
         <button id="task-flower" class="task-button hidden" type="button">Click To Grow</button>
         <button id="task-blog" class="task-button hidden" type="button">Blog</button>
         <button id="task-help" class="task-button hidden" type="button">Help &amp; Support</button>
+        <button id="task-paint" class="task-button hidden" type="button">Paint</button>
       </div>
 
       <div class="taskbar-tray" id="luna-taskbar-tray">
@@ -1218,6 +1236,17 @@
 
       <!-- Cascading All Programs Submenu -->
       <div id="start-all-programs-menu" class="luna-all-programs-menu hidden" role="menu">
+        <div class="luna-prog-submenu-wrap" id="luna-prog-accessories-wrap">
+          <button type="button" class="luna-prog-item luna-prog-has-sub" id="luna-prog-accessories" aria-haspopup="menu" aria-expanded="false">
+            <img src="assets/icons/xp/folder-program.png" alt="" class="luna-prog-icon" />
+            <span>Accessories</span>
+            <span class="luna-prog-subarrow">▶</span>
+          </button>
+          <div id="luna-accessories-submenu" class="luna-accessories-submenu hidden" role="menu" aria-label="Accessories">
+            <button type="button" class="luna-prog-item" data-prog="paint"><img src="../../assets/icons/fos-shared-paint.svg" alt="" class="luna-prog-icon" />Paint</button>
+          </div>
+        </div>
+        <div class="luna-prog-sep"></div>
         <button type="button" class="luna-prog-item" data-prog="computer"><img src="assets/icons/xp/my-computer.png" alt="" class="luna-prog-icon" />My Computer</button>
         <button type="button" class="luna-prog-item" data-prog="drive-d"><img src="assets/icons/xp/hard-drive.png" alt="" class="luna-prog-icon" />Local Disk (D:) (GitHub)</button>
         <button type="button" class="luna-prog-item" data-prog="documents"><img src="assets/icons/xp/folder-document.png" alt="" class="luna-prog-icon" />My Documents</button>
@@ -1286,6 +1315,8 @@
   <script src="../../core/fos-core-utils.js"></script>
   <script src="js/fos-luna-sounds.js"></script>
   <script src="js/fos-luna-vfs.js"></script>
+  <script src="../../core/fos-core-paint-engine.js"></script>
+  <script src="../../core/fos-core-paint-ui.js"></script>
   <script src="js/fos-luna-shell.js"></script>
   <script src="../../core/fos-core-github-fs.js"></script>
   <script src="../../core/fos-core-markdown.js"></script>

@@ -264,9 +264,9 @@ async function runBrowserSuite() {
       aboutCard?.click();
       const flipFront = aboutCard ? !aboutCard.classList.contains("flipped") : false;
 
-      // Test Winter Snow starts OFF cleanly on desktop boot
+      // Test Winter Snow starts with snowfall ON and ground snow & clean OFF on desktop boot
       const snowSt = window.afosSeasonalSnow?.getSeasonState?.();
-      const snowOffAtStart = Boolean(snowSt && snowSt.snowfallEnabled === false && snowSt.groundSnowEnabled === false);
+      const snowStartOk = Boolean(snowSt && snowSt.snowfallEnabled === true && snowSt.groundSnowEnabled === false && snowSt.cleanEnabled === false);
 
       window.launchApp && window.launchApp("settings");
       window.afosWidgets?.autoArrange?.();
@@ -285,7 +285,7 @@ async function runBrowserSuite() {
         guideCats,
         guideDetailOk,
         aboutFlipOk: flipStart && flipBack && flipFront,
-        snowOffAtStart,
+        snowStartOk,
         wpThumbs: document.querySelectorAll("#wallpaper-options .wallpaper-thumb").length,
         appsCount: typeof getLaunchableApps === "function" ? getLaunchableApps().length : 0,
         gamesCount: window.afosGamesLauncher?.getCatalog ? window.afosGamesLauncher.getCatalog().length : 0,
@@ -319,7 +319,7 @@ async function runBrowserSuite() {
       mCheck.guideCats === 6 &&
       mCheck.guideDetailOk &&
       mCheck.aboutFlipOk &&
-      mCheck.snowOffAtStart &&
+      mCheck.snowStartOk &&
       mCheck.sharedLoaded &&
       mCheck.brokenImgs.length === 0 &&
       mCheck.appsCount >= 18 &&

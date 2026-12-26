@@ -1,5 +1,5 @@
 // =============================
-// AF-OS LUNA (WINDOWS XP) CONFIGURATION
+// AF-OS LUNA (WINDOWS XP-INSPIRED) CONFIGURATION
 // Non-UI wallpaper registry isolated strictly for environments/fos-env-luna/.
 // =============================
 

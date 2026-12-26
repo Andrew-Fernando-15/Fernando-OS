@@ -405,7 +405,7 @@
         id: `widget-${w.id}`,
         title: `${w.name} Widget`,
         subtitle: "Widget",
-        icon: "assets/images/logo.png",
+        icon: "assets/icons/widgets.svg",
         run: () => window.afosWidgets.openManager()
       }));
 
@@ -453,7 +453,7 @@
             id: `file-${item.repo}-${item.path}`,
             title: item.name,
             subtitle: item.kind === "folder" ? `Folder · ${item.repo}` : `File · ${item.repo}`,
-            icon: "assets/icons/File.png",
+            icon: item.isReadme ? "assets/icons/readme-viewer.svg" : (item.isImage ? "assets/icons/image-viewer.svg" : "assets/icons/File.png"),
             run: () => {
               if (item.kind === "folder") {
                 if (typeof launchApp === "function") launchApp("files");

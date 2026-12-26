@@ -267,6 +267,19 @@
     CLOSED: "CLOSED"
   });
 
+  // =============================
+  // YOUTUBE MUSIC PLAYLIST CONFIGURATION
+  // Paste your YouTube Playlist URL or Playlist ID into defaultPlaylistInput
+  // (for example: "PL..." or "https://www.youtube.com/playlist?list=PL...").
+  // Leave empty ("") until you insert your curated playlist.
+  // =============================
+  const montereyYtMusicConfig = Object.freeze({
+    defaultPlaylistInput: "",
+    allowVisitorPlaylistInput: true,
+    playerMinWidth: 480,
+    playerMinHeight: 270
+  });
+
   const appRegistry = [
     {
       id: "files",
@@ -329,7 +342,7 @@
       name: "Widgets",
       title: "Widgets",
       windowId: "widgets-window",
-      icon: "assets/images/logo.png",
+      icon: "assets/icons/widgets.svg",
       type: "app",
       category: "system",
       launchable: true,
@@ -358,7 +371,7 @@
       name: "Help",
       title: "Help",
       windowId: "help-window",
-      icon: "assets/images/logo.png",
+      icon: "assets/icons/help.svg",
       type: "app",
       category: "system",
       launchable: true,
@@ -461,7 +474,7 @@
       windowId: "portfolio-window",
       parentAppId: "projects",
       isShortcut: true,
-      icon: "assets/icons/project.png",
+      icon: "assets/images/WinXP.png",
       type: "social",
       category: "projects",
       launchable: true,
@@ -493,7 +506,7 @@
       name: "Calculator",
       title: "Calculator",
       windowId: "calc-window",
-      icon: "assets/images/logo.png",
+      icon: "assets/icons/calculator.svg",
       type: "app",
       category: "applications",
       launchable: true,
@@ -507,7 +520,7 @@
       name: "Notepad",
       title: "Notepad",
       windowId: "notepad-window",
-      icon: "assets/icons/word.png",
+      icon: "assets/icons/notepad.svg",
       type: "app",
       category: "applications",
       launchable: true,
@@ -521,7 +534,7 @@
       name: "System Information",
       title: "System Information",
       windowId: "sysinfo-window",
-      icon: "assets/images/Settings.png",
+      icon: "assets/icons/sysinfo.svg",
       type: "app",
       category: "system",
       launchable: true,
@@ -535,7 +548,7 @@
       name: "Project Viewer",
       title: "Project Viewer",
       windowId: "viewer-window",
-      icon: "assets/icons/project.png",
+      icon: "assets/icons/project-viewer.svg",
       type: "app",
       category: "projects",
       launchable: true,
@@ -549,7 +562,7 @@
       name: "README Viewer",
       title: "README.md",
       windowId: "readme-viewer-window",
-      icon: "assets/icons/File.png",
+      icon: "assets/icons/readme-viewer.svg",
       type: "app",
       category: "projects",
       launchable: true,
@@ -563,7 +576,7 @@
       name: "Image Viewer",
       title: "AF-OS Image Viewer",
       windowId: "image-viewer-window",
-      icon: "assets/icons/File.png",
+      icon: "assets/icons/image-viewer.svg",
       type: "app",
       category: "applications",
       launchable: true,
@@ -585,6 +598,34 @@
       defaultState: "normal",
       defaultPinned: true,
       keywords: ["guide", "directory", "map", "overview", "explore", "fernando-os", "features"]
+    },
+    {
+      id: "ytmusic",
+      name: "YouTube Music",
+      title: "YouTube Music",
+      windowId: "ytmusic-window",
+      icon: "assets/icons/ytmusic.svg",
+      type: "app",
+      category: "applications",
+      launchable: true,
+      multiInstance: false,
+      defaultState: "normal",
+      defaultPinned: false,
+      keywords: ["youtube", "music", "yt music", "playlist", "video", "player", "songs", "media"]
+    },
+    {
+      id: "paint",
+      name: "Paint [WinXP]",
+      title: "Paint [WinXP]",
+      windowId: "paint-window",
+      icon: "../../assets/icons/fos-shared-paint.svg",
+      type: "app",
+      category: "applications",
+      launchable: true,
+      multiInstance: false,
+      defaultState: "normal",
+      defaultPinned: false,
+      keywords: ["paint", "mspaint", "draw", "canvas", "sketch", "xp", "winxp", "image", "editor"]
     }
   ];
 
@@ -616,7 +657,8 @@
     AFOS_APP_LIFECYCLE,
     appRegistry,
     afosSettingsIndex,
-    gameIcons
+    gameIcons,
+    ytMusicConfig: montereyYtMusicConfig
   });
 
   // Compatibility globals for existing consumers
@@ -627,4 +669,5 @@
   globalScope.appRegistry = appRegistry;
   globalScope.afosSettingsIndex = afosSettingsIndex;
   globalScope.gameIcons = gameIcons;
+  globalScope.montereyYtMusicConfig = montereyYtMusicConfig;
 })(window);

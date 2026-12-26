@@ -3,18 +3,18 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Monterey Desktop — Windows 11 Edition | Fernando-OS</title>
-    <meta name="description" content="Explore the Monterey Windows 11-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive windows, apps, Start menu, and terminal.">
+    <title>Monterey Desktop — macOS &amp; Windows Hybrid | Fernando-OS</title>
+    <meta name="description" content="Explore Monterey in Fernando-OS by Andrew Amirtharaj Fernando: a macOS-inspired design with Windows-inspired features, floating dock, interactive windows, apps, Start menu, and terminal.">
     <link rel="canonical" href="https://andrewfernando.pages.dev/environments/fos-env-monterey/desktop">
     <link rel="icon" type="image/png" href="assets/images/logo.png">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Monterey Desktop — Windows 11 Edition | Fernando-OS">
-    <meta property="og:description" content="Explore the Monterey Windows 11-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive windows, apps, Start menu, and terminal.">
+    <meta property="og:title" content="Monterey Desktop — macOS &amp; Windows Hybrid | Fernando-OS">
+    <meta property="og:description" content="Explore Monterey in Fernando-OS by Andrew Amirtharaj Fernando: a macOS-inspired design with Windows-inspired features, floating dock, interactive windows, apps, Start menu, and terminal.">
     <meta property="og:url" content="https://andrewfernando.pages.dev/environments/fos-env-monterey/desktop">
     <meta property="og:image" content="https://andrewfernando.pages.dev/assets/seo/af-os-social-preview.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Monterey Desktop — Windows 11 Edition | Fernando-OS">
-    <meta name="twitter:description" content="Explore the Monterey Windows 11-inspired desktop in Fernando-OS by Andrew Amirtharaj Fernando, with interactive windows, apps, Start menu, and terminal.">
+    <meta name="twitter:title" content="Monterey Desktop — macOS &amp; Windows Hybrid | Fernando-OS">
+    <meta name="twitter:description" content="Explore Monterey in Fernando-OS by Andrew Amirtharaj Fernando: a macOS-inspired design with Windows-inspired features, floating dock, interactive windows, apps, Start menu, and terminal.">
     <meta name="twitter:image" content="https://andrewfernando.pages.dev/assets/seo/af-os-social-preview.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +23,8 @@
     <link rel="stylesheet" href="css/fos-monterey-shell.css">
     <link rel="stylesheet" href="css/fos-monterey-apps.css">
     <link rel="stylesheet" href="css/fos-monterey-features.css">
+    <link rel="stylesheet" href="css/fos-monterey-ytmusic.css">
+    <link rel="stylesheet" href="../../core/fos-core-paint.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 </head>
 
@@ -1819,6 +1821,129 @@
         <div class="window-body monterey-guide-body" id="monterey-guide-body"></div>
     </div>
 
+    <!-- YOUTUBE MUSIC APPLICATION WINDOW -->
+    <div class="window hidden window-app" id="ytmusic-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>YouTube Music</span>
+        </div>
+        <div class="window-body ytm-body">
+            <header class="ytm-header">
+                <div class="ytm-brand">
+                    <img src="assets/icons/ytmusic.svg" alt="" class="ytm-brand-icon">
+                    <div class="ytm-brand-text">
+                        <span class="ytm-brand-title">YouTube Music</span>
+                        <span id="ytm-status-pill" class="ytm-status-pill">Idle</span>
+                    </div>
+                </div>
+                <form id="ytm-playlist-form" class="ytm-playlist-form" role="search">
+                    <input id="ytm-playlist-input" class="ytm-playlist-input" type="text"
+                        placeholder="Paste YouTube Playlist URL / ID or Video URL..."
+                        aria-label="YouTube playlist or video URL or ID">
+                    <button id="ytm-load-btn" type="submit" class="afos-inline-btn is-primary">Load</button>
+                    <button id="ytm-reset-btn" type="button" class="afos-inline-btn">Reset</button>
+                </form>
+                <div class="ytm-header-actions">
+                    <button id="ytm-desktop-mode-btn" type="button" class="afos-inline-btn ytm-mode-btn"
+                        aria-pressed="false">Desktop Music Mode</button>
+                    <a id="ytm-external-link" class="afos-inline-btn" href="https://music.youtube.com/" target="_blank"
+                        rel="noopener noreferrer">Open on YouTube</a>
+                </div>
+            </header>
+
+            <div id="ytm-banner" class="ytm-banner hidden" role="status" aria-live="polite">
+                <span id="ytm-banner-msg"></span>
+                <button id="ytm-banner-action" type="button" class="afos-inline-btn hidden">Retry</button>
+            </div>
+
+            <div class="ytm-workspace">
+                <section class="ytm-player-col" aria-label="YouTube Player">
+                    <div class="ytm-player-stage">
+                        <div id="ytm-player-mount" class="ytm-player-mount"></div>
+                        <div id="ytm-empty-overlay" class="ytm-empty-overlay">
+                            <img src="assets/icons/ytmusic.svg" alt="">
+                            <h3 id="ytm-empty-title" class="ytm-empty-title">No Curated Playlist Configured Yet</h3>
+                            <p id="ytm-empty-desc" class="ytm-empty-desc">
+                                Paste any public YouTube playlist URL or ID above to start listening via the official
+                                YouTube player, or set <code>defaultPlaylistInput</code> in
+                                <code>config/fos-monterey-config.js</code>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ytm-nowbar">
+                        <div class="ytm-track-row">
+                            <div class="ytm-track-info">
+                                <div id="ytm-track-title" class="ytm-track-title">No track loaded</div>
+                                <div id="ytm-track-meta" class="ytm-track-meta">Paste a YouTube playlist URL or ID above
+                                    to begin.</div>
+                            </div>
+                        </div>
+
+                        <div class="ytm-seek-row">
+                            <span id="ytm-time-current" class="ytm-time-label">0:00</span>
+                            <input id="ytm-seek-slider" class="ytm-slider ytm-seek-slider" type="range" min="0"
+                                max="100" value="0" aria-label="Seek track position">
+                            <span id="ytm-time-duration" class="ytm-time-label">0:00</span>
+                        </div>
+
+                        <div class="ytm-controls-row">
+                            <div class="ytm-transport-btns">
+                                <button id="ytm-shuffle-btn" type="button" class="ytm-ctrl-btn"
+                                    aria-pressed="false">Shuffle</button>
+                                <button id="ytm-prev-btn" type="button" class="ytm-ctrl-btn">Prev</button>
+                                <button id="ytm-playpause-btn" type="button"
+                                    class="ytm-ctrl-btn is-primary">Play</button>
+                                <button id="ytm-next-btn" type="button" class="ytm-ctrl-btn">Next</button>
+                                <button id="ytm-repeat-btn" type="button" class="ytm-ctrl-btn">Repeat: Off</button>
+                            </div>
+                            <div class="ytm-volume-wrap">
+                                <button id="ytm-mute-btn" type="button" class="ytm-ctrl-btn">Mute</button>
+                                <input id="ytm-volume-slider" class="ytm-slider ytm-volume-slider" type="range" min="0"
+                                    max="100" value="80" aria-label="YouTube Music volume">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="ytm-queue-col" aria-label="Playlist queue">
+                    <div class="ytm-queue-header">
+                        <div class="ytm-queue-title-wrap">
+                            <span class="ytm-queue-title">Queue</span>
+                            <span id="ytm-queue-count" class="ytm-queue-count">0 tracks</span>
+                        </div>
+                        <button id="ytm-reload-btn" type="button" class="afos-inline-btn">Reload</button>
+                    </div>
+                    <div class="ytm-queue-note">
+                        Uses the official YouTube IFrame API (no Data API key required). Track titles and channels update
+                        as videos cue or play.
+                    </div>
+                    <div id="ytm-queue-list" class="ytm-queue-list" role="listbox" aria-label="Playlist tracks"></div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLASSIC WINDOWS XP PAINT WINDOW -->
+    <div class="window hidden window-app fos-paint-window" id="paint-window">
+        <div class="window-header">
+            <div class="fos-paint-title-group">
+                <img src="../../assets/icons/fos-shared-paint.svg" alt="" class="fos-paint-title-icon">
+                <span class="fos-paint-title-text">Paint [WinXP]</span>
+            </div>
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+        </div>
+        <div class="window-body fos-paint-host" id="monterey-paint-host"></div>
+    </div>
+
     <div id="desktop-menu" class="context-menu" role="menu" aria-label="Desktop options" aria-hidden="true">
         <button type="button" id="ctx-refresh-desktop" role="menuitem">Refresh Desktop</button>
         <button type="button" id="ctx-arrange-icons" role="menuitem">Arrange Desktop Icons</button>
@@ -1908,6 +2033,8 @@
         <div id="afos-app-dock-items" class="afos-app-dock__items" role="list"></div>
         <div id="afos-dock-tooltip" class="afos-dock-tooltip hidden" role="tooltip" aria-hidden="true"></div>
     </nav>
+    <div id="afos-dock-context-menu" class="afos-dock-context-menu hidden" role="menu"
+        aria-label="Taskbar item options" aria-hidden="true"></div>
 
     <div id="toast-container"></div>
 
@@ -1946,6 +2073,8 @@
     <script src="js/fos-monterey-readme-viewer.js"></script>
     <script src="js/fos-monterey-image-viewer.js"></script>
     <script src="js/fos-monterey-notifications.js"></script>
+    <script src="../../core/fos-core-paint-engine.js"></script>
+    <script src="../../core/fos-core-paint-ui.js"></script>
     <script src="js/fos-monterey-shell.js"></script>
     <script src="js/fos-monterey-terminal.js"></script>
     <script src="js/fos-monterey-snap.js"></script>
@@ -1954,6 +2083,7 @@
     <script src="js/fos-monterey-portfolio-apps.js"></script>
     <script src="js/fos-monterey-system-bar.js"></script>
     <script src="js/fos-monterey-widgets.js"></script>
+    <script src="js/fos-monterey-ytmusic.js"></script>
     <script src="js/fos-monterey-guide.js"></script>
 
 </body>

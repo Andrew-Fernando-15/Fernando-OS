@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="notePage" x1="12" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="noteHead" x1="12" y1="8" x2="50" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect x="11" y="9" width="38" height="48" rx="6" fill="url(#notePage)" stroke="#94A3B8" stroke-width="1.5"/>
+  <path d="M11 15C11 11.7 13.7 9 17 9H43C46.3 9 49 11.7 49 15V19H11V15Z" fill="url(#noteHead)"/>
+  <rect x="17" y="6" width="4" height="6.5" rx="2" fill="#0369A1"/>
+  <rect x="28" y="6" width="4" height="6.5" rx="2" fill="#0369A1"/>
+  <rect x="39" y="6" width="4" height="6.5" rx="2" fill="#0369A1"/>
+  <rect x="17" y="26" width="24" height="3" rx="1.5" fill="#94A3B8"/>
+  <rect x="17" y="34" width="21" height="3" rx="1.5" fill="#94A3B8"/>
+  <rect x="17" y="42" width="16" height="3" rx="1.5" fill="#CBD5E1"/>
+  <path d="M40 47.5L51.5 36C52.6 34.9 54.4 34.9 55.5 36C56.6 37.1 56.6 38.9 55.5 40L44 51.5L38 53L40 47.5Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>

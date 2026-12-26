@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ytmDisc" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF1E42"/>
+      <stop offset="1" stop-color="#CC0022"/>
+    </linearGradient>
+    <linearGradient id="ytmRing" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#FFD6DD" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="27" fill="url(#ytmDisc)" stroke="#FF6B81" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="18" stroke="url(#ytmRing)" stroke-width="2.4"/>
+  <circle cx="32" cy="32" r="13.5" fill="#B8001D" fill-opacity="0.55"/>
+  <path d="M27.5 23.8L41.5 32L27.5 40.2V23.8Z" fill="#FFFFFF"/>
+</svg>

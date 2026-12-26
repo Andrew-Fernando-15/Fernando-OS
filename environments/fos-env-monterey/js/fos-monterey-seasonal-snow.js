@@ -15,7 +15,7 @@
   const BASE_GROW_PX_PER_SEC = 0.95;
 
   const seasonState = {
-    snowfallEnabled: false,
+    snowfallEnabled: true,
     groundSnowEnabled: false,
     cleanEnabled: false
   };

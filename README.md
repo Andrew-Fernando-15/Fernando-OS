@@ -16,17 +16,17 @@ Instead of navigating a traditional static portfolio website, visitors can inter
 
 ## ✨ Environments
 
-### Windows 11 — Monterey
-A modern desktop-inspired environment featuring:
-- Interactive desktop and taskbar.
-- Application windows and navigation.
-- Start menu and built-in applications.
-- File Explorer and project exploration.
+### Monterey — macOS-inspired design with Windows-inspired features
+A hybrid desktop simulation combining macOS-inspired visual design with selected Windows-inspired functionality, featuring:
+- Floating dock, modern desktop aesthetics, and top system bar.
+- Draggable, snapping application windows and interactive navigation.
+- Start menu, Universal Search, and built-in applications.
+- File Explorer and GitHub-backed project exploration.
 - Widgets and personalization.
 - Games and interactive experiences.
 - Permanent visitor guide.
 
-### Windows XP — Luna
+### Luna — Windows XP-inspired desktop
 A classic Windows XP-inspired environment featuring:
 - Traditional desktop interface.
 - Start menu and taskbar.

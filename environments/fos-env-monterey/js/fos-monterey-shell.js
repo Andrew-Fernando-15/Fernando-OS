@@ -13,6 +13,9 @@ let activeWindowId = null;
 // =============================
 
 const PINNED_STORAGE_KEY = "mrFernandoOS.pinnedApps";
+const DOCK_PINNED_STORAGE_KEY = "monterey.dock.pinnedApps.v1";
+const DEFAULT_DOCK_PINNED_APP_IDS = Object.freeze(["click-to-grow", "about", "terminal", "files", "settings"]);
+const FIXED_DOCK_APP_IDS = DEFAULT_DOCK_PINNED_APP_IDS;
 const RECENT_STORAGE_KEY = "mrFernandoOS.recentApps";
 const MAX_RECENT_APPS = 4;
 
@@ -264,6 +267,144 @@ function savePinnedApps(ids) {
 }
 
 let pinnedAppIds = loadPinnedApps();
+
+function getDockPinEligibleIds() {
+  return new Set(
+    getRegistryList()
+      .filter(a => !a.isShortcut && a.launchable !== false && document.getElementById(a.windowId))
+      .map(a => a.id)
+  );
+}
+
+function resolveCanonicalDockAppId(appId) {
+  const entry = getAppEntry(appId);
+  if (!entry || entry.launchable === false) return null;
+  const primary = entry.isShortcut
+    ? getAppEntry(entry.parentAppId || entry.windowId)
+    : entry;
+  if (!primary || primary.isShortcut || primary.launchable === false) return null;
+  return document.getElementById(primary.windowId) ? primary.id : null;
+}
+
+function loadDockPinnedApps() {
+  const validIds = getDockPinEligibleIds();
+  try {
+    const raw = localStorage.getItem(DOCK_PINNED_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const clean = Array.from(new Set(parsed.map(resolveCanonicalDockAppId))).filter(id => id && validIds.has(id));
+        if (clean.length > 0 || parsed.length === 0) {
+          return clean;
+        }
+      }
+    }
+  } catch (_) {}
+  return DEFAULT_DOCK_PINNED_APP_IDS.filter(id => validIds.has(id));
+}
+
+function saveDockPinnedApps(ids) {
+  try {
+    localStorage.setItem(DOCK_PINNED_STORAGE_KEY, JSON.stringify(ids));
+  } catch (_) {}
+}
+
+let dockPinnedAppIds = loadDockPinnedApps();
+let runningDockOrder = [];
+
+function isAppPinnedToDock(appId) {
+  const canonicalId = resolveCanonicalDockAppId(appId);
+  return Boolean(canonicalId && dockPinnedAppIds.includes(canonicalId));
+}
+
+function emitDockChange(action, appId = null) {
+  if (typeof document !== "undefined" && typeof CustomEvent === "function") {
+    document.dispatchEvent(new CustomEvent("afos:dock-change", {
+      detail: {
+        action,
+        appId,
+        pinnedApps: [...dockPinnedAppIds],
+        runningApps: [...runningDockOrder]
+      }
+    }));
+  }
+}
+
+function syncStartDockPinButtons() {
+  if (!startGrid) return;
+  startGrid.querySelectorAll(".start-app-row").forEach(row => {
+    const btn = row.querySelector(".icon");
+    const dockBtn = row.querySelector(".start-dock-pin-toggle");
+    if (!btn || !dockBtn) return;
+    const appId = btn.dataset.appId;
+    const entry = getAppEntry(appId);
+    const labelName = entry ? (entry.name || entry.title || appId) : appId;
+    const pinned = isAppPinnedToDock(appId);
+    dockBtn.classList.toggle("pinned", pinned);
+    dockBtn.textContent = pinned ? "Dock ✓" : "+ Dock";
+    dockBtn.title = pinned ? "Unpin from Taskbar Dock" : "Pin to Taskbar Dock";
+    dockBtn.setAttribute("aria-pressed", pinned ? "true" : "false");
+    dockBtn.setAttribute("aria-label", pinned ? `Unpin ${labelName} from taskbar` : `Pin ${labelName} to taskbar`);
+  });
+}
+
+function pinAppToDock(appId) {
+  const canonicalId = resolveCanonicalDockAppId(appId);
+  if (!canonicalId) return false;
+  if (!dockPinnedAppIds.includes(canonicalId)) {
+    dockPinnedAppIds = [...dockPinnedAppIds, canonicalId];
+    saveDockPinnedApps(dockPinnedAppIds);
+    renderAppDock();
+    syncStartDockPinButtons();
+    emitDockChange("pin", canonicalId);
+  }
+  return true;
+}
+
+function unpinAppFromDock(appId) {
+  const canonicalId = resolveCanonicalDockAppId(appId);
+  if (!canonicalId || !dockPinnedAppIds.includes(canonicalId)) return false;
+  dockPinnedAppIds = dockPinnedAppIds.filter(id => id !== canonicalId);
+  saveDockPinnedApps(dockPinnedAppIds);
+  renderAppDock();
+  syncStartDockPinButtons();
+  emitDockChange("unpin", canonicalId);
+  return true;
+}
+
+function toggleDockPinApp(appId) {
+  const canonicalId = resolveCanonicalDockAppId(appId);
+  if (!canonicalId) return false;
+  return dockPinnedAppIds.includes(canonicalId)
+    ? unpinAppFromDock(canonicalId)
+    : pinAppToDock(canonicalId);
+}
+
+function moveDockPinnedApp(appId, delta) {
+  const canonicalId = resolveCanonicalDockAppId(appId);
+  if (!canonicalId) return false;
+  const idx = dockPinnedAppIds.indexOf(canonicalId);
+  if (idx === -1) return false;
+  const targetIdx = idx + delta;
+  if (targetIdx < 0 || targetIdx >= dockPinnedAppIds.length) return false;
+  const next = [...dockPinnedAppIds];
+  [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+  dockPinnedAppIds = next;
+  saveDockPinnedApps(dockPinnedAppIds);
+  renderAppDock();
+  emitDockChange("reorder", canonicalId);
+  return true;
+}
+
+function resetDockPinnedApps() {
+  const validIds = getDockPinEligibleIds();
+  dockPinnedAppIds = DEFAULT_DOCK_PINNED_APP_IDS.filter(id => validIds.has(id));
+  saveDockPinnedApps(dockPinnedAppIds);
+  renderAppDock();
+  syncStartDockPinButtons();
+  emitDockChange("reset", null);
+  return [...dockPinnedAppIds];
+}
 
 function loadRecentApps() {
   const validIds = new Set(getRegistryList().map(a => a.id));
@@ -800,6 +941,21 @@ function renderAppsList() {
     row.appendChild(btn);
 
     if (!app.isShortcut) {
+      const dockPinned = isAppPinnedToDock(app.id);
+      const dockPinBtn = document.createElement("button");
+      dockPinBtn.type = "button";
+      dockPinBtn.className = "start-dock-pin-toggle" + (dockPinned ? " pinned" : "");
+      dockPinBtn.textContent = dockPinned ? "Dock ✓" : "+ Dock";
+      dockPinBtn.title = dockPinned ? "Unpin from Taskbar Dock" : "Pin to Taskbar Dock";
+      dockPinBtn.setAttribute("aria-pressed", dockPinned ? "true" : "false");
+      dockPinBtn.setAttribute("aria-label", dockPinned ? `Unpin ${appTitle} from taskbar` : `Pin ${appTitle} to taskbar`);
+      dockPinBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleDockPinApp(app.id);
+        window.afosSoundAndMotion?.play("toggle");
+      });
+      row.appendChild(dockPinBtn);
+
       const isPinned = pinnedAppIds.includes(app.id);
       const pinBtn = document.createElement("button");
       pinBtn.type = "button";
@@ -874,7 +1030,7 @@ function clampDesktopIconPos(icon, left, top) {
   const minLeft = 8;
   const maxLeft = Math.max(minLeft, usable.width - iconW - 8);
   const minTop = usable.top + 8;
-  const maxTop = Math.max(minTop, usable.top + usable.height - iconH - 78);
+  const maxTop = Math.max(minTop, usable.top + usable.height - iconH - 8);
   return {
     left: Math.round(clamp(left, minLeft, maxLeft)),
     top: Math.round(clamp(top, minTop, maxTop))
@@ -998,14 +1154,19 @@ desktopIconEls.forEach(icon => {
 });
 
 document.querySelector(".desktop")?.addEventListener("click", (e) => {
+  hideDockContextMenu();
   if (!e.target.closest(".icon")) {
     clearDesktopIconSelection();
+  }
+  if (!e.target.closest(".window, .icon, #afos-app-dock, #afos-dock-context-menu, #start-menu, #afos-system-bar, .monterey-widget-card, #desktop-menu, #monterey-snap-popover")) {
+    clearActiveWindowFocus();
   }
 });
 
 if (startMenu) {
   startMenu.addEventListener("click", (e) => {
     e.stopPropagation();
+    hideDockContextMenu();
     if (
       typeof closePowerMenu === "function" &&
       !e.target.closest("#start-power-btn") &&
@@ -1016,7 +1177,10 @@ if (startMenu) {
   });
 }
 
-document.addEventListener("click", () => {
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#afos-dock-context-menu")) {
+    hideDockContextMenu();
+  }
   closeStartMenu();
   if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
     window.afosSystemBar.closeAllPopups(true);
@@ -1130,17 +1294,55 @@ function clamp(value, min, max) {
   return value < min ? min : (value > max ? max : value);
 }
 
+function getDockReservePx() {
+  const dockEl = document.getElementById("afos-app-dock");
+  if (!dockEl || dockEl.classList.contains("is-empty") || dockEl.getAttribute("aria-hidden") === "true") {
+    return 0;
+  }
+  const vh = document.documentElement.clientHeight || window.innerHeight || 800;
+  const rect = dockEl.getBoundingClientRect ? dockEl.getBoundingClientRect() : null;
+  if (rect && rect.height > 0 && rect.top > 0 && rect.top < vh) {
+    return Math.round(clamp((vh - rect.top) + 8, 68, 120));
+  }
+  const sz = dockEl.dataset.dockSize || "standard";
+  if (sz === "compact") return 72;
+  if (sz === "large") return 96;
+  return 84;
+}
+
+let lastSyncedDockReserve = -1;
+
+function syncDockClearanceCssVar() {
+  const reserve = getDockReservePx();
+  if (document.documentElement) {
+    document.documentElement.style.setProperty("--afos-dock-reserve", `${reserve}px`);
+  }
+  if (lastSyncedDockReserve !== -1 && lastSyncedDockReserve !== reserve && typeof windows !== "undefined") {
+    lastSyncedDockReserve = reserve;
+    windows.forEach(w => {
+      if (isWindowVisibleOpen(w) && w.classList.contains("maximized")) {
+        maximizeWindow(w, false);
+      }
+    });
+  } else {
+    lastSyncedDockReserve = reserve;
+  }
+  return reserve;
+}
+
 function getUsableDesktopRect() {
   const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
   const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
   const barEl = document.getElementById("afos-system-bar");
   const topOffset = barEl ? (barEl.offsetHeight || 36) : 36;
+  const dockReserve = syncDockClearanceCssVar();
   return {
     left: 0,
     top: topOffset,
     width: viewportWidth,
-    height: Math.max(200, viewportHeight - topOffset),
-    barHeight: topOffset
+    height: Math.max(200, viewportHeight - topOffset - dockReserve),
+    barHeight: topOffset,
+    dockReserve
   };
 }
 
@@ -1189,18 +1391,27 @@ function updateMaxButtonLabel(win) {
   maxBtn.setAttribute("title", isMax ? "Restore" : "Maximize");
 }
 
+function clearActiveWindowFocus() {
+  const prevId = activeWindowId;
+  activeWindowId = null;
+  windows.forEach(w => w.classList.remove("window-active"));
+  if (prevId) {
+    const prevWin = document.getElementById(prevId);
+    if (prevWin && isWindowOpen(prevWin) && windowState[prevId] !== "minimized") {
+      setAppLifecyclePhase(prevWin, APP_LIFECYCLE.OPEN);
+    } else {
+      syncAppDOMIndicators(normalizeAppId(prevId));
+    }
+  }
+  renderAppDock();
+}
+
 function focusTopVisibleWindow() {
   const top = typeof getFocusedWindow === "function" ? getFocusedWindow() : null;
   if (top) {
     focusWindow(top, { recordRecent: false });
   } else {
-    const prevId = activeWindowId;
-    activeWindowId = null;
-    windows.forEach(w => w.classList.remove("window-active"));
-    if (prevId) {
-      const prevWin = document.getElementById(prevId);
-      if (prevWin) syncAppDOMIndicators(normalizeAppId(prevId));
-    }
+    clearActiveWindowFocus();
     const desktopEl = document.querySelector(".desktop");
     if (desktopEl) {
       if (!desktopEl.hasAttribute("tabindex")) desktopEl.setAttribute("tabindex", "-1");
@@ -1537,8 +1748,11 @@ document.querySelectorAll("iframe.afos-managed-iframe[data-src]").forEach(frame 
   });
 });
 
-function closeWindow(win) {
+function closeWindow(win, force = false) {
   if (!win) return;
+  if (!force && win.id === "paint-window" && typeof globalScope.afosMontereyPaintBeforeClose === "function") {
+    if (globalScope.afosMontereyPaintBeforeClose() === false) return;
+  }
   const id = win.id;
   const wasMaxOrSnapped = win.classList.contains("maximized") || Boolean(windowSnap[id]);
 
@@ -1648,17 +1862,19 @@ const afosAppManager = Object.freeze({
 window.afosAppManager = afosAppManager;
 
 // =============================
-// FIXED BOTTOM-CENTER APPLICATION DOCK (5 permanent AF-OS icons)
+// CUSTOMIZABLE FLOATING APPLICATION DOCK (WITH WINDOWS-INSPIRED TASKBAR FEATURES)
 // =============================
 
-const FIXED_DOCK_APP_IDS = Object.freeze(["click-to-grow", "about", "terminal", "files", "settings"]);
 const appDockEl = document.getElementById("afos-app-dock");
 const appDockItemsEl = document.getElementById("afos-app-dock-items");
 const appDockTooltipEl = document.getElementById("afos-dock-tooltip");
+const dockCtxMenuEl = document.getElementById("afos-dock-context-menu");
 let activeDockTooltipBtn = null;
+let dockMenuReturnBtn = null;
 
 function showDockTooltip(btn) {
   if (!appDockTooltipEl || !appDockEl || !btn || isShellBlocked()) return;
+  if (dockCtxMenuEl && !dockCtxMenuEl.classList.contains("hidden")) return;
   const appName = btn.dataset.appName || btn.getAttribute("aria-label") || "";
   if (!appName) return;
 
@@ -1671,8 +1887,10 @@ function showDockTooltip(btn) {
   const dockRect = appDockEl.getBoundingClientRect ? appDockEl.getBoundingClientRect() : null;
   const btnRect = btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
   if (dockRect && btnRect && dockRect.width > 0) {
-    const centerLeft = (btnRect.left + btnRect.width / 2) - dockRect.left;
-    appDockTooltipEl.style.left = Math.round(centerLeft) + "px";
+    const rawCenter = (btnRect.left + btnRect.width / 2) - dockRect.left;
+    const minCenter = 24;
+    const maxCenter = Math.max(minCenter, dockRect.width - 24);
+    appDockTooltipEl.style.left = Math.round(clamp(rawCenter, minCenter, maxCenter)) + "px";
   }
 }
 
@@ -1685,9 +1903,149 @@ function hideDockTooltip(btn = null) {
   appDockTooltipEl.setAttribute("aria-hidden", "true");
 }
 
+function hideDockContextMenu({ returnFocus = false } = {}) {
+  if (!dockCtxMenuEl) return;
+  const wasOpen = !dockCtxMenuEl.classList.contains("hidden");
+  dockCtxMenuEl.classList.add("hidden");
+  dockCtxMenuEl.setAttribute("aria-hidden", "true");
+  dockCtxMenuEl.innerHTML = "";
+  const restoreTarget = dockMenuReturnBtn;
+  dockMenuReturnBtn = null;
+  if (wasOpen && returnFocus && restoreTarget && document.body.contains(restoreTarget)) {
+    restoreTarget.focus({ preventScroll: true });
+  }
+}
+
+function showDockContextMenu(btn, appId, clientX = null, clientY = null) {
+  if (!dockCtxMenuEl || !btn || isShellBlocked()) return;
+  const appMeta = afosAppManager.getApp(appId);
+  const state = afosAppManager.getAppState(appId);
+  if (!appMeta) return;
+
+  hideDockTooltip();
+  closeStartMenu();
+  if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
+    window.afosSystemBar.closeAllPopups(true);
+  }
+
+  const appName = appMeta.name || appMeta.title || state.name;
+  const pinned = isAppPinnedToDock(state.id);
+  const pinIdx = dockPinnedAppIds.indexOf(state.id);
+  dockMenuReturnBtn = btn;
+
+  dockCtxMenuEl.innerHTML = "";
+
+  const header = document.createElement("div");
+  header.className = "afos-dock-context-header";
+  const hTitle = document.createElement("span");
+  hTitle.textContent = appName;
+  const hState = document.createElement("span");
+  hState.className = "afos-dock-context-state";
+  hState.textContent = !state.open
+    ? "Pinned"
+    : (state.minimized ? "Minimized" : (state.focused ? "Active" : "Running"));
+  header.append(hTitle, hState);
+  dockCtxMenuEl.appendChild(header);
+
+  const addMenuItem = (label, onSelect, { disabled = false } = {}) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "afos-dock-context-item";
+    item.setAttribute("role", "menuitem");
+    item.textContent = label;
+    item.disabled = disabled;
+    item.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      hideDockContextMenu();
+      onSelect();
+    });
+    dockCtxMenuEl.appendChild(item);
+  };
+
+  if (!state.open) {
+    addMenuItem("Open App", () => afosAppManager.launchApp(state.id));
+  } else if (state.minimized) {
+    addMenuItem("Restore Window", () => afosAppManager.focusApp(state.id));
+  } else if (state.focused) {
+    addMenuItem("Minimize Window", () => afosAppManager.minimizeApp(state.id));
+  } else {
+    addMenuItem("Focus Window", () => afosAppManager.focusApp(state.id));
+  }
+
+  addMenuItem(pinned ? "Unpin from Taskbar" : "Pin to Taskbar", () => {
+    toggleDockPinApp(state.id);
+    window.afosSoundAndMotion?.play("toggle");
+  });
+
+  if (pinned && dockPinnedAppIds.length > 1) {
+    addMenuItem("Move Left", () => {
+      moveDockPinnedApp(state.id, -1);
+      window.afosSoundAndMotion?.play("click");
+    }, { disabled: pinIdx <= 0 });
+    addMenuItem("Move Right", () => {
+      moveDockPinnedApp(state.id, 1);
+      window.afosSoundAndMotion?.play("click");
+    }, { disabled: pinIdx === -1 || pinIdx >= dockPinnedAppIds.length - 1 });
+  }
+
+  if (state.open) {
+    addMenuItem("Close Window", () => afosAppManager.closeApp(state.id));
+  }
+
+  const div = document.createElement("div");
+  div.className = "afos-dock-context-divider";
+  dockCtxMenuEl.appendChild(div);
+  addMenuItem("Reset Taskbar Pins", () => {
+    resetDockPinnedApps();
+    window.afosSoundAndMotion?.play("toggle");
+  });
+
+  dockCtxMenuEl.classList.remove("hidden");
+  dockCtxMenuEl.setAttribute("aria-hidden", "false");
+
+  const vw = document.documentElement.clientWidth || window.innerWidth || 1280;
+  const vh = document.documentElement.clientHeight || window.innerHeight || 800;
+  const btnRect = btn.getBoundingClientRect();
+  const menuW = dockCtxMenuEl.offsetWidth || 196;
+  const menuH = dockCtxMenuEl.offsetHeight || 160;
+  const anchorX = clientX !== null ? clientX : (btnRect.left + btnRect.width / 2);
+  const anchorY = clientY !== null ? clientY : (btnRect.top - 10);
+  const left = clamp(Math.round(anchorX - menuW / 2), 8, Math.max(8, vw - menuW - 8));
+  const top = clamp(Math.round(anchorY - menuH), 42, Math.max(42, vh - menuH - 12));
+
+  dockCtxMenuEl.style.left = `${left}px`;
+  dockCtxMenuEl.style.top = `${top}px`;
+
+  const firstItem = dockCtxMenuEl.querySelector(".afos-dock-context-item:not(:disabled)");
+  firstItem?.focus({ preventScroll: true });
+}
+
+if (dockCtxMenuEl) {
+  dockCtxMenuEl.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      hideDockContextMenu({ returnFocus: true });
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const items = Array.from(dockCtxMenuEl.querySelectorAll(".afos-dock-context-item:not(:disabled)"));
+      if (items.length === 0) return;
+      e.preventDefault();
+      const idx = items.indexOf(document.activeElement);
+      const nextIdx = e.key === "ArrowDown"
+        ? (idx + 1) % items.length
+        : (idx - 1 + items.length) % items.length;
+      items[nextIdx].focus({ preventScroll: true });
+    }
+  });
+}
+
 function updateDockButtonVisuals(btn, appMeta, state) {
   const appName = appMeta.name || appMeta.title || state.name;
+  const pinned = isAppPinnedToDock(state.id);
 
+  btn.classList.toggle("is-pinned", pinned);
   btn.classList.toggle("is-closed", !state.open);
   btn.classList.toggle("is-running", state.open);
   btn.classList.toggle("is-active", state.open && state.focused);
@@ -1695,6 +2053,7 @@ function updateDockButtonVisuals(btn, appMeta, state) {
   btn.classList.toggle("is-inactive", state.open && !state.focused && !state.minimized);
   btn.dataset.appState = state.lifecycle;
   btn.dataset.appName = appName;
+  btn.dataset.pinned = pinned ? "true" : "false";
 
   if (state.open && state.focused) {
     btn.setAttribute("aria-current", "true");
@@ -1738,9 +2097,25 @@ function createDockButton(appMeta, state) {
   btn.addEventListener("focus", () => showDockTooltip(btn));
   btn.addEventListener("blur", () => hideDockTooltip(btn));
 
+  btn.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    showDockContextMenu(btn, state.id, e.clientX, e.clientY);
+  });
+
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+      e.preventDefault();
+      e.stopPropagation();
+      const r = btn.getBoundingClientRect();
+      showDockContextMenu(btn, state.id, r.left + r.width / 2, r.top - 8);
+    }
+  });
+
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (isShellBlocked()) return;
+    hideDockContextMenu();
     closeStartMenu();
     if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
       window.afosSystemBar.closeAllPopups(true);
@@ -1752,6 +2127,16 @@ function createDockButton(appMeta, state) {
       return;
     }
 
+    if (liveState.minimized) {
+      afosAppManager.focusApp(state.id);
+      return;
+    }
+
+    if (liveState.focused) {
+      afosAppManager.minimizeApp(state.id);
+      return;
+    }
+
     afosAppManager.focusApp(state.id);
   });
 
@@ -1759,48 +2144,95 @@ function createDockButton(appMeta, state) {
   return btn;
 }
 
+function syncRunningDockOrder() {
+  const runningStates = afosAppManager.getRunningApps();
+  const runningIds = new Set(runningStates.map(s => s.id));
+  runningDockOrder = runningDockOrder.filter(id => runningIds.has(id));
+  runningStates.forEach(s => {
+    if (!runningDockOrder.includes(s.id)) {
+      runningDockOrder.push(s.id);
+    }
+  });
+}
+
 function renderAppDock() {
   if (!appDockEl || !appDockItemsEl) return;
+
+  syncRunningDockOrder();
 
   const existingById = new Map();
   Array.from(appDockItemsEl.querySelectorAll(".afos-dock-item")).forEach(btn => {
     existingById.set(btn.dataset.appId, btn);
   });
 
-  const desiredButtons = [];
-  FIXED_DOCK_APP_IDS.forEach(appId => {
+  const pinnedValidIds = dockPinnedAppIds.filter(appId => {
     const appMeta = afosAppManager.getApp(appId);
-    if (!appMeta) return;
-    const state = afosAppManager.getAppState(appId);
+    return Boolean(appMeta && document.getElementById(appMeta.windowId));
+  });
+  const pinnedSet = new Set(pinnedValidIds);
+  const dynamicRunningIds = runningDockOrder.filter(appId => {
+    if (pinnedSet.has(appId)) return false;
+    const appMeta = afosAppManager.getApp(appId);
+    return Boolean(appMeta && document.getElementById(appMeta.windowId));
+  });
 
+  const buildBtn = (appId) => {
+    const appMeta = afosAppManager.getApp(appId);
+    const state = afosAppManager.getAppState(appId);
     let btn = existingById.get(appId);
     if (!btn) {
       btn = createDockButton(appMeta, state);
     } else {
       updateDockButtonVisuals(btn, appMeta, state);
     }
-    desiredButtons.push(btn);
-  });
+    return btn;
+  };
+
+  const desiredNodes = [];
+  pinnedValidIds.forEach(appId => desiredNodes.push(buildBtn(appId)));
+
+  if (pinnedValidIds.length > 0 && dynamicRunningIds.length > 0) {
+    let sep = appDockItemsEl.querySelector(".afos-dock-separator");
+    if (!sep) {
+      sep = document.createElement("div");
+      sep.className = "afos-dock-separator";
+      sep.setAttribute("role", "separator");
+      sep.setAttribute("aria-orientation", "vertical");
+    }
+    desiredNodes.push(sep);
+  }
+
+  dynamicRunningIds.forEach(appId => desiredNodes.push(buildBtn(appId)));
 
   const currentChildren = Array.from(appDockItemsEl.children);
   const changed =
-    currentChildren.length !== desiredButtons.length ||
-    desiredButtons.some((btn, idx) => currentChildren[idx] !== btn);
+    currentChildren.length !== desiredNodes.length ||
+    desiredNodes.some((node, idx) => currentChildren[idx] !== node);
 
   if (changed) {
     appDockItemsEl.innerHTML = "";
-    desiredButtons.forEach(btn => appDockItemsEl.appendChild(btn));
+    desiredNodes.forEach(node => appDockItemsEl.appendChild(node));
   }
 
-  appDockEl.classList.remove("is-empty");
-  appDockEl.setAttribute("aria-hidden", "false");
+  const isEmpty = desiredNodes.length === 0;
+  appDockEl.classList.toggle("is-empty", isEmpty);
+  appDockEl.setAttribute("aria-hidden", isEmpty ? "true" : "false");
+  syncDockClearanceCssVar();
 }
 
 document.addEventListener("afos:app-state-change", renderAppDock);
 renderAppDock();
 
 window.afosAppDock = Object.freeze({
-  FIXED_APP_IDS: FIXED_DOCK_APP_IDS,
+  FIXED_APP_IDS: DEFAULT_DOCK_PINNED_APP_IDS,
+  getPinnedApps: () => [...dockPinnedAppIds],
+  isPinned: isAppPinnedToDock,
+  pinApp: pinAppToDock,
+  unpinApp: unpinAppFromDock,
+  togglePin: toggleDockPinApp,
+  movePinnedApp: moveDockPinnedApp,
+  resetPinnedApps: resetDockPinnedApps,
+  getRunningApps: () => [...runningDockOrder],
   render: renderAppDock
 });
 
@@ -1991,6 +2423,7 @@ function tileOpenWindows() {
 }
 
 function reconcileWindowsOnViewportResize() {
+  syncDockClearanceCssVar();
   const usable = getUsableDesktopRect();
   windows.forEach(win => {
     if (!isWindowVisibleOpen(win)) return;
@@ -2958,7 +3391,7 @@ function getWindowIconSrc(win) {
   const iconBtn = document.querySelector(`[data-window="${win.id}"] img`);
   if (iconBtn && iconBtn.src) return iconBtn.src;
 
-  return "assets/images/logo.png";
+  return "assets/icons/app-default.svg";
 }
 
 function isWindowOpen(win) {
@@ -3005,6 +3438,7 @@ function dismissTransientShellMenus({ returnFocus = false } = {}) {
   if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
     window.afosSystemBar.closeAllPopups(true);
   }
+  hideDockContextMenu();
   hideDockTooltip();
 }
 
@@ -3284,6 +3718,11 @@ function dismissActiveOverlay() {
   const desktopCtxMenu = document.getElementById("desktop-menu");
   if (desktopCtxMenu && desktopCtxMenu.style.display === "block") {
     desktopCtxMenu.style.display = "none";
+    return true;
+  }
+
+  if (dockCtxMenuEl && !dockCtxMenuEl.classList.contains("hidden")) {
+    hideDockContextMenu({ returnFocus: true });
     return true;
   }
 
@@ -3878,6 +4317,8 @@ function applyDockSizePref(size, persist = true) {
   const valid = (size === "compact" || size === "standard" || size === "large") ? size : "standard";
   currentDockSize = valid;
   if (appDockEl) appDockEl.dataset.dockSize = valid;
+  syncDockClearanceCssVar();
+  if (typeof reconcileWindowsOnViewportResize === "function") reconcileWindowsOnViewportResize();
   if (persist) {
     try { localStorage.setItem(DOCK_SIZE_STORAGE_KEY, valid); } catch (_) {}
   }
@@ -4341,6 +4782,28 @@ if (window.afosSeasonalSnow) {
     syncCleanToolsVisibility();
   }
 }
+
+  // Classic Windows XP Paint integration (shared core engine + Monterey window lifecycle)
+  const montereyPaintWin = document.getElementById("paint-window");
+  const montereyPaintHost = document.getElementById("monterey-paint-host");
+  const montereyPaintCtrl = (montereyPaintWin && montereyPaintHost && globalScope.fosCorePaintUI)
+    ? globalScope.fosCorePaintUI.mount({
+      containerEl: montereyPaintHost,
+      windowEl: montereyPaintWin,
+      appTitle: "Paint [WinXP]",
+      onRequestClose: () => closeWindow(montereyPaintWin, true)
+    })
+    : null;
+
+  globalScope.afosMontereyPaintBeforeClose = () => {
+    const st = montereyPaintCtrl?.getEngine?.()?.getState?.();
+    if (st?.dirty) {
+      montereyPaintCtrl.requestClose();
+      return false;
+    }
+    return true;
+  };
+  globalScope.afosMontereyPaintController = montereyPaintCtrl;
 
   // Public Monterey Shell API (replaces legacy unscoped global pollution)
   globalScope.clamp = clamp;
