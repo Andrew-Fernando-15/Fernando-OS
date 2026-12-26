@@ -1185,18 +1185,21 @@
     ["icon-linkedin", () => openWindow("linkedin")],
     ["icon-about", () => openWindow("about")],
     ["icon-blog", () => openWindow("blog")],
+    ["icon-paint", () => openWindow("paint")],
     ["icon-help", () => openWindow("help")]
   ];
 
   iconBindings.forEach(([elId, handler]) => {
     const el = document.getElementById(elId);
     if (!el) return;
-    el.addEventListener("click", (ev) => {
+    const activateIcon = (ev) => {
       ev.stopPropagation();
       document.querySelectorAll(".desktop-icon").forEach(i => i.classList.remove("is-selected"));
       el.classList.add("is-selected");
       handler();
-    });
+    };
+    el.addEventListener("click", activateIcon);
+    el.addEventListener("dblclick", activateIcon);
   });
 
   function hideAllMenus() {
