@@ -49,6 +49,7 @@
 
   const state = {
     repos: [],
+    owner: null, // resolved owner for active repo
     repo: null, // null = Local Disk (A:) root; string = repository name
     path: "", // "" = repo root; "environments/fos-env-monterey" = subfolder path
     backStack: [],
@@ -64,8 +65,8 @@
     error: null,
     showingCachedFallback: false,
     treeExpanded: new Set(["A:"]),
-    treeCache: new Map(), // repoLower -> tree object
-    treeLoading: new Set() // repoLower currently loading tree for sidebar expansion
+    treeCache: new Map(), // `${ownerLower}/${repoLower}` -> tree object
+    treeLoading: new Set() // `${ownerLower}/${repoLower}` currently loading tree
   };
 
   let navSeq = 0;
@@ -249,16 +250,61 @@
     return svg;
   }
 
-  function cloneLoc(repo, path) {
-    return { repo: repo || null, path: path || "" };
+  function filterDiskARepos(list) {
+    const allowedOwner = String(fsApi.OWNER || "Fateless-Shadow").toLowerCase();
+    return (Array.isArray(list) ? list : []).filter(r => {
+      if (!r || !r.name) return false;
+      const ownerLower = String(r.owner || "").toLowerCase();
+      const nameLower = String(r.name || "").toLowerCase();
+      if (nameLower === "fernando-os") return false;
+      return ownerLower === allowedOwner;
+    });
+  }
+
+  function resolveRepoOwner(repoName, explicitOwner) {
+    if (explicitOwner) return explicitOwner;
+    if (!repoName) return null;
+    const match = state.repos.find(r => r && r.name.toLowerCase() === String(repoName).toLowerCase());
+    if (match && match.owner) return match.owner;
+    if (typeof fsApi.resolveRepoOwner === "function") return fsApi.resolveRepoOwner(repoName);
+    return fsApi.OWNER;
+  }
+
+  function getRepoCacheKey(owner, repoName) {
+    const o = String(owner || resolveRepoOwner(repoName) || fsApi.OWNER).toLowerCase();
+    return `${o}/${String(repoName || "").toLowerCase()}`;
+  }
+
+  function findRepoMeta(repoName, explicitOwner) {
+    if (!repoName) return null;
+    const targetName = String(repoName).toLowerCase();
+    const targetOwner = explicitOwner ? String(explicitOwner).toLowerCase() : null;
+    return state.repos.find(r =>
+      r && r.name.toLowerCase() === targetName && (!targetOwner || String(r.owner || "").toLowerCase() === targetOwner)
+    ) || state.repos.find(r => r && r.name.toLowerCase() === targetName) || {
+      owner: resolveRepoOwner(repoName, explicitOwner),
+      name: repoName,
+      repo: repoName,
+      defaultBranch: fsApi.DEFAULT_BRANCH
+    };
+  }
+
+  function cloneLoc(repo, path, owner) {
+    return {
+      repo: repo || null,
+      path: path || "",
+      owner: repo ? (owner || resolveRepoOwner(repo)) : null
+    };
   }
 
   function sameLoc(a, b) {
-    return (a.repo || null) === (b.repo || null) && (a.path || "") === (b.path || "");
+    return (a.repo || null) === (b.repo || null)
+      && (a.path || "") === (b.path || "")
+      && (a.owner || null) === (b.owner || null);
   }
 
   function getItemKey(item) {
-    return `${item.kind}:${item.repo || ""}:${item.path || item.name}`;
+    return `${item.kind}:${item.owner || ""}:${item.repo || ""}:${item.path || item.name}`;
   }
 
   function setLoading(isLoading) {
@@ -335,7 +381,7 @@
     updateWindowTitleAndSearch();
   }
 
-  async function toggleTreeNodeExpansion(nodeKey, repoName) {
+  async function toggleTreeNodeExpansion(nodeKey, repoName, repoOwner) {
     if (state.treeExpanded.has(nodeKey)) {
       state.treeExpanded.delete(nodeKey);
       renderSidebarTree();
@@ -346,16 +392,14 @@
     renderSidebarTree();
 
     if (repoName) {
-      const rKey = repoName.toLowerCase();
+      const resolvedOwner = resolveRepoOwner(repoName, repoOwner);
+      const rKey = getRepoCacheKey(resolvedOwner, repoName);
       if (!state.treeCache.has(rKey) && !state.treeLoading.has(rKey)) {
         state.treeLoading.add(rKey);
         renderSidebarTree();
-        const repoMeta = state.repos.find(r => r.name.toLowerCase() === rKey) || {
-          name: repoName,
-          defaultBranch: fsApi.DEFAULT_BRANCH
-        };
+        const repoMeta = findRepoMeta(repoName, resolvedOwner);
         try {
-          const tree = await fsApi.fetchRepoTree(repoMeta, false);
+          const tree = await fsApi.fetchRepoTree(repoMeta, false, resolvedOwner);
           state.treeCache.set(rKey, tree);
         } catch (_) {
           // Graceful fallback: tree row stays cleanly collapsed or shows empty children without breaking
@@ -367,18 +411,24 @@
     }
   }
 
-  function renderTreeFolders(parentEl, repoName, folderNode, depth) {
+  function renderTreeFolders(parentEl, repoName, repoOwner, folderNode, depth) {
     const folders = (folderNode.children || [])
       .filter(ch => ch.kind === "folder")
       .slice()
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
     folders.forEach(folder => {
-      const nodeKey = `folder:${repoName}/${folder.path}`;
+      const fOwner = folder.owner || repoOwner;
+      const nodeKey = `folder:${fOwner}/${repoName}/${folder.path}`;
       const childFolders = (folder.children || []).filter(c => c.kind === "folder");
       const hasChildren = childFolders.length > 0;
       const isExpanded = state.treeExpanded.has(nodeKey);
-      const isActive = state.repo && state.repo.toLowerCase() === repoName.toLowerCase() && state.path === folder.path && !state.query.trim();
+      const activeOwner = state.owner || resolveRepoOwner(state.repo);
+      const isActive = state.repo
+        && state.repo.toLowerCase() === repoName.toLowerCase()
+        && String(activeOwner || "").toLowerCase() === String(fOwner || "").toLowerCase()
+        && state.path === folder.path
+        && !state.query.trim();
 
       const itemWrap = document.createElement("div");
       itemWrap.className = "explorer-tree-branch";
@@ -397,7 +447,7 @@
         toggleBtn.appendChild(createTreeChevronSvg(isExpanded));
         toggleBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          toggleTreeNodeExpansion(nodeKey, null);
+          toggleTreeNodeExpansion(nodeKey, null, null);
         });
         row.appendChild(toggleBtn);
       } else {
@@ -411,6 +461,7 @@
       navBtn.className = "tree-label-btn";
       navBtn.dataset.treeType = "folder";
       navBtn.dataset.repo = repoName;
+      navBtn.dataset.owner = fOwner || "";
       navBtn.dataset.path = folder.path;
 
       const folderBadge = document.createElement("span");
@@ -422,7 +473,7 @@
       txt.textContent = folder.name;
 
       navBtn.append(folderBadge, txt);
-      navBtn.addEventListener("click", () => navigateTo(repoName, folder.path, true));
+      navBtn.addEventListener("click", () => navigateTo(repoName, folder.path, true, fOwner));
 
       row.appendChild(navBtn);
       itemWrap.appendChild(row);
@@ -430,7 +481,7 @@
       if (hasChildren && isExpanded) {
         const subGroup = document.createElement("div");
         subGroup.setAttribute("role", "group");
-        renderTreeFolders(subGroup, repoName, folder, depth + 1);
+        renderTreeFolders(subGroup, repoName, fOwner, folder, depth + 1);
         itemWrap.appendChild(subGroup);
       }
 
@@ -491,10 +542,16 @@
         repoGroup.appendChild(hint);
       } else {
         state.repos.forEach(r => {
-          const rKey = r.name.toLowerCase();
-          const nodeKey = `repo:${r.name}`;
+          const rOwner = resolveRepoOwner(r.name, r.owner);
+          const rKey = getRepoCacheKey(rOwner, r.name);
+          const nodeKey = `repo:${rOwner}/${r.name}`;
           const isExpanded = state.treeExpanded.has(nodeKey);
-          const isActive = state.repo && state.repo.toLowerCase() === rKey && !state.path && !state.query.trim();
+          const activeOwner = state.owner || resolveRepoOwner(state.repo);
+          const isActive = state.repo
+            && state.repo.toLowerCase() === r.name.toLowerCase()
+            && String(activeOwner || "").toLowerCase() === String(rOwner || "").toLowerCase()
+            && !state.path
+            && !state.query.trim();
 
           const repoBranch = document.createElement("div");
           repoBranch.className = "explorer-tree-branch";
@@ -509,22 +566,24 @@
           toggleBtn.type = "button";
           toggleBtn.className = "tree-toggle-btn";
           toggleBtn.dataset.repoToggle = r.name;
+          toggleBtn.dataset.owner = rOwner || "";
           toggleBtn.setAttribute("aria-label", `${isExpanded ? "Collapse" : "Expand"} ${r.name}`);
           toggleBtn.appendChild(createTreeChevronSvg(isExpanded));
           toggleBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            toggleTreeNodeExpansion(nodeKey, r.name);
+            toggleTreeNodeExpansion(nodeKey, r.name, rOwner);
           });
 
           const navBtn = document.createElement("button");
           navBtn.type = "button";
           navBtn.className = "tree-label-btn sidebar-repo-item";
           navBtn.dataset.repo = r.name;
+          navBtn.dataset.owner = rOwner || "";
           const label = document.createElement("span");
           label.className = "tree-label-text";
           label.textContent = r.name;
           navBtn.appendChild(label);
-          navBtn.addEventListener("click", () => navigateTo(r.name, "", true));
+          navBtn.addEventListener("click", () => navigateTo(r.name, "", true, rOwner));
 
           row.append(toggleBtn, navBtn);
           repoBranch.appendChild(row);
@@ -542,7 +601,7 @@
               const tree = state.treeCache.get(rKey);
               const subFolders = (tree.root.children || []).filter(c => c.kind === "folder");
               if (subFolders.length > 0) {
-                renderTreeFolders(subGroup, r.name, tree.root, 2);
+                renderTreeFolders(subGroup, r.name, rOwner, tree.root, 2);
               } else {
                 const noSub = document.createElement("div");
                 noSub.className = "sidebar-empty-hint";
@@ -599,7 +658,7 @@
         repoBtn.classList.add("is-current");
         repoBtn.setAttribute("aria-current", "location");
       }
-      repoBtn.addEventListener("click", () => navigateTo(state.repo, "", true));
+      repoBtn.addEventListener("click", () => navigateTo(state.repo, "", true, state.owner));
       breadcrumbEl.appendChild(repoBtn);
 
       let acc = "";
@@ -615,7 +674,7 @@
           segBtn.classList.add("is-current");
           segBtn.setAttribute("aria-current", "location");
         }
-        segBtn.addEventListener("click", () => navigateTo(state.repo, targetPath, true));
+        segBtn.addEventListener("click", () => navigateTo(state.repo, targetPath, true, state.owner));
         breadcrumbEl.appendChild(segBtn);
       });
     }
@@ -723,11 +782,12 @@
     if (!item) return;
     hideContextMenu();
     if (item.kind === "repo") {
-      navigateTo(item.name, "", true);
+      navigateTo(item.name, "", true, item.owner);
     } else if (item.kind === "folder") {
-      navigateTo(item.repo, item.path, true);
+      navigateTo(item.repo, item.path, true, item.owner);
     } else if (item.kind === "file" && item.isReadme && globalScope.afosReadmeViewer) {
       globalScope.afosReadmeViewer.openReadme({
+        owner: item.owner,
         repo: item.repo,
         branch: item.branch,
         path: item.path
@@ -805,7 +865,10 @@
       }
     });
 
+    const allowedOwner = String(fsApi.OWNER || "Fateless-Shadow").toLowerCase();
     fsApi.listCachedEntries().forEach(item => {
+      if (!item || String(item.repo || "").toLowerCase() === "fernando-os") return;
+      if (item.owner && String(item.owner).toLowerCase() !== allowedOwner) return;
       const hay = `${item.repo} ${item.name} ${item.path} ${item.typeLabel}`.toLowerCase();
       if (hay.includes(qLower)) {
         matches.push(item);
@@ -933,13 +996,13 @@
       if (!state.reposLoaded || forceRefresh) {
         setLoading(true);
         try {
-          state.repos = await fsApi.fetchPublicRepos(forceRefresh);
+          state.repos = filterDiskARepos(await fsApi.fetchPublicRepos(forceRefresh));
           state.reposLoaded = true;
         } catch (repoErr) {
           if (seq !== navSeq) return;
           const cachedRepos = state.repos.length > 0
-            ? state.repos
-            : (typeof fsApi.getCachedRepos === "function" ? fsApi.getCachedRepos({ allowStale: true }) : null);
+            ? filterDiskARepos(state.repos)
+            : (typeof fsApi.getCachedRepos === "function" ? filterDiskARepos(fsApi.getCachedRepos({ allowStale: true })) : []);
 
           if (cachedRepos && cachedRepos.length > 0) {
             state.repos = cachedRepos;
@@ -979,21 +1042,20 @@
         return;
       }
 
-      const repoMeta = state.repos.find(r => r.name.toLowerCase() === state.repo.toLowerCase()) || {
-        name: state.repo,
-        defaultBranch: fsApi.DEFAULT_BRANCH
-      };
+      const repoMeta = findRepoMeta(state.repo, state.owner);
+      const repoOwner = repoMeta.owner || resolveRepoOwner(state.repo, state.owner);
+      state.owner = repoOwner;
+      const rKey = getRepoCacheKey(repoOwner, state.repo);
 
       setLoading(true);
       let tree;
       try {
-        tree = await fsApi.fetchRepoTree(repoMeta, forceRefresh);
-        state.treeCache.set(state.repo.toLowerCase(), tree);
+        tree = await fsApi.fetchRepoTree(repoMeta, forceRefresh, repoOwner);
+        state.treeCache.set(rKey, tree);
       } catch (treeErr) {
         if (seq !== navSeq) return;
-        const rKey = state.repo.toLowerCase();
         const cachedTree = state.treeCache.get(rKey)
-          || (typeof fsApi.getCachedTree === "function" ? fsApi.getCachedTree(repoMeta, { allowStale: true }) : null);
+          || (typeof fsApi.getCachedTree === "function" ? fsApi.getCachedTree(repoMeta, { allowStale: true, owner: repoOwner }) : null);
         if (cachedTree) {
           tree = cachedTree;
           state.treeCache.set(rKey, tree);
@@ -1049,9 +1111,9 @@
     }
   }
 
-  function navigateTo(repo, path = "", pushHistory = true) {
-    const nextLoc = cloneLoc(repo, path);
-    const currLoc = cloneLoc(state.repo, state.path);
+  function navigateTo(repo, path = "", pushHistory = true, owner = null) {
+    const nextLoc = cloneLoc(repo, path, owner);
+    const currLoc = cloneLoc(state.repo, state.path, state.owner);
 
     if (pushHistory && !sameLoc(currLoc, nextLoc)) {
       state.backStack.push(currLoc);
@@ -1060,6 +1122,7 @@
 
     state.repo = nextLoc.repo;
     state.path = nextLoc.path;
+    state.owner = nextLoc.owner;
     state.selectedKey = null;
     if (state.query && pushHistory) {
       state.query = "";
@@ -1077,30 +1140,32 @@
     }
     if (!state.repo) return;
     if (!state.path) {
-      navigateTo(null, "", true);
+      navigateTo(null, "", true, null);
       return;
     }
     const parts = state.path.split("/").filter(Boolean);
     parts.pop();
-    navigateTo(state.repo, parts.join("/"), true);
+    navigateTo(state.repo, parts.join("/"), true, state.owner);
   }
 
   function goBack() {
     if (state.backStack.length === 0) return;
-    state.forwardStack.push(cloneLoc(state.repo, state.path));
+    state.forwardStack.push(cloneLoc(state.repo, state.path, state.owner));
     const prev = state.backStack.pop();
     state.repo = prev.repo;
     state.path = prev.path;
+    state.owner = prev.owner || null;
     state.selectedKey = null;
     renderCurrentView();
   }
 
   function goForward() {
     if (state.forwardStack.length === 0) return;
-    state.backStack.push(cloneLoc(state.repo, state.path));
+    state.backStack.push(cloneLoc(state.repo, state.path, state.owner));
     const next = state.forwardStack.pop();
     state.repo = next.repo;
     state.path = next.path;
+    state.owner = next.owner || null;
     state.selectedKey = null;
     renderCurrentView();
   }
@@ -1229,8 +1294,8 @@
   (function hydrateInitialExplorer() {
     updateToolbarControls();
     renderBreadcrumbs();
-    const cachedRepos = typeof fsApi.getCachedRepos === "function" ? fsApi.getCachedRepos({ allowStale: false }) : null;
-    if (cachedRepos && cachedRepos.length > 0) {
+    const cachedRepos = typeof fsApi.getCachedRepos === "function" ? filterDiskARepos(fsApi.getCachedRepos({ allowStale: false })) : [];
+    if (cachedRepos.length > 0) {
       state.repos = cachedRepos;
       state.reposLoaded = true;
       renderSidebarTree();
@@ -1241,13 +1306,14 @@
   })();
 
   globalScope.afosFilesExplorer = Object.freeze({
-    navigate: (repo, path) => navigateTo(repo || null, path || "", true),
-    openRepo: (repoName) => navigateTo(repoName, "", true),
+    navigate: (repo, path, owner) => navigateTo(repo || null, path || "", true, owner || null),
+    openRepo: (repoName, owner) => navigateTo(repoName, "", true, owner || null),
     up: goUp,
     back: goBack,
     forward: goForward,
     refresh: refreshCurrent,
     getState: () => ({
+      owner: state.owner,
       repo: state.repo,
       path: state.path,
       viewMode: state.viewMode,

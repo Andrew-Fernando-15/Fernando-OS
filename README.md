@@ -2,7 +2,7 @@
 
 **A browser-based desktop portfolio simulation by Andrew Fernando.**
 
-[🌐 Live Website](https://andrewfernando.pages.dev/) · [📂 GitHub Repository](https://github.com/Fateless-Shadow/Fernando-OS)
+[🌐 Live Website](https://andrewfernando.pages.dev/) · [📂 GitHub Repository](https://github.com/Andrew-Fernando-15/Fernando-OS)
 
 ---
 
@@ -58,7 +58,7 @@ Best experienced on a desktop or laptop browser. Some desktop interactions are n
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/Fateless-Shadow/Fernando-OS.git
+   git clone https://github.com/Andrew-Fernando-15/Fernando-OS.git
    ```
 
 2. Open the project folder:

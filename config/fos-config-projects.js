@@ -16,7 +16,7 @@
       description: "Browser-based desktop operating system simulation with lockscreen, system bar, bottom dock, Start Menu, draggable/snapping windows, terminal, and portfolio apps.",
       preview: "assets/images/homescreen.png",
       liveUrl: "https://andrew-fernando-15.github.io/Portfolio-3/",
-      repoUrl: "https://github.com/Fateless-Shadow/Fernando-OS",
+      repoUrl: "https://github.com/Andrew-Fernando-15/Fernando-OS",
       repoName: "Fernando-OS"
     }),
     Object.freeze({

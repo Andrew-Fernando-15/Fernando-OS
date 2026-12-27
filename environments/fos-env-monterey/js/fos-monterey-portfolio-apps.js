@@ -10,10 +10,11 @@
 
   function openProjectReadme(project) {
     const repoUrl = project && project.repoUrl ? String(project.repoUrl) : "";
-    const match = repoUrl.match(/github\.com\/Fateless-Shadow\/([^/?#]+)/i);
+    const match = repoUrl.match(/github\.com\/([^/?#]+)\/([^/?#]+)/i);
     if (match && window.afosReadmeViewer) {
       window.afosReadmeViewer.openReadme({
-        repo: match[1],
+        owner: match[1],
+        repo: match[2],
         branch: "main",
         path: "README.md"
       });
@@ -25,6 +26,7 @@
     }
     if (window.afosReadmeViewer) {
       window.afosReadmeViewer.openReadme({
+        owner: "Andrew-Fernando-15",
         repo: "Fernando-OS",
         branch: "main",
         path: "README.md"

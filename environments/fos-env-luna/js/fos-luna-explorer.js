@@ -12,8 +12,9 @@
 
   const GITHUB_OWNER = "Fateless-Shadow";
   const GITHUB_PROFILE_URL = "https://github.com/Fateless-Shadow";
+  const DEFAULT_REPO_OWNER = "Andrew-Fernando-15";
   const DEFAULT_REPO = "Fernando-OS";
-  const DEFAULT_REPO_URL = "https://github.com/Fateless-Shadow/Fernando-OS";
+  const DEFAULT_REPO_URL = "https://github.com/Andrew-Fernando-15/Fernando-OS";
   const EXP_VIEW_STORAGE_KEY = "luna.explorer.viewMode";
   const DRIVE_D_PAGE_SIZE = 18;
   const SAFE_TEXT_EXT = new Set([
@@ -293,27 +294,53 @@
     return "unsupported";
   }
 
+  function getRepoOwner(repoMetaOrName) {
+    if (repoMetaOrName && typeof repoMetaOrName === "object" && repoMetaOrName.owner) {
+      return repoMetaOrName.owner;
+    }
+    const name = typeof repoMetaOrName === "string"
+      ? repoMetaOrName
+      : (repoMetaOrName && (repoMetaOrName.repo || repoMetaOrName.name)) || "";
+    if (name) {
+      const fromMem = (driveDState.repos || []).find(r => r && r.name.toLowerCase() === name.toLowerCase());
+      if (fromMem && fromMem.owner) return fromMem.owner;
+      if (typeof globalScope.afosGithubFS?.resolveRepoOwner === "function") {
+        return globalScope.afosGithubFS.resolveRepoOwner(name);
+      }
+      if (name.toLowerCase() === DEFAULT_REPO.toLowerCase()) return DEFAULT_REPO_OWNER;
+    }
+    return GITHUB_OWNER;
+  }
+
   function findRepoMeta(repoName) {
     if (!repoName) return null;
     const targetLower = repoName.toLowerCase();
     const fromMem = (driveDState.repos || []).find(r => r.name.toLowerCase() === targetLower);
     if (fromMem) return fromMem;
-    const cached = globalScope.afosGithubFS?.getCachedRepos?.({ allowStale: true }) || [];
-    return cached.find(r => r.name.toLowerCase() === targetLower) || {
+    const cached = globalScope.afosGithubFS?.getCachedRepos?.({ allowStale: true, includeExternal: true }) || [];
+    const fromCached = cached.find(r => r.name.toLowerCase() === targetLower);
+    if (fromCached) return fromCached;
+    const owner = getRepoOwner(repoName);
+    return {
       kind: "repo",
+      owner,
       name: repoName,
       repo: repoName,
+      fullName: `${owner}/${repoName}`,
       defaultBranch: globalScope.afosGithubFS?.DEFAULT_BRANCH || "main",
-      githubUrl: `${GITHUB_PROFILE_URL}/${encodeURIComponent(repoName)}`,
+      githubUrl: `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}`,
       typeLabel: "GitHub Repository"
     };
   }
 
   function normalizeRawGitHubRepo(r) {
+    const owner = (r && r.owner && r.owner.login) || GITHUB_OWNER;
     return {
       kind: "repo",
+      owner,
       name: r.name,
       repo: r.name,
+      fullName: r.full_name || `${owner}/${r.name}`,
       path: "",
       defaultBranch: r.default_branch || "main",
       description: r.description || "",
@@ -323,7 +350,7 @@
       archived: Boolean(r.archived),
       fork: Boolean(r.fork),
       typeLabel: "GitHub Repository",
-      githubUrl: r.html_url || `${GITHUB_PROFILE_URL}/${encodeURIComponent(r.name)}`
+      githubUrl: r.html_url || `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(r.name)}`
     };
   }
 
@@ -349,14 +376,15 @@
     if (isDriveDPath(currentPath) && !parseDriveDPath(currentPath).repo) renderExplorer();
 
     try {
-      const page1 = await fsApi.fetchPublicRepos(forceRefresh);
+      const page1 = await fsApi.fetchPublicRepos(forceRefresh, { includeExternal: true });
       if (token !== driveDState.reposSeq) return;
       const merged = page1.slice();
-      const seen = new Set(merged.map(r => r.name.toLowerCase()));
+      const seen = new Set(merged.map(r => `${String(r.owner || GITHUB_OWNER).toLowerCase()}/${r.name.toLowerCase()}`));
+      const ownerPageCount = merged.filter(r => String(r.owner || GITHUB_OWNER).toLowerCase() === GITHUB_OWNER.toLowerCase()).length;
       let pagesFetched = 1;
-      let paginationComplete = page1.length < 100;
+      let paginationComplete = ownerPageCount < 100;
 
-      if (page1.length >= 100 && typeof fetch === "function") {
+      if (ownerPageCount >= 100 && typeof fetch === "function") {
         let nextUrl = `https://api.github.com/users/${encodeURIComponent(GITHUB_OWNER)}/repos?per_page=100&sort=updated&page=2`;
         for (let page = 2; page <= 10 && nextUrl; page++) {
           try {
@@ -373,8 +401,12 @@
             pagesFetched = page;
             json.filter(r => r && !r.private && typeof r.name === "string").forEach(r => {
               const norm = normalizeRawGitHubRepo(r);
-              if (!seen.has(norm.name.toLowerCase())) {
-                seen.add(norm.name.toLowerCase());
+              if (String(norm.owner || "").toLowerCase() === GITHUB_OWNER.toLowerCase() && norm.name.toLowerCase() === DEFAULT_REPO.toLowerCase()) {
+                return;
+              }
+              const k = `${String(norm.owner || GITHUB_OWNER).toLowerCase()}/${norm.name.toLowerCase()}`;
+              if (!seen.has(k)) {
+                seen.add(k);
                 merged.push(norm);
               }
             });
@@ -406,7 +438,7 @@
       driveDState.reposError = null;
     } catch (err) {
       if (token !== driveDState.reposSeq) return;
-      const stale = fsApi.getCachedRepos({ allowStale: true });
+      const stale = fsApi.getCachedRepos({ allowStale: true, includeExternal: true });
       driveDState.reposLoading = false;
       if (stale && stale.length > 0) {
         driveDState.repos = stale;
@@ -774,10 +806,11 @@
         detBody.appendChild(delLink);
       }
     } else if (inDriveD && parsed.repo) {
+      const repoOwner = getRepoOwner(activeRepoMeta || parsed.repo);
       const t = document.createElement("strong");
       t.textContent = parsed.repo;
       const s1 = document.createElement("span");
-      s1.textContent = activeRepoMeta?.description || `GitHub Repository (${GITHUB_OWNER})`;
+      s1.textContent = activeRepoMeta?.description || `GitHub Repository (${repoOwner})`;
       const s2 = document.createElement("span");
       s2.textContent = `Branch: ${activeTree?.branch || activeRepoMeta?.defaultBranch || "main"} · ★ ${activeRepoMeta?.stars ?? 0}`;
       const s3 = document.createElement("span");
@@ -1179,8 +1212,9 @@
     const noticeMsg = driveDState.treeNotices.get(repoKey);
     const rel = parsed.relPath;
     const titleSuffix = rel ? `D:\\${parsed.repo}\\${rel.replace(/\//g, "\\")}` : `D:\\${parsed.repo}`;
+    const repoOwner = getRepoOwner(repoMeta || parsed.repo);
 
-    if (compTitleEl) compTitleEl.textContent = `${titleSuffix} — ${GITHUB_OWNER}/${parsed.repo}`;
+    if (compTitleEl) compTitleEl.textContent = `${titleSuffix} — ${repoOwner}/${parsed.repo}`;
     syncToolbarControls();
     renderExplorerSidebar(parsed.repo);
 
@@ -1193,7 +1227,7 @@
     strip.innerHTML = `
       <div class="luna-drv-account-main">
         <div class="luna-drv-account-title">
-          <span>${GITHUB_OWNER} / ${parsed.repo}</span>
+          <span>${repoOwner} / ${parsed.repo}</span>
           <span class="luna-ro-pill">Branch: ${tree?.branch || repoMeta?.defaultBranch || "main"}</span>
           ${repoMeta?.language ? `<span class="luna-ro-pill">${repoMeta.language}</span>` : ""}
           <span class="luna-ro-pill">★ ${repoMeta?.stars ?? 0}</span>
@@ -1217,7 +1251,7 @@
       }
       const extLink = document.createElement("a");
       extLink.className = "luna-xp-btn luna-xp-link-btn";
-      extLink.href = repoMeta?.githubUrl || `${GITHUB_PROFILE_URL}/${encodeURIComponent(parsed.repo)}`;
+      extLink.href = repoMeta?.githubUrl || `https://github.com/${encodeURIComponent(repoOwner)}/${encodeURIComponent(parsed.repo)}`;
       extLink.target = "_blank";
       extLink.rel = "noopener noreferrer";
       extLink.textContent = "Open on GitHub ↗";
@@ -1582,6 +1616,7 @@
     const parsed = parseDriveDPath(currentPath);
     const activeRepo = (selectedItem?.kind === "repo" ? selectedItem.name : null) || parsed.repo || null;
     const meta = activeRepo ? findRepoMeta(activeRepo) : null;
+    const activeRepoOwner = activeRepo ? getRepoOwner(meta || activeRepo) : GITHUB_OWNER;
     const tree = activeRepo ? driveDState.trees.get(activeRepo.toLowerCase()) : null;
     const repos = driveDState.repos || [];
 
@@ -1596,12 +1631,12 @@
       rows.className = "luna-drv-rows";
       const list = activeRepo
         ? [
-            ["Repository:", `${GITHUB_OWNER}/${activeRepo}`],
+            ["Repository:", `${activeRepoOwner}/${activeRepo}`],
             ["Default branch:", tree?.branch || meta?.defaultBranch || "main"],
             ["Primary language:", meta?.language || "Mixed / Detected per file"],
             ["Stars / Access:", `${meta?.stars ?? "—"} · Public (Read-Only)`],
             ["Last pushed:", meta?.updatedAt ? new Date(meta.updatedAt).toLocaleString() : "Dynamic"],
-            ["Description:", meta?.description || `GitHub repository owned by ${GITHUB_OWNER}`]
+            ["Description:", meta?.description || `GitHub repository owned by ${activeRepoOwner}`]
           ]
         : [
             ["GitHub Account:", `@${GITHUB_OWNER}`],
@@ -1791,12 +1826,13 @@
     const activeRepoName = entry.repo || parseDriveDPath(currentPath).repo || DEFAULT_REPO;
     const activeTree = driveDState.trees.get(activeRepoName.toLowerCase());
     const activeMeta = findRepoMeta(activeRepoName);
+    const activeRepoOwner = entry.owner || getRepoOwner(activeMeta || activeRepoName);
     const branch = entry.branch || activeTree?.branch || activeMeta?.defaultBranch || "main";
     const winDocPath = `D:\\${activeRepoName}\\${entry.path.replace(/\//g, "\\")}`;
 
     if (docTitleEl) docTitleEl.textContent = `${entry.name} — ${winDocPath}`;
     if (docGhLink) {
-      docGhLink.href = entry.githubUrl || activeMeta?.githubUrl || DEFAULT_REPO_URL;
+      docGhLink.href = entry.githubUrl || activeMeta?.githubUrl || `https://github.com/${encodeURIComponent(activeRepoOwner)}/${encodeURIComponent(activeRepoName)}`;
       docGhLink.classList.remove("hidden");
     }
     if (docBadgeEl) {
@@ -1847,7 +1883,7 @@
     }
 
     try {
-      const fileRes = await fsApi.fetchReadme(activeRepoName, branch, entry.path, forceRefresh);
+      const fileRes = await fsApi.fetchReadme(activeRepoName, branch, entry.path, forceRefresh, activeRepoOwner);
       if (token !== docSeq) return;
       docLoadingEl?.classList.add("hidden");
       if (docGhLink && fileRes.htmlUrl) docGhLink.href = fileRes.htmlUrl;

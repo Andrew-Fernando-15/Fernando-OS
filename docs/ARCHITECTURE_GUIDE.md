@@ -19,7 +19,7 @@
 
 ### `core/` (Pure Infrastructure, Zero Theme Presentation)
 - `core/fos-core-utils.js` — Exports `window.fosCoreUtils` (`clamp`, `escapeHtml`, `formatBytes`).
-- `core/fos-core-github-fs.js` — Exports `window.afosGithubFS`; read-only GitHub REST + Raw filesystem with sessionStorage caching (`afos.githubfs.v1.*`), rate-limit handling, and error fallback for Monterey (`A:`) and Luna (`D:`, GitHub App).
+- `core/fos-core-github-fs.js` — Exports `window.afosGithubFS`; multi-owner read-only GitHub REST + Raw filesystem supporting `@Fateless-Shadow` repositories and `Andrew-Fernando-15/Fernando-OS` with owner-scoped sessionStorage caching (`afos.githubfs.v1.*`), rate-limit handling, and error fallback for Monterey (`A:`) and Luna (`D:`, GitHub App).
 - `core/fos-core-markdown.js` — Exports `window.fosCoreMarkdown` (`resolveUrl`, `sanitizeInlineHtml`, `renderMarkdownToDom`); eliminates duplicated XSS sanitization and Markdown table/heading/badge parsing across Monterey README Viewer and Luna Document Viewer.
 
 ### Root `assets/` (Shared Display Font & SHA-256 Deduplicated Icons)

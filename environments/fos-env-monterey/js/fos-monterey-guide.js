@@ -291,6 +291,7 @@
               onClick: () => {
                 if (globalScope.afosReadmeViewer && typeof globalScope.afosReadmeViewer.openReadme === "function") {
                   globalScope.afosReadmeViewer.openReadme({
+                    owner: "Andrew-Fernando-15",
                     repo: "Fernando-OS",
                     branch: "main",
                     path: "README.md"

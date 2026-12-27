@@ -431,13 +431,13 @@
         if (`${r.name} ${r.description || ""} ${r.language || ""}`.toLowerCase().includes(q)) {
           fsMatches.push({
             kind: "repo",
-            id: `repo-${r.name}`,
+            id: `repo-${r.owner || ""}-${r.name}`,
             title: r.name,
-            subtitle: "Repo (A:)",
+            subtitle: r.owner ? `Repo (A:) · ${r.owner}` : "Repo (A:)",
             icon: "assets/icons/File.png",
             run: () => {
               if (typeof launchApp === "function") launchApp("files");
-              window.afosFilesExplorer?.openRepo(r.name);
+              window.afosFilesExplorer?.openRepo(r.name, r.owner);
             }
           });
         }
@@ -450,22 +450,22 @@
         if (`${item.name} ${item.path} ${item.repo}`.toLowerCase().includes(q)) {
           fsMatches.push({
             kind: "file",
-            id: `file-${item.repo}-${item.path}`,
+            id: `file-${item.owner || ""}-${item.repo}-${item.path}`,
             title: item.name,
             subtitle: item.kind === "folder" ? `Folder · ${item.repo}` : `File · ${item.repo}`,
             icon: item.isReadme ? "assets/icons/readme-viewer.svg" : (item.isImage ? "assets/icons/image-viewer.svg" : "assets/icons/File.png"),
             run: () => {
               if (item.kind === "folder") {
                 if (typeof launchApp === "function") launchApp("files");
-                window.afosFilesExplorer?.navigate(item.repo, item.path);
+                window.afosFilesExplorer?.navigate(item.repo, item.path, item.owner);
               } else if (item.isReadme && window.afosReadmeViewer) {
-                window.afosReadmeViewer.openReadme({ repo: item.repo, branch: item.branch, path: item.path });
+                window.afosReadmeViewer.openReadme({ owner: item.owner, repo: item.repo, branch: item.branch, path: item.path });
               } else if (item.isImage && window.afosImageViewer) {
                 window.afosImageViewer.openImage(item);
               } else {
                 if (typeof launchApp === "function") launchApp("files");
                 const parentPath = item.path.includes("/") ? item.path.split("/").slice(0, -1).join("/") : "";
-                window.afosFilesExplorer?.navigate(item.repo, parentPath);
+                window.afosFilesExplorer?.navigate(item.repo, parentPath, item.owner);
               }
             }
           });

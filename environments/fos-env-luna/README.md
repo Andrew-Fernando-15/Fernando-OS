@@ -9,7 +9,7 @@ It recreates the classic XP Luna experience with a dual-column Welcome screen, g
 
 ## Live Demo
 
-- **Boot from Fernando-OS:** [https://Fateless-Shadow.github.io/Fernando-OS/boot-menu.html](https://Fateless-Shadow.github.io/Fernando-OS/boot-menu.html)
+- **Boot from Fernando-OS:** [https://Andrew-Fernando-15.github.io/Fernando-OS/boot-menu.html](https://Andrew-Fernando-15.github.io/Fernando-OS/boot-menu.html) ([Live Site](https://andrewfernando.pages.dev/boot-menu))
 
 ---
 

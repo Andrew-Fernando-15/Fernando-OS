@@ -42,20 +42,24 @@
   let activeRequest = null; // { repo, branch, path, token }
   let requestSeq = 0;
 
-  async function openReadme({ repo, branch = "main", path = "README.md", forceRefresh = false } = {}) {
+  async function openReadme({ owner, repo, branch = "main", path = "README.md", forceRefresh = false } = {}) {
     if (!repo || !globalScope.afosGithubFS) return;
 
     if (typeof globalScope.launchApp === "function") {
       globalScope.launchApp("readme-viewer");
     }
 
+    const resolvedOwner = owner || (typeof globalScope.afosGithubFS.resolveRepoOwner === "function"
+      ? globalScope.afosGithubFS.resolveRepoOwner(repo)
+      : globalScope.afosGithubFS.OWNER);
+
     const token = ++requestSeq;
-    activeRequest = { repo, branch, path };
+    activeRequest = { owner: resolvedOwner, repo, branch, path };
 
     if (titleEl) titleEl.textContent = `${path.split("/").pop() || "README.md"} — ${repo}`;
-    if (pathBadgeEl) pathBadgeEl.textContent = `Fateless-Shadow/${repo}/${path}`;
+    if (pathBadgeEl) pathBadgeEl.textContent = `${resolvedOwner}/${repo}/${path}`;
     if (githubLinkEl) {
-      githubLinkEl.href = globalScope.afosGithubFS.buildGitHubWebUrl(repo, branch, "file", path);
+      githubLinkEl.href = globalScope.afosGithubFS.buildGitHubWebUrl(repo, branch, "file", path, resolvedOwner);
     }
 
     if (loadingEl) loadingEl.classList.remove("hidden");
@@ -63,7 +67,7 @@
     if (contentEl) contentEl.innerHTML = "";
 
     try {
-      const readme = await globalScope.afosGithubFS.fetchReadme(repo, branch, path, forceRefresh);
+      const readme = await globalScope.afosGithubFS.fetchReadme(repo, branch, path, forceRefresh, resolvedOwner);
       if (token !== requestSeq) return;
 
       if (githubLinkEl && readme.htmlUrl) {

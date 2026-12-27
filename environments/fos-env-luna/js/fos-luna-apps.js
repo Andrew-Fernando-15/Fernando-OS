@@ -63,13 +63,31 @@
     embedProbeTimer: null
   };
 
+  function resolveOwner(repoMetaOrName) {
+    if (repoMetaOrName && typeof repoMetaOrName === "object" && repoMetaOrName.owner) {
+      return repoMetaOrName.owner;
+    }
+    const name = typeof repoMetaOrName === "string"
+      ? repoMetaOrName
+      : (repoMetaOrName && (repoMetaOrName.repo || repoMetaOrName.name)) || "";
+    if (name && typeof globalScope.afosGithubFS?.resolveRepoOwner === "function") {
+      return globalScope.afosGithubFS.resolveRepoOwner(name);
+    }
+    return ACCOUNT_OWNER;
+  }
+
   function getActiveRepoMeta() {
     if (!ghState.activeRepo) return null;
     const targetLower = ghState.activeRepo.toLowerCase();
-    return (ghState.repos || []).find(r => r.name.toLowerCase() === targetLower) || {
+    const matched = (ghState.repos || []).find(r => r.name.toLowerCase() === targetLower);
+    if (matched) return matched;
+    const owner = resolveOwner(ghState.activeRepo);
+    return {
+      owner,
       name: ghState.activeRepo,
+      fullName: `${owner}/${ghState.activeRepo}`,
       defaultBranch: "main",
-      githubUrl: `${ACCOUNT_URL}/${encodeURIComponent(ghState.activeRepo)}`
+      githubUrl: `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(ghState.activeRepo)}`
     };
   }
 
@@ -170,10 +188,11 @@
       });
     } else {
       const meta = getActiveRepoMeta();
+      const repoOwner = resolveOwner(meta || ghState.activeRepo);
       const tree = ghState.trees.get(ghState.activeRepo.toLowerCase());
       const branch = tree?.branch || meta?.defaultBranch || "main";
-      title.textContent = `${ACCOUNT_OWNER} / ${ghState.activeRepo}`;
-      desc.textContent = meta?.description || `GitHub repository owned by @${ACCOUNT_OWNER}`;
+      title.textContent = `${repoOwner} / ${ghState.activeRepo}`;
+      desc.textContent = meta?.description || `GitHub repository owned by @${repoOwner}`;
       [
         `Branch: ${branch}`,
         meta?.language || "HTML / CSS / JS",
@@ -243,14 +262,16 @@
 
     const token = ++ghState.readmeSeq;
     const repoName = ghState.activeRepo;
+    const activeMeta = getActiveRepoMeta();
+    const repoOwner = resolveOwner(activeMeta || repoName);
     const tree = ghState.trees.get(repoName.toLowerCase());
-    const branch = tree?.branch || getActiveRepoMeta()?.defaultBranch || "main";
+    const branch = tree?.branch || activeMeta?.defaultBranch || "main";
     ghReadmeCard.classList.remove("hidden");
-    ghReadmeTitle.textContent = `${repoName}/${readmeEntry.path}`;
+    ghReadmeTitle.textContent = `${repoOwner}/${repoName}/${readmeEntry.path}`;
     ghReadmeBody.innerHTML = `<div class="luna-doc-state">Loading ${readmeEntry.name}...</div>`;
 
     try {
-      const fileData = await globalScope.afosGithubFS.fetchReadme(repoName, branch, readmeEntry.path, false);
+      const fileData = await globalScope.afosGithubFS.fetchReadme(repoName, branch, readmeEntry.path, false, repoOwner);
       if (token !== ghState.readmeSeq) return;
       ghReadmeBody.innerHTML = "";
       if (!fileData.content || !fileData.content.trim()) {
@@ -333,6 +354,7 @@
 
   function renderGitHubApiView() {
     const repoMeta = getActiveRepoMeta();
+    const activeOwner = ghState.activeRepo ? resolveOwner(repoMeta || ghState.activeRepo) : ACCOUNT_OWNER;
     const activeTree = ghState.activeRepo ? ghState.trees.get(ghState.activeRepo.toLowerCase()) : null;
     const branch = activeTree?.branch || repoMeta?.defaultBranch || "main";
     const sub = ghState.subPath;
@@ -342,7 +364,7 @@
         ? `GitHub — @${ACCOUNT_OWNER}`
         : sub
           ? `GitHub — ${ghState.activeRepo}/${sub}`
-          : `GitHub — ${ACCOUNT_OWNER}/${ghState.activeRepo}`;
+          : `GitHub — ${activeOwner}/${ghState.activeRepo}`;
     }
 
     const activeWebUrl = !ghState.activeRepo
@@ -550,7 +572,7 @@
     }
 
     if (ghStatusEl) {
-      ghStatusEl.textContent = `${children.length} object${children.length === 1 ? "" : "s"} · ${ACCOUNT_OWNER}/${ghState.activeRepo} (${branch}) · Read-Only`;
+      ghStatusEl.textContent = `${children.length} object${children.length === 1 ? "" : "s"} · ${activeOwner}/${ghState.activeRepo} (${branch}) · Read-Only`;
     }
     const activeFolder = activeTree.folderMap.get(sub);
     renderGitHubReadme(activeFolder);
@@ -580,7 +602,7 @@
           ghState.notice = res.cacheNotice || null;
           if (res.error && !res.repos) throw { message: res.error };
         } else {
-          const repos = await fsApi.fetchPublicRepos(forceRefresh);
+          const repos = await fsApi.fetchPublicRepos(forceRefresh, { includeExternal: true });
           ghState.repos = repos;
         }
       }
@@ -598,7 +620,7 @@
       ghState.error = null;
     } catch (err) {
       const staleTree = ghState.activeRepo ? fsApi.getCachedTree(ghState.activeRepo, { allowStale: true }) : null;
-      const staleRepos = fsApi.getCachedRepos({ allowStale: true });
+      const staleRepos = fsApi.getCachedRepos({ allowStale: true, includeExternal: true });
       ghState.loading = false;
       if (ghState.activeRepo && staleTree) {
         ghState.trees.set(ghState.activeRepo.toLowerCase(), staleTree);
