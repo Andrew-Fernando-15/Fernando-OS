@@ -85,7 +85,7 @@ Computer Engineering Student
 
 Building interactive web experiences and exploring software, cloud technologies, and cybersecurity.
 
-- **GitHub:** [Fateless-Shadow](https://github.com/Fateless-Shadow)
+- **GitHub:** [Fateless-Shadow](https://github.com/Andrew-Fernando-15)
 - **Portfolio:** [andrewfernando.pages.dev](https://andrewfernando.pages.dev/)
 
 ---
