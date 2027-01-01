@@ -59,6 +59,11 @@
                 <span>Fernando-OS Guide</span>
             </button>
 
+            <button class="icon" data-app="chainguard" data-window="chainguard-window" data-type="app">
+                <img src="../../assets/icons/Sheild.jfif" alt="Chainguard-II" class="fos-cg-desktop-icon" />
+                <span>Chainguard-II</span>
+            </button>
+
         </div>
 
         <div id="monterey-widget-layer" class="monterey-widget-layer" aria-label="Desktop widgets"></div>
@@ -1944,6 +1949,19 @@
         <div class="window-body fos-paint-host" id="monterey-paint-host"></div>
     </div>
 
+    <!-- CHAINGUARD-II APPLICATION WINDOW -->
+    <div class="window hidden window-app fos-cg-window" id="chainguard-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>Chainguard-II</span>
+        </div>
+        <div class="window-body fos-cg-body" id="monterey-chainguard-host"></div>
+    </div>
+
     <div id="desktop-menu" class="context-menu" role="menu" aria-label="Desktop options" aria-hidden="true">
         <button type="button" id="ctx-refresh-desktop" role="menuitem">Refresh Desktop</button>
         <button type="button" id="ctx-arrange-icons" role="menuitem">Arrange Desktop Icons</button>
@@ -2075,6 +2093,7 @@
     <script src="js/fos-monterey-notifications.js"></script>
     <script src="../../core/fos-core-paint-engine.js"></script>
     <script src="../../core/fos-core-paint-ui.js"></script>
+    <script src="../../core/fos-core-chainguard.js"></script>
     <script src="js/fos-monterey-shell.js"></script>
     <script src="js/fos-monterey-terminal.js"></script>
     <script src="js/fos-monterey-snap.js"></script>

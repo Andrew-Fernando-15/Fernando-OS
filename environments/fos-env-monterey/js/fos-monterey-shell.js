@@ -4865,6 +4865,15 @@ if (window.afosSeasonalSnow) {
   };
   globalScope.afosMontereyPaintController = montereyPaintCtrl;
 
+  // Chainguard-II integration (shared landing module + Monterey window lifecycle)
+  const montereyChainguardHost = document.getElementById("monterey-chainguard-host");
+  if (montereyChainguardHost && globalScope.fosCoreChainguard) {
+    globalScope.fosCoreChainguard.mount({
+      containerEl: montereyChainguardHost,
+      iconSrc: "../../assets/icons/Sheild.jfif"
+    });
+  }
+
   // Public Monterey Shell API (replaces legacy unscoped global pollution)
   globalScope.clamp = clamp;
   globalScope.launchApp = launchApp;

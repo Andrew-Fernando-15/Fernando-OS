@@ -84,6 +84,11 @@
         <img src="assets/icons/xp/help-support.svg" alt="Help and Support" />
         <span>Help &amp; Support</span>
       </button>
+
+      <button class="desktop-icon" id="icon-chainguard" type="button" title="Chainguard-II">
+        <img src="../../assets/icons/Sheild.jfif" alt="Chainguard-II" class="luna-cg-desktop-img" />
+        <span>Chainguard-II</span>
+      </button>
     </div>
 
     <!-- MY COMPUTER / WINDOWS EXPLORER -->
@@ -959,6 +964,20 @@
       <div class="window-body fos-paint-host" id="luna-paint-host"></div>
     </div>
 
+    <!-- Chainguard-II Window -->
+    <div id="chainguard-window" class="window hidden luna-cg-window" data-resizable="true">
+      <div class="window-titlebar" id="chainguard-titlebar">
+        <span class="window-title">Chainguard-II</span>
+        <div class="window-controls">
+          <button class="window-btn" id="chainguard-minimize" type="button" title="Minimize">_</button>
+          <button class="window-btn" id="chainguard-maximize" type="button" title="Maximize">□</button>
+          <button class="window-close" id="chainguard-close" type="button" title="Close">X</button>
+        </div>
+      </div>
+      <div class="window-body luna-cg-body" id="luna-chainguard-host"></div>
+      <div class="luna-statusbar">Chainguard-II · Digital Evidence Management System</div>
+    </div>
+
     <!-- Desktop Right-Click Context Menu -->
     <div id="luna-context-menu" class="luna-context-menu hidden" role="menu" aria-label="Desktop Context Menu">
       <button type="button" class="luna-ctx-item" data-ctx="arrange" role="menuitem">Arrange Icons By Name</button>
@@ -1011,6 +1030,7 @@
         <button id="task-blog" class="task-button hidden" type="button">Blog</button>
         <button id="task-help" class="task-button hidden" type="button">Help &amp; Support</button>
         <button id="task-paint" class="task-button hidden" type="button">Paint</button>
+        <button id="task-chainguard" class="task-button hidden" type="button">Chainguard-II</button>
       </div>
 
       <div class="taskbar-tray" id="luna-taskbar-tray">
@@ -1268,6 +1288,7 @@
         <button type="button" class="luna-prog-item" data-prog="portfolio"><img src="assets/icons/xp/internet-explorer.png" alt="" class="luna-prog-icon" />Portfolio1</button>
         <button type="button" class="luna-prog-item" data-prog="github"><img src="../../assets/icons/fos-shared-github.png" alt="" class="luna-prog-icon" />GitHub</button>
         <button type="button" class="luna-prog-item" data-prog="linkedin"><img src="../../assets/icons/fos-shared-linkedin.png" alt="" class="luna-prog-icon" />LinkedIn</button>
+        <button type="button" class="luna-prog-item" data-prog="chainguard"><img src="../../assets/icons/Sheild.jfif" alt="" class="luna-prog-icon" />Chainguard-II</button>
         <div class="luna-prog-sep"></div>
         <button type="button" class="luna-prog-item" data-prog="help"><img src="assets/icons/xp/help-support.svg" alt="" class="luna-prog-icon" />Help &amp; Support</button>
       </div>
@@ -1322,6 +1343,7 @@
   <script src="js/fos-luna-vfs.js"></script>
   <script src="../../core/fos-core-paint-engine.js"></script>
   <script src="../../core/fos-core-paint-ui.js"></script>
+  <script src="../../core/fos-core-chainguard.js"></script>
   <script src="js/fos-luna-shell.js"></script>
   <script src="../../core/fos-core-github-fs.js"></script>
   <script src="../../core/fos-core-markdown.js"></script>

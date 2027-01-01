@@ -132,8 +132,12 @@ body {
   z-index: 3;
   display: flex;
   flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  box-sizing: border-box;
+  max-height: calc(100vh - var(--afos-bar-height, 36px) - 86px);
   padding: 20px;
-  gap: 16px;
+  gap: 16px 20px;
 }
 
 .icon {
@@ -176,7 +180,16 @@ body {
 .icon img {
   width: 68px;
   height: 68px;
+  object-fit: contain;
   pointer-events: none;
+}
+
+.icon img.fos-cg-desktop-icon {
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 3px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
 .icon span {
@@ -193,6 +206,7 @@ body {
   .icon-column {
     flex-direction: row;
     flex-wrap: wrap;
+    max-height: none;
     justify-content: center;
     gap: 16px;
     padding: 14px;

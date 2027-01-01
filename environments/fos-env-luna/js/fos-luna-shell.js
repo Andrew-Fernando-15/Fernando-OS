@@ -636,6 +636,29 @@
   });
 
   // -----------------------------
+  // CHAINGUARD-II (SHARED LANDING VIEW)
+  // -----------------------------
+  const lunaChainguardWin = document.getElementById("chainguard-window");
+  const lunaChainguardHost = document.getElementById("luna-chainguard-host");
+  if (lunaChainguardHost && globalScope.fosCoreChainguard) {
+    globalScope.fosCoreChainguard.mount({
+      containerEl: lunaChainguardHost,
+      iconSrc: "../../assets/icons/Sheild.jfif"
+    });
+  }
+
+  registerWindow({
+    id: "chainguard",
+    winEl: lunaChainguardWin,
+    taskBtn: document.getElementById("task-chainguard"),
+    minBtn: document.getElementById("chainguard-minimize"),
+    maxBtn: document.getElementById("chainguard-maximize"),
+    closeBtn: document.getElementById("chainguard-close"),
+    defaultLeft: 170,
+    defaultTop: 64
+  });
+
+  // -----------------------------
   // BLOG INTERACTIVE READER
   // -----------------------------
   const BLOG_POSTS = [
@@ -1186,7 +1209,8 @@
     ["icon-about", () => openWindow("about")],
     ["icon-blog", () => openWindow("blog")],
     ["icon-paint", () => openWindow("paint")],
-    ["icon-help", () => openWindow("help")]
+    ["icon-help", () => openWindow("help")],
+    ["icon-chainguard", () => openWindow("chainguard")]
   ];
 
   iconBindings.forEach(([elId, handler]) => {
@@ -1342,6 +1366,7 @@
       case "linkedin": openWindow("linkedin"); break;
       case "instagram": openWindow("instagram"); break;
       case "help": openWindow("help"); break;
+      case "chainguard": openWindow("chainguard"); break;
       default: break;
     }
   }

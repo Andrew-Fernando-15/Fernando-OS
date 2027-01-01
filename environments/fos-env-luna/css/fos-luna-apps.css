@@ -1343,3 +1343,110 @@
     display: none;
   }
 }
+
+/* =========================================================
+   CHAINGUARD-II (LUNA WINDOWS XP-INSPIRED LANDING)
+   ========================================================= */
+.desktop-icon img.luna-cg-desktop-img {
+  border-radius: 5px;
+  background: #ffffff;
+  padding: 2px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.luna-cg-window {
+  width: 500px;
+  height: 380px;
+  min-width: 320px;
+  min-height: 250px;
+}
+
+.luna-cg-body {
+  flex: 1;
+  display: flex;
+  padding: 12px;
+  background: #ece9d8;
+  overflow: auto;
+}
+
+.luna-cg-window .fos-cg-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #7f9db9;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.05);
+  padding: 20px 18px;
+  box-sizing: border-box;
+}
+
+.luna-cg-window .fos-cg-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+.luna-cg-window .fos-cg-logo-wrap {
+  width: 80px;
+  height: 80px;
+  padding: 6px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #b5c3da;
+  box-shadow: 0 2px 6px rgba(11, 36, 89, 0.12);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.luna-cg-window .fos-cg-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.luna-cg-window .fos-cg-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0b2459;
+}
+
+.luna-cg-window .fos-cg-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.luna-cg-window .fos-cg-notice {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 3px;
+  border: 1px solid #7aa1df;
+  background: #eef4fe;
+  color: #0b2459;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.luna-cg-window .fos-cg-notice-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1f65d6;
+  flex-shrink: 0;
+}

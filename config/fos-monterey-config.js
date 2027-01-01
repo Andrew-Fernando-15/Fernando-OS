@@ -626,6 +626,20 @@
       defaultState: "normal",
       defaultPinned: false,
       keywords: ["paint", "mspaint", "draw", "canvas", "sketch", "xp", "winxp", "image", "editor"]
+    },
+    {
+      id: "chainguard",
+      name: "Chainguard-II",
+      title: "Chainguard-II",
+      windowId: "chainguard-window",
+      icon: "../../assets/icons/Sheild.jfif",
+      type: "app",
+      category: "applications",
+      launchable: true,
+      multiInstance: false,
+      defaultState: "normal",
+      defaultPinned: false,
+      keywords: ["chainguard", "chainguard-ii", "digital evidence", "evidence", "management", "security", "shield"]
     }
   ];
 

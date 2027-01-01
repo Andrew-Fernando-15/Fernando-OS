@@ -1982,3 +1982,109 @@ a.explorer-ctx-item:hover,
     box-shadow: 0 0 0 4px rgba(var(--accent-rgb, 126, 79, 212), 0.2), 0 8px 20px rgba(0, 0, 0, 0.28);
   }
 
+  /* =========================
+     CHAINGUARD-II (MONTEREY macOS-INSPIRED LANDING)
+     ========================= */
+
+  .fos-cg-window {
+    width: 520px;
+    height: 390px;
+    min-width: 340px;
+    min-height: 270px;
+  }
+
+  .fos-cg-body {
+    flex: 1;
+    display: flex;
+    padding: 0;
+    overflow: auto;
+    background: var(--af-bg, #16181f);
+    color: var(--af-text, #edf0f5);
+  }
+
+  .fos-cg-screen {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    box-sizing: border-box;
+    background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb, 74, 144, 226), 0.14), transparent 65%);
+  }
+
+  .fos-cg-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 28px 26px;
+    border-radius: 16px;
+    border: 1px solid var(--af-border, rgba(255, 255, 255, 0.12));
+    background: var(--af-surface-elevated, rgba(255, 255, 255, 0.05));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .fos-cg-logo-wrap {
+    width: 88px;
+    height: 88px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    padding: 8px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  }
+
+  .fos-cg-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .fos-cg-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--af-text, #edf0f5);
+  }
+
+  .fos-cg-subtitle {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--af-text-muted, rgba(237, 240, 245, 0.72));
+  }
+
+  .fos-cg-notice {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--accent-rgb, 74, 144, 226), 0.35);
+    background: rgba(var(--accent-rgb, 74, 144, 226), 0.12);
+    color: var(--af-text, #edf0f5);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .fos-cg-notice-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(var(--accent-rgb, 74, 144, 226));
+    flex-shrink: 0;
+  }
+
